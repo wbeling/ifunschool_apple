@@ -22,6 +22,7 @@ struct GameGridView: View {
     @FocusState private var focusedTileType: GameType?
     #endif
     @FocusState private var focusedExpandedItemId: String?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var horizontalPadding: CGFloat {
         #if os(tvOS)
@@ -51,6 +52,7 @@ struct GameGridView: View {
         GeometryReader { proxy in
             let colCount = columnCount(for: proxy.size.width)
             let rows = chunkedGroups(groups, size: colCount)
+            let useCompactRowLayout = shouldUseCompactRowLayout(for: proxy.size.width)
 
             ScrollViewReader { scrollProxy in
                 ScrollView {
@@ -88,6 +90,7 @@ struct GameGridView: View {
                                     GameGridExpandedDetailView(
                                         group: expandedGroup,
                                         totalGoldStars: totalGoldStars,
+                                        isCompactRowLayout: useCompactRowLayout,
                                         focusedExpandedItemId: $focusedExpandedItemId,
                                         onClose: {
                                             #if os(tvOS)
@@ -172,6 +175,14 @@ struct GameGridView: View {
             let rawCount = Int((availableWidth + colSpacing) / (minTileWidth + colSpacing))
             return min(max(rawCount, 4), 6)
         }
+        #endif
+    }
+
+    private func shouldUseCompactRowLayout(for totalWidth: CGFloat) -> Bool {
+        #if os(tvOS)
+        return false
+        #else
+        return totalWidth < 550 || dynamicTypeSize.isAccessibilitySize
         #endif
     }
 
@@ -401,6 +412,7 @@ struct GameGridTileView: View {
 struct GameGridExpandedDetailView: View {
     let group: GameGroup
     let totalGoldStars: Int
+    var isCompactRowLayout: Bool = false
     var focusedExpandedItemId: FocusState<String?>.Binding
     let onClose: () -> Void
     let onPlay: (GameItem) -> Void
@@ -472,6 +484,7 @@ struct GameGridExpandedDetailView: View {
                     GameGridDifficultyRow(
                         item: item,
                         totalGoldStars: totalGoldStars,
+                        isCompactLayout: isCompactRowLayout,
                         focusedExpandedItemId: focusedExpandedItemId,
                         onPlay: { onPlay(item) },
                         onOpenStore: onOpenStore
@@ -506,6 +519,7 @@ struct GameGridExpandedDetailView: View {
 private struct GameGridDifficultyRow: View {
     let item: GameItem
     let totalGoldStars: Int
+    let isCompactLayout: Bool
     var focusedExpandedItemId: FocusState<String?>.Binding
     let onPlay: () -> Void
     let onOpenStore: () -> Void
@@ -513,123 +527,204 @@ private struct GameGridDifficultyRow: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        HStack(spacing: 12) {
-            // Difficulty Badge
-            Text(item.level.title)
-                .font(.caption.bold())
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .frame(minWidth: badgeMinWidth)
-                .background(levelBadgeBackground)
-                .foregroundColor(item.level == .godlike ? .white : item.level.badgeColor)
-                .cornerRadius(8)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(item.level == .godlike && colorScheme == .dark ? Color.yellow.opacity(0.5) : Color.clear, lineWidth: 1)
-                )
-
-            // Status / Stars / Lock Reason
-            if item.isUnlocked {
-                VStack(alignment: .leading, spacing: 3) {
-                    if item.levelStars > 0 {
-                        HStack(spacing: 3) {
-                            ForEach(1...4, id: \.self) { starIndex in
-                                Image(systemName: starIndex <= item.levelStars ? "star.fill" : "star")
-                                    .font(.caption2)
-                                    .foregroundColor(starIndex <= item.levelStars ? .gray : .gray.opacity(0.3))
-                            }
-
-                            Image(systemName: item.levelStars == 5 ? "star.circle.fill" : "star.circle")
-                                .font(.subheadline)
-                                .foregroundColor(item.levelStars == 5 ? .yellow : .yellow.opacity(0.4))
-                        }
-
-                        Text("\(item.highScore) pts")
-                            .font(.caption2.bold())
-                            .foregroundColor(.blue)
-                    } else {
-                        Text(LocalizedStringKey("badge_new"))
-                            .font(.caption2.bold())
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.green.opacity(0.2))
-                            .foregroundColor(.green)
-                            .cornerRadius(4)
+        Group {
+            if isCompactLayout {
+                // Two-line layout for narrow widths (e.g. iPhone portrait)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        difficultyBadge
+                        Spacer(minLength: 8)
+                        actionControl
                     }
+
+                    compactStatusSection
                 }
             } else {
-                HStack(spacing: 6) {
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundColor(.red)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(lockReasonDescription)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .lineLimit(2)
-
-                        if item.level != .godlike && item.requiredGoldStars > 0 {
-                            Text("\(totalGoldStars) / \(item.requiredGoldStars)")
-                                .font(.caption2.bold())
-                                .foregroundColor(.orange)
-                        }
-                    }
+                // Single-line layout when ample horizontal space is available
+                HStack(spacing: 12) {
+                    difficultyBadge
+                    wideStatusSection
+                    Spacer(minLength: 8)
+                    actionControl
                 }
-            }
-
-            Spacer(minLength: 8)
-
-            // Action Button (Play or Unlock in Shop)
-            if item.isUnlocked {
-                Button(action: onPlay) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "play.fill")
-                            .font(.caption)
-                        Text(item.levelStars > 0 ? LocalizedStringKey("btn_play_again") : LocalizedStringKey("btn_start_game"))
-                            .font(.caption.bold())
-                    }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.blue)
-                    .cornerRadius(10)
-                }
-                .buttonStyle(FunActionButtonStyle(cornerRadius: 10))
-                .focused(focusedExpandedItemId, equals: item.id)
-                .accessibilityIdentifier("btn_start_game_\(item.id)")
-            } else if isPurchaseGated {
-                Button(action: onOpenStore) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "cart.fill")
-                            .font(.caption)
-                        Text(LocalizedStringKey("btn_buy"))
-                            .font(.caption.bold())
-                    }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(FunColors.chalkboardGreen)
-                    .cornerRadius(10)
-                }
-                .buttonStyle(FunActionButtonStyle(cornerRadius: 10))
-                .focused(focusedExpandedItemId, equals: item.id)
-            } else {
-                Text(LocalizedStringKey("badge_locked"))
-                    .font(.caption2.bold())
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.red.opacity(0.12))
-                    .foregroundColor(.red)
-                    .cornerRadius(6)
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.vertical, isCompactLayout ? 10 : 8)
         .background(Color.secondary.opacity(0.06))
         .cornerRadius(12)
+    }
+
+    private var difficultyBadge: some View {
+        Text(item.level.title)
+            .font(.caption.bold())
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .frame(minWidth: badgeMinWidth)
+            .background(levelBadgeBackground)
+            .foregroundColor(item.level == .godlike ? .white : item.level.badgeColor)
+            .cornerRadius(8)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(item.level == .godlike && colorScheme == .dark ? Color.yellow.opacity(0.5) : Color.clear, lineWidth: 1)
+            )
+    }
+
+    private var starsView: some View {
+        HStack(spacing: 3) {
+            ForEach(1...4, id: \.self) { starIndex in
+                Image(systemName: starIndex <= item.levelStars ? "star.fill" : "star")
+                    .font(.caption2)
+                    .foregroundColor(starIndex <= item.levelStars ? .gray : .gray.opacity(0.3))
+            }
+
+            Image(systemName: item.levelStars == 5 ? "star.circle.fill" : "star.circle")
+                .font(.subheadline)
+                .foregroundColor(item.levelStars == 5 ? .yellow : .yellow.opacity(0.4))
+        }
+    }
+
+    private var newBadge: some View {
+        Text(LocalizedStringKey("badge_new"))
+            .font(.caption2.bold())
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Color.green.opacity(0.2))
+            .foregroundColor(.green)
+            .cornerRadius(4)
+    }
+
+    @ViewBuilder
+    private var wideStatusSection: some View {
+        if item.isUnlocked {
+            VStack(alignment: .leading, spacing: 3) {
+                if item.levelStars > 0 {
+                    starsView
+
+                    Text("\(item.highScore) pts")
+                        .font(.caption2.bold())
+                        .foregroundColor(.blue)
+                } else {
+                    newBadge
+                }
+            }
+        } else {
+            HStack(spacing: 6) {
+                Image(systemName: "lock.fill")
+                    .font(.caption)
+                    .foregroundColor(.red)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lockReasonDescription)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+
+                    if item.level != .godlike && item.requiredGoldStars > 0 {
+                        Text("\(totalGoldStars) / \(item.requiredGoldStars)")
+                            .font(.caption2.bold())
+                            .foregroundColor(.orange)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var compactStatusSection: some View {
+        if item.isUnlocked {
+            if item.levelStars > 0 {
+                HStack(spacing: 8) {
+                    starsView
+
+                    Spacer(minLength: 8)
+
+                    Text("\(item.highScore) pts")
+                        .font(.caption2.bold())
+                        .foregroundColor(.blue)
+                        .lineLimit(1)
+                }
+            } else {
+                HStack {
+                    newBadge
+                    Spacer(minLength: 0)
+                }
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "lock.fill")
+                    .font(.caption)
+                    .foregroundColor(.red)
+
+                Text(lockReasonDescription)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if item.level != .godlike && item.requiredGoldStars > 0 {
+                    Spacer(minLength: 8)
+
+                    Text("\(totalGoldStars) / \(item.requiredGoldStars)")
+                        .font(.caption2.bold())
+                        .foregroundColor(.orange)
+                        .fixedSize()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var actionControl: some View {
+        if item.isUnlocked {
+            Button(action: onPlay) {
+                HStack(spacing: 5) {
+                    Image(systemName: "play.fill")
+                        .font(.caption)
+                    Text(item.levelStars > 0 ? LocalizedStringKey("btn_play_again") : LocalizedStringKey("btn_start_game"))
+                        .font(.caption.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.blue)
+                .cornerRadius(10)
+            }
+            .buttonStyle(FunActionButtonStyle(cornerRadius: 10))
+            .focused(focusedExpandedItemId, equals: item.id)
+            .accessibilityIdentifier("btn_start_game_\(item.id)")
+        } else if isPurchaseGated {
+            Button(action: onOpenStore) {
+                HStack(spacing: 5) {
+                    Image(systemName: "cart.fill")
+                        .font(.caption)
+                    Text(LocalizedStringKey("btn_buy"))
+                        .font(.caption.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(FunColors.chalkboardGreen)
+                .cornerRadius(10)
+            }
+            .buttonStyle(FunActionButtonStyle(cornerRadius: 10))
+            .focused(focusedExpandedItemId, equals: item.id)
+        } else {
+            Text(LocalizedStringKey("badge_locked"))
+                .font(.caption2.bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.red.opacity(0.12))
+                .foregroundColor(.red)
+                .cornerRadius(6)
+        }
     }
 
     private var badgeMinWidth: CGFloat {

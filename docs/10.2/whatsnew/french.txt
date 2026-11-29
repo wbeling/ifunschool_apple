@@ -1,0 +1,7 @@
+- nouvelle vue d'écran d'accueil avec des icônes (la liste reste disponible si vous préférez l'utiliser)
+- nouveaux jeux ajoutés (21 au total), tous avec suivi de progression :
+ * Chiffres romains
+ * Puissances et racines
+ * Fractions et pourcentages
+ * Conversion d'unités
+ * Composés chimiques
