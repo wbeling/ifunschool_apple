@@ -115,18 +115,18 @@
 		V2STRKTESTBUILD01 /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
 		V2STRKTESTBUILDMAC /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
 		V2STRKTESTBUILDTVO /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
-		V2TASYMBUILD010000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
-		V2TASYMBUILDMAC000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
-		V2TASYMBUILDT01000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
-		V2TASYMBUILDTMAC00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
-		V2TASYMBUILDTTVO00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
-		V2TASYMBUILDTVO000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
 		V2TAGFXBUILD010000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
 		V2TAGFXBUILDMAC000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
 		V2TAGFXBUILDT01000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
 		V2TAGFXBUILDTMAC00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
 		V2TAGFXBUILDTTVO00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
 		V2TAGFXBUILDTVO000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2TASYMBUILD010000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDMAC000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDT01000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDTMAC00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDTTVO00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDTVO000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
 		V2TATXTBUILD010000000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
 		V2TATXTBUILDMAC000000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
 		V2TATXTBUILDT01000000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
@@ -214,8 +214,8 @@
 		V2PRODUCTTV00000000000 /* iFunSchool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iFunSchool.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		V2PVFILE000000000000000 /* ProfileView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		V2QGUNITTESTFILE0001 /* QuestionGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionGeneratorTests.swift; sourceTree = "<group>"; };
-		V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackASymbols.swift"; sourceTree = "<group>"; };
 		V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAGraphics.swift"; sourceTree = "<group>"; };
+		V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackASymbols.swift"; sourceTree = "<group>"; };
 		V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAText.swift"; sourceTree = "<group>"; };
 		V2UITESTFILE00000000001 /* SnapshotHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotHelper.swift; sourceTree = "<group>"; };
 		V2UITESTFILE00000000002 /* iFunSchoolv2SnapshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iFunSchoolv2SnapshotUITests.swift; sourceTree = "<group>"; };
@@ -1105,7 +1105,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.2;
+				MARKETING_VERSION = 10.3;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1143,7 +1143,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.2;
+				MARKETING_VERSION = 10.3;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1196,7 +1196,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 10.2;
+				MARKETING_VERSION = 10.3;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1245,7 +1245,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 10.2;
+				MARKETING_VERSION = 10.3;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1278,7 +1278,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.2;
+				MARKETING_VERSION = 10.3;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1311,7 +1311,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.2;
+				MARKETING_VERSION = 10.3;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
