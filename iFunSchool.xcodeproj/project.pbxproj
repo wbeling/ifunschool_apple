@@ -115,6 +115,24 @@
 		V2STRKTESTBUILD01 /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
 		V2STRKTESTBUILDMAC /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
 		V2STRKTESTBUILDTVO /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
+		V2TASYMBUILD010000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDMAC000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDT01000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDTMAC00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDTTVO00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TASYMBUILDTVO000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2TAGFXBUILD010000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2TAGFXBUILDMAC000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2TAGFXBUILDT01000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2TAGFXBUILDTMAC00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2TAGFXBUILDTTVO00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2TAGFXBUILDTVO000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2TATXTBUILD010000000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
+		V2TATXTBUILDMAC000000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
+		V2TATXTBUILDT01000000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
+		V2TATXTBUILDTMAC00000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
+		V2TATXTBUILDTTVO00000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
+		V2TATXTBUILDTVO000000001 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
 		V2TSRC000000000000000000 /* iFunSchoolv2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000002 /* iFunSchoolv2App.swift */; };
 		V2TSRC000000000000000001 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B733D2DA3018073600D648AE /* Colors.swift */; };
 		V2TSRC000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000003 /* ContentView.swift */; };
@@ -156,6 +174,7 @@
 		B774D12D132D394200622D38 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		B775D6C51316EDFB00BDC76E /* GameKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameKit.framework; path = System/Library/Frameworks/GameKit.framework; sourceTree = SDKROOT; };
 		B775E4EE131C20B4000F37E7 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		B778659D30BCC39A00AEDDA5 /* TODO.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = TODO.txt; sourceTree = "<group>"; };
 		B786322230A3504F00DD308C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		B786322530A3504F00DD308C /* mul */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = mul; path = mul.lproj/LaunchScreen.xcstrings; sourceTree = "<group>"; };
 		B786322630A3504F00DD308C /* iFunSchool_v2-InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "iFunSchool_v2-InfoPlist.xcstrings"; sourceTree = "<group>"; };
@@ -195,6 +214,9 @@
 		V2PRODUCTTV00000000000 /* iFunSchool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iFunSchool.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		V2PVFILE000000000000000 /* ProfileView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		V2QGUNITTESTFILE0001 /* QuestionGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionGeneratorTests.swift; sourceTree = "<group>"; };
+		V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackASymbols.swift"; sourceTree = "<group>"; };
+		V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAGraphics.swift"; sourceTree = "<group>"; };
+		V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAText.swift"; sourceTree = "<group>"; };
 		V2UITESTFILE00000000001 /* SnapshotHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotHelper.swift; sourceTree = "<group>"; };
 		V2UITESTFILE00000000002 /* iFunSchoolv2SnapshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iFunSchoolv2SnapshotUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -325,6 +347,7 @@
 		29B97314FDCFA39411CA2CEA /* CustomTemplate */ = {
 			isa = PBXGroup;
 			children = (
+				B778659D30BCC39A00AEDDA5 /* TODO.txt */,
 				B7E4D54930815B3800833CED /* docs */,
 				B7E4D54830815B2700833CED /* README.md */,
 				B7FA33B5307AB6E400C0696D /* Fastfile */,
@@ -400,6 +423,9 @@
 				V20000000000000000000010 /* GameModel.swift */,
 				V20000000000000000000011 /* GameListViewModel.swift */,
 				V20000000000000000000020 /* QuestionGenerator.swift */,
+				V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */,
+				V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */,
+				V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */,
 				V20000000000000000000021 /* GameViewModel.swift */,
 				V20000000000000000000022 /* GameView.swift */,
 				V20000000000000000000030 /* ScoreStorage.swift */,
@@ -659,6 +685,9 @@
 				B733D2DB3018073900D648AE /* Colors.swift in Sources */,
 				V20000000000000000000013 /* GameListViewModel.swift in Sources */,
 				V20000000000000000000023 /* QuestionGenerator.swift in Sources */,
+				V2TATXTBUILD010000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
+				V2TASYMBUILD010000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2TAGFXBUILD010000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V20000000000000000000024 /* GameViewModel.swift in Sources */,
 				V20000000000000000000025 /* GameView.swift in Sources */,
 				V20000000000000000000032 /* ScoreStorage.swift in Sources */,
@@ -689,6 +718,9 @@
 				V2STRKTESTBUILDMAC /* StreakTracker.swift in Sources */,
 				V2IPTTESTBUILDMAC /* ItemProgressTracker.swift in Sources */,
 				V2QGSRCTESTBUILDMAC /* QuestionGenerator.swift in Sources */,
+				V2TATXTBUILDTMAC00000001 /* QuestionGenerator+TrackAText.swift in Sources */,
+				V2TASYMBUILDTMAC00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2TAGFXBUILDTMAC00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2GMSRCTESTBUILDMAC /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD03 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -713,6 +745,9 @@
 				V2MSRC000000000000000003 /* GameModel.swift in Sources */,
 				V2MSRC000000000000000004 /* GameListViewModel.swift in Sources */,
 				V2MSRC000000000000000005 /* QuestionGenerator.swift in Sources */,
+				V2TATXTBUILDMAC000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
+				V2TASYMBUILDMAC000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2TAGFXBUILDMAC000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2MSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2MSRC000000000000000007 /* GameView.swift in Sources */,
 				V2MSRC000000000000000008 /* ScoreStorage.swift in Sources */,
@@ -746,6 +781,9 @@
 				V2TSRC000000000000000003 /* GameModel.swift in Sources */,
 				V2TSRC000000000000000004 /* GameListViewModel.swift in Sources */,
 				V2TSRC000000000000000005 /* QuestionGenerator.swift in Sources */,
+				V2TATXTBUILDTVO000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
+				V2TASYMBUILDTVO000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2TAGFXBUILDTVO000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2TSRC000000000000000007 /* GameView.swift in Sources */,
 				V2TSRC000000000000000008 /* ScoreStorage.swift in Sources */,
@@ -776,6 +814,9 @@
 				V2STRKTESTBUILDTVO /* StreakTracker.swift in Sources */,
 				V2IPTTESTBUILDTVO /* ItemProgressTracker.swift in Sources */,
 				V2QGSRCTESTBUILDTVO /* QuestionGenerator.swift in Sources */,
+				V2TATXTBUILDTTVO00000001 /* QuestionGenerator+TrackAText.swift in Sources */,
+				V2TASYMBUILDTTVO00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2TAGFXBUILDTTVO00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2GMSRCTESTBUILDTVO /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD02 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -797,6 +838,9 @@
 				V2STRKTESTBUILD01 /* StreakTracker.swift in Sources */,
 				V2IPTTESTBUILD01 /* ItemProgressTracker.swift in Sources */,
 				V2QGSRCTESTBUILD01 /* QuestionGenerator.swift in Sources */,
+				V2TATXTBUILDT01000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
+				V2TASYMBUILDT01000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2TAGFXBUILDT01000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2GMSRCTESTBUILD01 /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD01 /* QuestionGeneratorTests.swift in Sources */,
 			);

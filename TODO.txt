@@ -1,0 +1,7 @@
+On tvOS, on Game Over screen, instaed of two button one under antoher, present two small buttons horizontaly
+On tvOS the sumbit score popup is shown constantly
+Current levels - hint in the name should be removed
+Shapes - icons should not have rounded cornerns - square doesnt' have it
+Remember letters and numbers - few last questions should have more symbols than first questions
+New english words - fill missing letter
+Same for polish - figure out the pointing

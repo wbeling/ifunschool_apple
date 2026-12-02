@@ -553,26 +553,35 @@ struct GameView: View {
                 }
 
                 if let flagImageName = question.flagImageName {
-                    // Real Flag Image Display
-                    VStack(spacing: isCompactLandscape ? 6 : 12) {
+                    // Image Display (Flags, Clocks, Music, Traffic Signs, Template Silhouettes)
+                    VStack(spacing: isCompactLandscape ? 6 : 10) {
                         #if canImport(UIKit)
                         if let uiImage = UIImage(named: flagImageName) ?? UIImage(named: "\(flagImageName).png") {
-                            Image(uiImage: uiImage)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
-                                .cornerRadius(10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
-                                .shadow(color: Color.black.opacity(0.15), radius: 6, x: 0, y: 3)
+                            if question.promptImageIsTemplate {
+                                Image(uiImage: uiImage)
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .foregroundColor(.primary)
+                                    .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
+                            } else {
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
+                                    .cornerRadius(10)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                    )
+                                    .shadow(color: Color.black.opacity(0.15), radius: 6, x: 0, y: 3)
+                            }
                         } else {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
                                     .fill(Color.blue.opacity(0.1))
                                     .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
-                                
+
                                 Image(systemName: "flag.fill")
                                     .font(.system(size: effectiveFlagMaxHeight * 0.35))
                                     .foregroundColor(.blue)
@@ -580,30 +589,83 @@ struct GameView: View {
                         }
                         #elseif canImport(AppKit)
                         if let nsImage = NSImage(named: flagImageName) ?? NSImage(named: "\(flagImageName).png") {
-                            Image(nsImage: nsImage)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
-                                .cornerRadius(10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
-                                .shadow(color: Color.black.opacity(0.15), radius: 6, x: 0, y: 3)
+                            if question.promptImageIsTemplate {
+                                Image(nsImage: nsImage)
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .foregroundColor(.primary)
+                                    .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
+                            } else {
+                                Image(nsImage: nsImage)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
+                                    .cornerRadius(10)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                    )
+                                    .shadow(color: Color.black.opacity(0.15), radius: 6, x: 0, y: 3)
+                            }
                         } else {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
                                     .fill(Color.blue.opacity(0.1))
                                     .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
-                                
+
                                 Image(systemName: "flag.fill")
                                     .font(.system(size: effectiveFlagMaxHeight * 0.35))
                                     .foregroundColor(.blue)
                             }
                         }
                         #endif
+
+                        if let caption = question.promptImageCaption, !caption.isEmpty {
+                            Text(caption)
+                                .font(.system(size: isCompactLandscape ? 22 : 28, weight: .bold, design: .rounded))
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.5)
+                                .foregroundColor(.primary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 4)
+                                .background(Color.secondary.opacity(0.12))
+                                .cornerRadius(8)
+                        }
                     }
                     .padding(.vertical, 4)
+                } else if let symbolName = question.promptSymbolName {
+                    // SF Symbol Visual Prompt
+                    VStack(spacing: isCompactLandscape ? 6 : 12) {
+                        let symbolSize: CGFloat = {
+                            #if os(tvOS)
+                            return min(effectiveFlagMaxHeight * 0.72, 150)
+                            #else
+                            return min(effectiveFlagMaxHeight * 0.65, 110)
+                            #endif
+                        }()
+                        let symbolColor = question.promptSymbolColorName.map { colorFromName($0) } ?? .primary
+
+                        Image(systemName: symbolName)
+                            .font(.system(size: symbolSize, weight: .semibold))
+                            .foregroundColor(symbolColor)
+                            .frame(minHeight: symbolSize)
+
+                        if let caption = question.promptImageCaption, !caption.isEmpty {
+                            Text(caption)
+                                .font(.system(size: isCompactLandscape ? 22 : 28, weight: .bold, design: .rounded))
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.5)
+                                .foregroundColor(.primary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 4)
+                                .background(Color.secondary.opacity(0.12))
+                                .cornerRadius(8)
+                        }
+                    }
+                    .padding(.vertical, 6)
                 } else {
                     // Formula or Question Prompt
                     Text(question.text)
@@ -634,6 +696,12 @@ struct GameView: View {
         case "YELLOW": return .yellow
         case "PURPLE": return .purple
         case "ORANGE": return .orange
+        case "INDIGO": return .indigo
+        case "TEAL": return .teal
+        case "PINK": return .pink
+        case "CYAN": return .cyan
+        case "BROWN": return .brown
+        case "PRIMARY": return .primary
         default: return .blue
         }
     }
@@ -1183,7 +1251,7 @@ struct GameView: View {
 
     private var flagMaxHeight: CGFloat {
         #if os(tvOS)
-        return 2102
+        return 210
         #elseif os(macOS)
         return 150
         #else

@@ -76,7 +76,8 @@ struct ProgressGridView: View {
     #endif
 
     init(initialCategory: ProgressCategory = .addition) {
-        _selectedCategory = State(initialValue: initialCategory)
+        let safeCategory = initialCategory.isAvailableOnCurrentOS ? initialCategory : .addition
+        _selectedCategory = State(initialValue: safeCategory)
     }
 
     var body: some View {
@@ -167,7 +168,7 @@ struct ProgressGridView: View {
     private var categoryChipsBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(ProgressCategory.allCases) { cat in
+                ForEach(ProgressCategory.availableCases) { cat in
                     Button(action: {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             selectedCategory = cat
@@ -207,6 +208,17 @@ struct ProgressGridView: View {
         case .powersRoots: return "x.squareroot"
         case .fractions: return "percent"
         case .unitConversions: return "ruler.fill"
+        case .binaryNumbers: return "cpu.fill"
+        case .worldCurrencies: return "banknote.fill"
+        case .greekAlphabet: return "sum"
+        case .physicsFormulas: return "bolt.fill"
+        case .primesDivisibility: return "number.square.fill"
+        case .geometry: return "triangle.fill"
+        case .astronomy: return "moon.stars.fill"
+        case .analogClock: return "clock.fill"
+        case .musicNotation: return "music.note"
+        case .trafficSigns: return "signpost.right.fill"
+        case .countrySilhouettes: return "map.fill"
         }
     }
 
@@ -244,6 +256,10 @@ struct ProgressGridView: View {
         let expression: String
         let resultStr: String
         let status: ItemStatus
+        var symbolName: String? = nil
+        var symbolColor: Color? = nil
+        var imageAssetName: String? = nil
+        var imageIsTemplate: Bool = false
     }
 
     private var allFlagsItems: [FlagProgressItem] {
@@ -355,6 +371,104 @@ struct ProgressGridView: View {
             return generator.allUnitConversionItems.map { item in
                 let status = dict[item.key]?.status ?? .notAsked
                 return MathProgressItem(key: item.key, expression: item.expression, resultStr: item.answer, status: status)
+            }
+        } else if selectedCategory == .binaryNumbers {
+            return generator.allBinaryNumberItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(key: item.key, expression: item.expression, resultStr: item.answer, status: status)
+            }
+        } else if selectedCategory == .worldCurrencies {
+            return generator.allCurrencies.map { item in
+                let key = "curr_\(item.iso)"
+                let status = dict[key]?.status ?? .notAsked
+                return MathProgressItem(key: key, expression: item.iso, resultStr: "\(generator.localizedCurrencyName(for: item)) (\(item.symbol))", status: status)
+            }
+        } else if selectedCategory == .greekAlphabet {
+            return generator.allGreekSymbolItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(key: item.key, expression: item.symbol, resultStr: generator.localizedGreekName(for: item), status: status)
+            }
+        } else if selectedCategory == .physicsFormulas {
+            return generator.allPhysicsItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(key: item.key, expression: item.expression, resultStr: generator.localizedPhysicsAnswer(for: item), status: status)
+            }
+        } else if selectedCategory == .primesDivisibility {
+            return generator.allPrimeDivisibilityItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(key: item.key, expression: item.expression, resultStr: item.answer, status: status)
+            }
+        } else if selectedCategory == .geometry {
+            return generator.allGeometryItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: generator.localizedGeometryAnswer(for: item),
+                    status: status,
+                    symbolName: item.symbolName,
+                    symbolColor: item.symbolColorName.map { progressSymbolColor(from: $0) }
+                )
+            }
+        } else if selectedCategory == .astronomy {
+            return generator.allAstronomyItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: generator.localizedAstronomyAnswer(for: item),
+                    status: status,
+                    symbolName: item.symbolName,
+                    symbolColor: item.symbolColorName.map { progressSymbolColor(from: $0) }
+                )
+            }
+        } else if selectedCategory == .analogClock {
+            return generator.allAnalogClockItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let desc = item.offsetMinutes != 0
+                    ? "\(item.formattedShownTime) \(item.caption ?? "")"
+                    : item.formattedShownTime
+                return MathProgressItem(
+                    key: item.key,
+                    expression: desc,
+                    resultStr: item.formattedAnswer,
+                    status: status,
+                    imageAssetName: item.assetName
+                )
+            }
+        } else if selectedCategory == .musicNotation {
+            return generator.allMusicNotationItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.key,
+                    resultStr: generator.localizedMusicAnswer(for: item),
+                    status: status,
+                    imageAssetName: item.assetName
+                )
+            }
+        } else if selectedCategory == .trafficSigns {
+            return generator.allTrafficSignItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.key,
+                    resultStr: generator.localizedTrafficSignAnswer(for: item),
+                    status: status,
+                    imageAssetName: item.assetName
+                )
+            }
+        } else if selectedCategory == .countrySilhouettes {
+            return generator.allCountrySilhouetteItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.countryName,
+                    resultStr: generator.localizedCountryName(for: item.countryName),
+                    status: status,
+                    imageAssetName: item.assetName,
+                    imageIsTemplate: true
+                )
             }
         }
 
@@ -620,13 +734,33 @@ struct ProgressGridView: View {
                     statusIndicator(status: item.status)
                 }
 
-                Text(item.expression)
-                    .font(.title3.bold())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                    .foregroundColor(.primary)
+                if let imageAssetName = item.imageAssetName {
+                    if item.imageIsTemplate {
+                        Image(imageAssetName)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 42)
+                            .foregroundColor(.primary)
+                    } else {
+                        Image(imageAssetName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 42)
+                    }
+                } else if let symbolName = item.symbolName {
+                    Image(systemName: symbolName)
+                        .font(.title2)
+                        .foregroundColor(item.symbolColor ?? .primary)
+                } else {
+                    Text(item.expression)
+                        .font(.title3.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .foregroundColor(.primary)
+                }
 
-                Text("= \(item.resultStr)")
+                Text(item.imageAssetName != nil ? item.resultStr : "= \(item.resultStr)")
                     .font(.caption.bold())
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
@@ -638,6 +772,22 @@ struct ProgressGridView: View {
             .cornerRadius(12)
         }
         .buttonStyle(ProgressGridCellButtonStyle(status: item.status))
+    }
+
+    private func progressSymbolColor(from name: String) -> Color {
+        switch name.uppercased() {
+        case "RED": return .red
+        case "BLUE": return .blue
+        case "GREEN": return .green
+        case "YELLOW": return .yellow
+        case "PURPLE": return .purple
+        case "ORANGE": return .orange
+        case "INDIGO": return .indigo
+        case "TEAL": return .teal
+        case "CYAN": return .cyan
+        case "PRIMARY": return .primary
+        default: return .blue
+        }
     }
 
     // MARK: - Status Indicators & Colors

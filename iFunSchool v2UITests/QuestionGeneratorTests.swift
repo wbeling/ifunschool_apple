@@ -138,7 +138,8 @@ final class QuestionGeneratorTests: XCTestCase {
             for level in GameLevel.allCases {
                 for qIndex in [0, 7, 14] {
                     let q = QuestionGenerator.shared.generateQuestion(gameType: gameType, level: level, questionIndex: qIndex)
-                    XCTAssertFalse(q.text.isEmpty, "Question text empty for \(gameType) level \(level)")
+                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil
+                    XCTAssertTrue(hasPrompt, "Question prompt empty for \(gameType) level \(level)")
                     XCTAssertEqual(q.options.count, 4, "Options count should be 4 for \(gameType) level \(level)")
                     XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4, "Invalid correctIndex for \(gameType) level \(level)")
                     XCTAssertGreaterThan(q.maxTime, 0, "Invalid maxTime for \(gameType) level \(level)")
@@ -396,6 +397,341 @@ final class QuestionGeneratorTests: XCTestCase {
             let session = gen.generateGameQuestions(gameType: .chemCompounds, level: level, playerID: "test_compounds", count: 15)
             XCTAssertEqual(session.count, 15)
             XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Chemical Compounds \(level)")
+        }
+    }
+
+    // MARK: - 14. Binary & Hex Numbers Tests
+    func testBinaryNumbersAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allBinaryNumberItems.count, 100)
+        XCTAssertEqual(Set(gen.allBinaryNumberItems.map { $0.key }).count, 100)
+
+        for level in [GameLevel.beginner, .easy, .medium, .hard, .ultimate] {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .binaryNumbers, level: level).count, 20)
+        }
+        XCTAssertTrue(gen.itemKeysForLevel(gameType: .binaryNumbers, level: .godlike).isEmpty)
+
+        for level in GameLevel.allCases {
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .binaryNumbers, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .binaryNumbers, level: level, playerID: "test_binary", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Binary & Hex \(level)")
+        }
+    }
+
+    // MARK: - 15. World Currencies Tests
+    func testWorldCurrenciesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allCurrencies.count, 100)
+        XCTAssertEqual(Set(gen.allCurrencies.map { $0.iso }).count, 100)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .worldCurrencies, level: level).count, 20)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .worldCurrencies, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .worldCurrencies, level: level, playerID: "test_currencies", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for World Currencies \(level)")
+        }
+    }
+
+    // MARK: - 16. Greek Alphabet & Science Symbols Tests
+    func testGreekAlphabetAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allGreekSymbolItems.count, 130)
+        XCTAssertEqual(Set(gen.allGreekSymbolItems.map { $0.key }).count, 130)
+
+        XCTAssertEqual(gen.itemKeysForLevel(gameType: .greekAlphabet, level: .beginner).count, 18)
+        XCTAssertEqual(gen.itemKeysForLevel(gameType: .greekAlphabet, level: .easy).count, 24)
+        XCTAssertEqual(gen.itemKeysForLevel(gameType: .greekAlphabet, level: .medium).count, 24)
+        XCTAssertEqual(gen.itemKeysForLevel(gameType: .greekAlphabet, level: .hard).count, 24)
+        XCTAssertEqual(gen.itemKeysForLevel(gameType: .greekAlphabet, level: .ultimate).count, 20)
+        XCTAssertEqual(gen.itemKeysForLevel(gameType: .greekAlphabet, level: .godlike).count, 20)
+
+        for level in GameLevel.allCases {
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .greekAlphabet, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .greekAlphabet, level: level, playerID: "test_greek", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Greek Alphabet \(level)")
+        }
+    }
+
+    // MARK: - 17. Physics Units & Formulas Tests
+    func testPhysicsFormulasAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allPhysicsItems.count, 108)
+        XCTAssertEqual(Set(gen.allPhysicsItems.map { $0.key }).count, 108)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .physicsFormulas, level: level).count, 18)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .physicsFormulas, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .physicsFormulas, level: level, playerID: "test_physics", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Physics \(level)")
+        }
+    }
+
+    // MARK: - 18. Primes, Divisibility & GCD/LCM Tests
+    func testPrimesDivisibilityAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allPrimeDivisibilityItems.count, 90)
+        XCTAssertEqual(Set(gen.allPrimeDivisibilityItems.map { $0.key }).count, 90)
+
+        for level in [GameLevel.beginner, .easy, .medium, .hard, .ultimate] {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .primesDivisibility, level: level).count, 18)
+        }
+        XCTAssertTrue(gen.itemKeysForLevel(gameType: .primesDivisibility, level: .godlike).isEmpty)
+
+        for level in GameLevel.allCases {
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .primesDivisibility, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .primesDivisibility, level: level, playerID: "test_primes", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Primes & Divisibility \(level)")
+        }
+    }
+
+    // MARK: - 19. Memory Sequence & Reverse Tests
+    func testMemorySequenceAllLevels() throws {
+        let gen = QuestionGenerator.shared
+        for level in GameLevel.allCases {
+            for qIndex in [0, 7, 14] {
+                let q = gen.generateQuestion(gameType: .memorySequence, level: level, questionIndex: qIndex)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                guard let steps = q.memorySteps else {
+                    XCTFail("Memory sequence must include memorySteps for level \(level)")
+                    continue
+                }
+                XCTAssertEqual(Set(steps).count, steps.count, "Memory sequence steps should be unique within a question")
+                switch level {
+                case .beginner: XCTAssertEqual(steps.count, 3)
+                case .easy: XCTAssertEqual(steps.count, 4)
+                case .medium, .hard: XCTAssertEqual(steps.count, 5)
+                case .ultimate: XCTAssertEqual(steps.count, 7)
+                case .godlike:
+                    if qIndex == 0 { XCTAssertEqual(steps.count, 8) }
+                    if qIndex == 14 { XCTAssertEqual(steps.count, 10) }
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .memorySequence, level: level, playerID: "test_memseq", count: 15)
+            XCTAssertEqual(session.count, 15)
+        }
+    }
+
+    // MARK: - 20. Dynamic Game Count Scaling Tests
+    @MainActor
+    func testDynamicGameCountScaling() throws {
+        XCTAssertEqual(GameType.allCases.count, 33)
+        if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            XCTAssertEqual(GameType.availableCases.count, 33)
+            XCTAssertTrue(GameType.astronomy.isAvailableOnCurrentOS)
+        } else {
+            XCTAssertEqual(GameType.availableCases.count, 32)
+            XCTAssertFalse(GameType.astronomy.isAvailableOnCurrentOS)
+        }
+        let ios15Phase3Games: [GameType] = [.geometry, .analogClock, .musicNotation, .trafficSigns, .countrySilhouettes]
+        for game in ios15Phase3Games {
+            XCTAssertTrue(game.isAvailableOnCurrentOS, "\(game) must be available on iOS 15.6+")
+            XCTAssertFalse(game.requiresIOS16, "\(game) must not require iOS 16")
+            if let cat = game.progressCategory {
+                XCTAssertFalse(cat.requiresIOS16)
+            }
+        }
+        XCTAssertEqual(StreakTracker.shared.maxStreakDays, GameType.availableCases.count)
+        XCTAssertEqual(StoreKitService.shared.goldStarsLimit, GameType.availableCases.count * 6)
+    }
+
+    // MARK: - 21. Geometry (A7) Tests & iOS 15.6 Symbol Safety
+    func testGeometryAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allGeometryItems.count, 108)
+        XCTAssertEqual(Set(gen.allGeometryItems.map { $0.key }).count, 108)
+        XCTAssertFalse(GameType.geometry.requiresIOS16)
+        XCTAssertFalse(ProgressCategory.geometry.requiresIOS16)
+
+        for item in gen.allGeometryItems {
+            if let sym = item.symbolName {
+                XCTAssertTrue(
+                    QuestionGenerator.verifiedIOS15GeometrySymbols.contains(sym),
+                    "Geometry symbol \(sym) must be iOS 15.6 compatible"
+                )
+            }
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .geometry, level: level).count, 18)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .geometry, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .geometry, level: level, playerID: "test_geometry", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Geometry \(level)")
+        }
+    }
+
+    // MARK: - 22. Astronomy (A10) Tests & Pre-iOS 16 Gating
+    func testAstronomyAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allAstronomyItems.count, 108)
+        XCTAssertEqual(Set(gen.allAstronomyItems.map { $0.key }).count, 108)
+        XCTAssertTrue(GameType.astronomy.requiresIOS16)
+        XCTAssertTrue(ProgressCategory.astronomy.requiresIOS16)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .astronomy, level: level).count, 18)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .astronomy, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .astronomy, level: level, playerID: "test_astronomy", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Astronomy \(level)")
+        }
+    }
+
+    private func verifyGeneratedAssetFiles(folder: String, assetNames: [String]) {
+        let repoRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let folderURL = repoRoot.appendingPathComponent("Imagea/AssetsV2.xcassets/\(folder)")
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: folderURL.path) else {
+            XCTFail("Expected asset folder missing at \(folderURL.path)")
+            return
+        }
+        for name in assetNames {
+            let imageset = folderURL.appendingPathComponent("\(name).imageset")
+            XCTAssertTrue(fm.fileExists(atPath: imageset.appendingPathComponent("\(name)@2x.png").path), "Missing @2x asset for \(name)")
+            XCTAssertTrue(fm.fileExists(atPath: imageset.appendingPathComponent("\(name)@3x.png").path), "Missing @3x asset for \(name)")
+        }
+    }
+
+    // MARK: - 23. Analog Clock (A2) Tests
+    func testAnalogClockAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allAnalogClockItems.count, 108)
+        XCTAssertEqual(Set(gen.allAnalogClockItems.map { $0.key }).count, 108)
+        verifyGeneratedAssetFiles(folder: "Clocks", assetNames: gen.allAnalogClockItems.map { $0.assetName })
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .analogClock, level: level).count, 18)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .analogClock, level: level)
+                XCTAssertNotNil(q.flagImageName)
+                if level == .godlike {
+                    XCTAssertNotNil(q.promptImageCaption)
+                }
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .analogClock, level: level, playerID: "test_clock", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Analog Clock \(level)")
+        }
+    }
+
+    // MARK: - 24. Music Notation (A9) Tests
+    func testMusicNotationAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allMusicNotationItems.count, 108)
+        XCTAssertEqual(Set(gen.allMusicNotationItems.map { $0.key }).count, 108)
+        verifyGeneratedAssetFiles(folder: "Music", assetNames: gen.allMusicNotationItems.map { $0.assetName })
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .musicNotation, level: level).count, 18)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .musicNotation, level: level)
+                XCTAssertNotNil(q.flagImageName)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .musicNotation, level: level, playerID: "test_music", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Music \(level)")
+        }
+    }
+
+    // MARK: - 25. Road & Traffic Signs (A11) Tests
+    func testTrafficSignsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allTrafficSignItems.count, 96)
+        XCTAssertEqual(Set(gen.allTrafficSignItems.map { $0.key }).count, 96)
+        verifyGeneratedAssetFiles(folder: "TrafficSigns", assetNames: gen.allTrafficSignItems.map { $0.assetName })
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .trafficSigns, level: level).count, 16)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .trafficSigns, level: level)
+                XCTAssertNotNil(q.flagImageName)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .trafficSigns, level: level, playerID: "test_signs", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Traffic Signs \(level)")
+        }
+    }
+
+    // MARK: - 26. Country Silhouettes (A3) Tests
+    func testCountrySilhouettesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allCountrySilhouetteItems.count, 203)
+        XCTAssertEqual(Set(gen.allCountrySilhouetteItems.map { $0.countryName }), Set(gen.allCountries))
+        verifyGeneratedAssetFiles(folder: "Silhouettes", assetNames: gen.allCountrySilhouetteItems.map { $0.assetName })
+
+        for level in GameLevel.allCases {
+            let levelKeys = gen.itemKeysForLevel(gameType: .countrySilhouettes, level: level)
+            XCTAssertGreaterThanOrEqual(levelKeys.count, 25, "Expected >= 25 countries in Country Silhouettes \(level)")
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .countrySilhouettes, level: level)
+                XCTAssertNotNil(q.flagImageName)
+                XCTAssertTrue(q.promptImageIsTemplate)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            }
+            let session = gen.generateGameQuestions(gameType: .countrySilhouettes, level: level, playerID: "test_silhouettes", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Country Silhouettes \(level)")
         }
     }
 }

@@ -14,7 +14,7 @@ class GameListViewModel: ObservableObject {
     @Published var totalSilverStars: Int = 0
     @Published var totalScore: Double = 0.0
     
-    private let gamesPerPage = 21
+    private var gamesPerPage: Int { GameType.availableCases.count }
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -48,10 +48,8 @@ class GameListViewModel: ObservableObject {
         let levels: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
 
         for level in levels {
-            for typeIndex in 1...gamesPerPage {
-                guard let gameType = GameType(rawValue: typeIndex) else { continue }
-                
-                let zl = max(0, (typeIndex - 1) + ((level.rawValue - 1) * gamesPerPage))
+            for (idx, gameType) in GameType.availableCases.enumerated() {
+                let zl = max(0, idx + ((level.rawValue - 1) * gamesPerPage))
                 let reqGold = (level == .godlike) ? 0 : zl
                 let reqSilver = 0
 
@@ -98,7 +96,7 @@ class GameListViewModel: ObservableObject {
         for i in 0..<games.count {
             let keyStr = "\(games[i].gameType.rawValue)_\(games[i].level.rawValue)"
             let level = games[i].level
-            let typeIndex = games[i].gameType.rawValue
+            let typeIndex = games[i].gameType.availableOrdinal
             let reqGold = games[i].requiredGoldStars
 
             let isTierAllowed: Bool
@@ -174,7 +172,7 @@ class GameListViewModel: ObservableObject {
 
     var gameGroups: [GameGroup] {
         let grouped = Dictionary(grouping: games, by: \.gameType)
-        return GameType.allCases.compactMap { gameType in
+        return GameType.availableCases.compactMap { gameType in
             guard let items = grouped[gameType], !items.isEmpty else { return nil }
             let sortedLevels = items.sorted { $0.level < $1.level }
             return GameGroup(gameType: gameType, levels: sortedLevels)

@@ -14,8 +14,37 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
     case powersRoots = "Potęgi"
     case fractions = "Ułamki"
     case unitConversions = "Jednostki"
+    case binaryNumbers = "Systemy liczbowe"
+    case worldCurrencies = "Waluty"
+    case greekAlphabet = "Alfabet grecki"
+    case physicsFormulas = "Fizyka"
+    case primesDivisibility = "Liczby pierwsze"
+    case geometry = "Geometria"
+    case astronomy = "Astronomia"
+    case analogClock = "Zegar"
+    case musicNotation = "Muzyka"
+    case trafficSigns = "Znaki drogowe"
+    case countrySilhouettes = "Kontury"
 
     var id: String { rawValue }
+
+    var requiresIOS16: Bool {
+        self == .astronomy
+    }
+
+    var isAvailableOnCurrentOS: Bool {
+        if requiresIOS16 {
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+                return true
+            }
+            return false
+        }
+        return true
+    }
+
+    static var availableCases: [ProgressCategory] {
+        allCases.filter { $0.isAvailableOnCurrentOS }
+    }
 
     var title: String {
         switch self {
@@ -31,6 +60,17 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
         case .powersRoots: return NSLocalizedString("progress_cat_powers", comment: "Powers & Roots")
         case .fractions: return NSLocalizedString("progress_cat_fractions", comment: "Fractions & Percentages")
         case .unitConversions: return NSLocalizedString("progress_cat_units", comment: "Unit Conversions")
+        case .binaryNumbers: return NSLocalizedString("progress_cat_binary", comment: "Binary & Hex")
+        case .worldCurrencies: return NSLocalizedString("progress_cat_currencies", comment: "World Currencies")
+        case .greekAlphabet: return NSLocalizedString("progress_cat_greek", comment: "Greek & Symbols")
+        case .physicsFormulas: return NSLocalizedString("progress_cat_physics", comment: "Physics")
+        case .primesDivisibility: return NSLocalizedString("progress_cat_primes", comment: "Primes & Divisibility")
+        case .geometry: return NSLocalizedString("progress_cat_geometry", comment: "Geometry")
+        case .astronomy: return NSLocalizedString("progress_cat_astronomy", comment: "Astronomy")
+        case .analogClock: return NSLocalizedString("progress_cat_analog_clock", comment: "Analog Clock")
+        case .musicNotation: return NSLocalizedString("progress_cat_music_notation", comment: "Music Notation")
+        case .trafficSigns: return NSLocalizedString("progress_cat_traffic_signs", comment: "Traffic Signs")
+        case .countrySilhouettes: return NSLocalizedString("progress_cat_country_silhouettes", comment: "Country Silhouettes")
         }
     }
 }
@@ -57,8 +97,43 @@ enum GameType: Int, CaseIterable, Identifiable {
     case fractions = 19
     case unitConversions = 20
     case chemCompounds = 21
+    case binaryNumbers = 22
+    case worldCurrencies = 23
+    case greekAlphabet = 24
+    case physicsFormulas = 25
+    case primesDivisibility = 26
+    case memorySequence = 27
+    case geometry = 28
+    case astronomy = 29
+    case analogClock = 30
+    case musicNotation = 31
+    case trafficSigns = 32
+    case countrySilhouettes = 33
 
     var id: Int { rawValue }
+
+    var requiresIOS16: Bool {
+        self == .astronomy
+    }
+
+    var isAvailableOnCurrentOS: Bool {
+        if requiresIOS16 {
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+                return true
+            }
+            return false
+        }
+        return true
+    }
+
+    static var availableCases: [GameType] {
+        allCases.filter { $0.isAvailableOnCurrentOS }
+    }
+
+    /// 1-based contiguous ordinal among games available on the current OS version.
+    var availableOrdinal: Int {
+        (GameType.availableCases.firstIndex(of: self) ?? (rawValue - 1)) + 1
+    }
 
     var title: String {
         switch self {
@@ -83,6 +158,18 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .fractions: return NSLocalizedString("game_fractions", comment: "Fractions & Percentages")
         case .unitConversions: return NSLocalizedString("game_unit_conversions", comment: "Unit Conversions")
         case .chemCompounds: return NSLocalizedString("game_chem_compounds", comment: "Chemical Compounds")
+        case .binaryNumbers: return NSLocalizedString("game_binary_numbers", comment: "Binary & Hex")
+        case .worldCurrencies: return NSLocalizedString("game_world_currencies", comment: "World Currencies")
+        case .greekAlphabet: return NSLocalizedString("game_greek_alphabet", comment: "Greek & Symbols")
+        case .physicsFormulas: return NSLocalizedString("game_physics_formulas", comment: "Physics")
+        case .primesDivisibility: return NSLocalizedString("game_primes_divisibility", comment: "Primes & Divisibility")
+        case .memorySequence: return NSLocalizedString("game_memory_sequence", comment: "Memory Sequence")
+        case .geometry: return NSLocalizedString("game_geometry", comment: "Geometry")
+        case .astronomy: return NSLocalizedString("game_astronomy", comment: "Astronomy")
+        case .analogClock: return NSLocalizedString("game_analog_clock", comment: "Analog Clock")
+        case .musicNotation: return NSLocalizedString("game_music_notation", comment: "Music Notation")
+        case .trafficSigns: return NSLocalizedString("game_traffic_signs", comment: "Traffic Signs")
+        case .countrySilhouettes: return NSLocalizedString("game_country_silhouettes", comment: "Country Silhouettes")
         }
     }
 
@@ -109,21 +196,39 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .fractions: return "percent"
         case .unitConversions: return "ruler.fill"
         case .chemCompounds: return "testtube.2"
+        case .binaryNumbers: return "cpu.fill"
+        case .worldCurrencies: return "banknote.fill"
+        case .greekAlphabet: return "sum"
+        case .physicsFormulas: return "bolt.fill"
+        case .primesDivisibility: return "number.square.fill"
+        case .memorySequence: return "arrow.uturn.backward.circle.fill"
+        case .geometry: return "triangle.fill"
+        case .astronomy: return "moon.stars.fill"
+        case .analogClock: return "clock.fill"
+        case .musicNotation: return "music.note"
+        case .trafficSigns: return "signpost.right.fill"
+        case .countrySilhouettes: return "map.fill"
         }
     }
 
     var categoryColor: Color {
         switch self {
-        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions:
+        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry:
             return .blue
-        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors:
+        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence:
             return .purple
-        case .unitConversions:
+        case .unitConversions, .physicsFormulas, .analogClock:
             return .teal
         case .chemSymbols, .chemNames, .chemCompounds:
             return .green
-        case .flags, .capitals:
+        case .flags, .capitals, .worldCurrencies, .countrySilhouettes:
             return .orange
+        case .binaryNumbers, .greekAlphabet, .astronomy:
+            return .indigo
+        case .musicNotation:
+            return .pink
+        case .trafficSigns:
+            return .red
         }
     }
 
@@ -141,6 +246,17 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .fractions: return .fractions
         case .unitConversions: return .unitConversions
         case .chemCompounds: return .compounds
+        case .binaryNumbers: return .binaryNumbers
+        case .worldCurrencies: return .worldCurrencies
+        case .greekAlphabet: return .greekAlphabet
+        case .physicsFormulas: return .physicsFormulas
+        case .primesDivisibility: return .primesDivisibility
+        case .geometry: return .geometry
+        case .astronomy: return .astronomy
+        case .analogClock: return .analogClock
+        case .musicNotation: return .musicNotation
+        case .trafficSigns: return .trafficSigns
+        case .countrySilhouettes: return .countrySilhouettes
         default: return nil
         }
     }
