@@ -261,7 +261,7 @@ struct GameRowView: View {
 
                             Spacer()
 
-                            if (game.level >= .medium || game.level == .godlike) && (game.lockReason == .requiresPurchase || game.lockReason == .requiresSubscription || game.lockReason == .godlikeLocked) {
+                            if game.isPurchaseGated {
                                 Button(action: onPlay) {
                                     Text(LocalizedStringKey("btn_buy"))
                                         .font(.subheadline.bold())

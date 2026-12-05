@@ -111,9 +111,8 @@ class GameListViewModel: ObservableObject {
                 isTierAllowed = isGodlikeUnlocked
             }
 
-            let isUnlockedForUser = (level == .godlike)
-                ? isTierAllowed
-                : (isTierAllowed && rawGoldCount >= reqGold)
+            let hasEnoughStars = (level == .godlike) || (rawGoldCount >= reqGold)
+            let isUnlockedForUser = isTierAllowed && hasEnoughStars
 
             if isUnlockedForUser {
                 games[i].lockReason = nil
@@ -137,7 +136,7 @@ class GameListViewModel: ObservableObject {
                 }
             } else {
                 games[i].gameStatus = .locked
-                games[i].lockReason = isTierAllowed ? .notEnoughStars : .requiresPurchase
+                games[i].lockReason = hasEnoughStars ? .requiresPurchase : .notEnoughStars
                 games[i].highScore = 0
                 games[i].perfectTime = 0
                 games[i].levelStars = 0

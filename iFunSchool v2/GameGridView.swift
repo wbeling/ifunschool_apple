@@ -211,7 +211,7 @@ struct GameGridTileView: View {
 
     private var iconSize: CGFloat {
         #if os(tvOS)
-        return 84
+        return 112
         #else
         return 52
         #endif
@@ -219,7 +219,7 @@ struct GameGridTileView: View {
 
     private var iconCornerRadius: CGFloat {
         #if os(tvOS)
-        return 20
+        return 26
         #else
         return 14
         #endif
@@ -346,11 +346,7 @@ struct GameGridTileView: View {
     }
 
     private var iconSymbolFont: Font {
-        #if os(tvOS)
-        return .title
-        #else
         return .title2
-        #endif
     }
 
     private var godlikeBadgeIconSize: CGFloat {
@@ -428,7 +424,7 @@ struct GameGridExpandedDetailView: View {
                 ZStack {
                     CategoryIconBackground(
                         color: group.gameType.categoryColor,
-                        cornerRadius: 10
+                        cornerRadius: headerIconCornerRadius
                     )
                     .frame(width: headerIconSize, height: headerIconSize)
 
@@ -508,9 +504,17 @@ struct GameGridExpandedDetailView: View {
 
     private var headerIconSize: CGFloat {
         #if os(tvOS)
-        return 48
+        return 80
         #else
         return 36
+        #endif
+    }
+
+    private var headerIconCornerRadius: CGFloat {
+        #if os(tvOS)
+        return 18
+        #else
+        return 10
         #endif
     }
 }
@@ -777,8 +781,7 @@ private struct CategoryIconBackground: View {
 
 private extension GameItem {
     var isGridPurchaseGated: Bool {
-        (level >= .medium || level == .godlike) &&
-        (lockReason == .requiresPurchase || lockReason == .requiresSubscription || lockReason == .godlikeLocked)
+        isPurchaseGated
     }
 
     var hasGridActionButton: Bool {

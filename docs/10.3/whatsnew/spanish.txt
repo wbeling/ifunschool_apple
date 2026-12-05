@@ -1,0 +1,17 @@
+- 12 juegos nuevos añadidos (¡33 en total!), 11 con seguimiento visual de progreso:
+ * Binario y Hex
+ * Monedas del mundo
+ * Griego y Símbolos
+ * Física
+ * Primos y Divisibilidad
+ * Memoria de secuencia
+ * Geometría
+ * Astronomía
+ * Reloj analógico
+ * Notación musical
+ * Señales de tráfico
+ * Siluetas de países
+- nueva celebración animada de estrellas con respuesta háptica en la pantalla de fin de partida
+- reto de racha diaria ampliado a 33 días (acorde a los 33 juegos)
+- la pantalla de progreso ahora se abre y se desplaza automáticamente a la categoría del juego elegido
+- mejoras visuales y de diseño, incluido un mejor tamaño de imagen en Apple TV

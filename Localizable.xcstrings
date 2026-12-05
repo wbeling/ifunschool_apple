@@ -247,6 +247,9 @@
         }
       }
     },
+    "+%@" : {
+
+    },
     "= %@" : {
       "shouldTranslate" : false
     },
@@ -36567,37 +36570,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tages-Serie"
+            "value" : "Goldstern-Limit"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily Streak"
+            "value" : "Gold Star Limit"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Racha diaria"
+            "value" : "Límite de estrellas doradas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Série quotidienne"
+            "value" : "Limite d'étoiles d'or"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "רצף יומי"
+            "value" : "מגבלת כוכבי זהב"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dni z rzędu"
+            "value" : "Limit złotych gwiazdek"
           }
         }
       }
@@ -42661,6 +42664,908 @@
         }
       }
     },
+    "star_limit_all_days_done_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast alle %d Tage geschafft! Maximales kostenloses Limit erreicht (%d Goldsterne)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You completed all %d days! Maximum free limit reached (%d gold stars)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Completaste los %d días! Has alcanzado el límite gratuito máximo (%d estrellas doradas)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez validé les %d jours ! Limite gratuite maximale atteinte (%d étoiles d'or)."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השלמת את כל %d הימים! הגעת למגבלה החינמית המרבית (%d כוכבי זהב)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaliczyłeś wszystkie %d dni! Osiągnięto maksymalny darmowy limit (%d złotych gwiazdek)."
+          }
+        }
+      }
+    },
+    "star_limit_badge_completed_today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute gezählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Validé aujourd'hui"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נספר היום"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj zaliczone"
+          }
+        }
+      }
+    },
+    "star_limit_badge_max_reached" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Tage geschafft!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All days completed!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Todos los días completados!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours validés !"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כל הימים הושלמו!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie dni zaliczone!"
+          }
+        }
+      }
+    },
+    "star_limit_badge_play_today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute spielen (+1)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play today (+1)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juega hoy (+1)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouez aujourd'hui (+1)"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שחק היום (+1)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zagraj dziś (+1)"
+          }
+        }
+      }
+    },
+    "star_limit_breakdown_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis: %d • Tages-Bonus: +%d"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base: %d • Days bonus: +%d"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base: %d • Bono por días: +%d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base : %d • Bonus jours : +%d"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בסיס: %d • בונוס ימים: +%d"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podstawa: %d • Bonus za dni: +%d"
+          }
+        }
+      }
+    },
+    "star_limit_calendar_header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TAGES-BONUS"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DAILY BONUS"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BONO DIARIO"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BONUS QUOTIDIEN"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בונוס יומי"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BONUS ZA DNI"
+          }
+        }
+      }
+    },
+    "star_limit_can_store_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst derzeit bis zu %d Goldsterne speichern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can currently store up to %d gold stars."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora puedes guardar hasta %d estrellas doradas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez actuellement stocker jusqu'à %d étoiles d'or."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ניתן לשמור כעת עד %d כוכבי זהב."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz teraz przechowywać do %d złotych gwiazdek."
+          }
+        }
+      }
+    },
+    "star_limit_collected_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesammelt: %d / %d"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collected: %d / %d"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conseguidas: %d / %d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collectées : %d / %d"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נאספו: %d / %d"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zebrano: %d / %d"
+          }
+        }
+      }
+    },
+    "star_limit_current_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelles Limit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Limit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite actual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite actuelle"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מגבלה נוכחית"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecny limit"
+          }
+        }
+      }
+    },
+    "star_limit_days_progress_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d / %d Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d / %d days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d / %d días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d / %d jours"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d / %d ימים"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d / %d dni"
+          }
+        }
+      }
+    },
+    "star_limit_how_it_works_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So funktioniert es"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How It Works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment ça marche"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "איך זה עובד?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak zwiększyć limit?"
+          }
+        }
+      }
+    },
+    "star_limit_next_day_after_play_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute wurde gezählt! Der nächste Tag zählt in %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today is counted! The next day will be counted in %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hoy ya cuenta! El próximo día contará en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui est validé ! Le prochain jour comptera dans %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היום נספר! היום הבא ייספר בעוד %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiejszy dzień zaliczony! Kolejny dzień będzie liczony za %@."
+          }
+        }
+      }
+    },
+    "star_limit_next_day_before_play_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiele heute für +1 auf dein Limit! Der nächste Tag beginnt in %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play today to raise your limit by +1! The next day starts in %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Juega hoy para subir tu límite en +1! El próximo día empieza en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouez aujourd'hui pour +1 sur votre limite ! Le prochain jour commence dans %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שחק היום כדי להגדיל את המגבלה ב-1+! היום הבא יתחיל בעוד %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zagraj dzisiaj, aby zwiększyć limit o +1! Kolejny dzień zacznie się za %@."
+          }
+        }
+      }
+    },
+    "star_limit_open_store_button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium-Shop öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Premium Store"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Tienda Premium"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la Boutique Premium"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתח את חנות הפרימיום"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Sklep Premium"
+          }
+        }
+      }
+    },
+    "star_limit_rule_different_days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder andere Spieltag erhöht dein Limit um +1 Goldstern. Die Tage müssen nicht aufeinanderfolgen – jeder einzelne Tag zählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing on a different day increases your limit by +1 gold star. Days don't need to be consecutive — every separate day counts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jugar en un día diferente aumenta tu límite en +1 estrella dorada. Los días no tienen que ser seguidos: cada día distinto cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouer un autre jour augmente votre limite de +1 étoile d'or. Les jours n'ont pas besoin d'être consécutifs : chaque jour distinct compte."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "משחק ביום אחר מגדיל את המגבלה ב-1+ כוכב זהב. הימים לא חייבים להיות רצופים — כל יום נפרד נספר."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granie w różne dni zwiększa limit o +1 złotą gwiazdkę. Dni nie muszą następować po sobie — liczy się każdy osobny dzień."
+          }
+        }
+      }
+    },
+    "star_limit_rule_max_days_format" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An allen %d Tagen zu spielen erhöht das kostenlose Limit von %d auf bis zu %d Goldsterne."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing on all %d days increases the free limit from %d up to %d gold stars."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jugar los %d días aumenta el límite gratuito de %d hasta %d estrellas doradas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouer les %d jours augmente la limite gratuite de %d jusqu'à %d étoiles d'or."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "משחק בכל %d הימים יגדיל את המגבלה החינמית מ-%d ועד %d כוכבי זהב."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zagranie we wszystkie %d dni zwiększy darmowy limit z %d aż do %d złotych gwiazdek."
+          }
+        }
+      }
+    },
+    "star_limit_rule_medium_only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein höheres Limit schaltet Level auf Mittel frei, aber keine höheren Schwierigkeitsgrade (Schwer, Experte, Göttlich)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increasing the limit lets you play on Medium difficulty, but does not unlock higher difficulties (Hard, Ultimate, Godlike)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentar el límite permite jugar en dificultad Medio, pero no desbloquea dificultades superiores (Difícil, Experto, Divino)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmenter la limite permet de jouer en difficulté Moyen, mais ne débloque pas les niveaux supérieurs (Difficile, Expert, Divin)."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדלת המגבלה מאפשרת לשחק ברמת קושי בינוני, אך לא פותחת רמות קושי גבוהות יותר (קשה, מומחה, עילאי)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwiększanie limitu pozwala grać na poziomie Średnim, ale nie odblokowuje wyższych poziomów trudności (Trudny, Ekspert, Boski)."
+          }
+        }
+      }
+    },
+    "star_limit_rule_min_star" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreiche mindestens 1 Stern in einem beliebigen Level, damit der Tag zählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score at least 1 star on any level to mark a day as completed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consigue al menos 1 estrella en cualquier nivel para completar el día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenez au moins 1 étoile dans n'importe quel niveau pour valider la journée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "צבור לפחות כוכב אחד בכל שלב כדי שהיום ייחשב כהושלם."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdobądź przynajmniej 1 gwiazdkę na dowolnym poziomie, aby dzień został zaliczony."
+          }
+        }
+      }
+    },
+    "star_limit_store_cta_desc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol dir ein Abo im Premium-Shop, um das Goldstern-Limit sofort aufzuheben und alle höheren Schwierigkeitsgrade freizuschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a subscription in the Premium Store to instantly remove the gold star limit and unlock all higher difficulties."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consigue una suscripción en la Tienda Premium para eliminar al instante el límite de estrellas doradas y desbloquear todas las dificultades."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenez un abonnement dans la Boutique Premium pour supprimer instantanément la limite d'étoiles d'or et débloquer toutes les difficultés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רכוש מנוי בחנות הפרימיום כדי להסיר מיד את מגבלת כוכבי הזהב ולפתוח את כל רמות הקושי."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kup subskrypcję w Sklepie Premium, aby natychmiast usunąć limit złotych gwiazdek i odblokować wszystkie poziomy trudności."
+          }
+        }
+      }
+    },
+    "star_limit_store_cta_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit sofort aufheben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the limit instantly"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina el límite al instante"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimez la limite immédiatement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסר את המגבלה מיד"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń limit od razu"
+          }
+        }
+      }
+    },
+    "star_limit_unlimited_desc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Goldstern-Limit ist aufgehoben – du kannst unbegrenzt Goldsterne speichern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your gold star limit is removed — you can store unlimited gold stars."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu límite de estrellas doradas está eliminado: puedes guardar estrellas doradas ilimitadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre limite d'étoiles d'or est supprimée : vous pouvez en stocker un nombre illimité."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מגבלת כוכבי הזהב הוסרה — ניתן לשמור כוכבי זהב ללא הגבלה."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit złotych gwiazdek jest wyłączony — możesz przechowywać dowolną liczbę złotych gwiazdek."
+          }
+        }
+      }
+    },
+    "star_limit_unlimited_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbegrenzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin límite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illimité"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ללא הגבלה"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez limitu"
+          }
+        }
+      }
+    },
     "status_locked" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -44594,37 +45499,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tage in Folge"
+            "value" : "Gespielte Tage"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Days Streak"
+            "value" : "Days Played"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Días seguidos"
+            "value" : "Días jugados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jours consécutifs"
+            "value" : "Jours joués"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "רצף ימים"
+            "value" : "ימי משחק"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dni z rzędu"
+            "value" : "Zagrane dni"
           }
         }
       }

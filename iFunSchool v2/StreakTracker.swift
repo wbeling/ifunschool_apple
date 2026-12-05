@@ -52,6 +52,8 @@ class StreakTracker: ObservableObject {
 
     private let lastUptimeKey = "ifunschool_streak_last_uptime"
     private let lastServerDateKey = "ifunschool_streak_last_server_date"
+    private var trustedReferenceDate: Date?
+    private var trustedReferenceUptime: TimeInterval = 0
 
     init() {
         setupCloudSyncObserver()
@@ -109,6 +111,39 @@ class StreakTracker: ObservableObject {
     }
 
     var maxStreakDays: Int { GameType.availableCases.count }
+    var baseFreeGoldStarLimit: Int { max(0, maxStreakDays - 1) }
+    var currentFreeGoldStarLimit: Int { baseFreeGoldStarLimit + min(streakCount, maxStreakDays) }
+    var maxFreeGoldStarLimit: Int { baseFreeGoldStarLimit + maxStreakDays }
+
+    var currentTrustedDate: Date {
+        if let refDate = trustedReferenceDate {
+            let elapsed = max(0, ProcessInfo.processInfo.systemUptime - trustedReferenceUptime)
+            return refDate.addingTimeInterval(elapsed)
+        }
+        return fallbackDateFromUptime()
+    }
+
+    func timeUntilNextDay(from referenceDate: Date? = nil) -> TimeInterval {
+        let now = referenceDate ?? currentTrustedDate
+        let calendar = Calendar(identifier: .gregorian)
+        let startOfToday = calendar.startOfDay(for: now)
+        guard let startOfTomorrow = calendar.date(byAdding: .day, value: 1, to: startOfToday) else {
+            return 0
+        }
+        return max(0, startOfTomorrow.timeIntervalSince(now))
+    }
+
+    func formattedTimeUntilNextDay(from referenceDate: Date? = nil) -> String {
+        let remaining = timeUntilNextDay(from: referenceDate)
+        let roundedMinutes = max(1, Int(ceil(remaining / 60.0)))
+        let displayInterval = TimeInterval(roundedMinutes * 60)
+
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.zeroFormattingBehavior = .dropAll
+        formatter.allowedUnits = roundedMinutes >= 60 ? [.hour, .minute] : [.minute]
+        return formatter.string(from: displayInterval) ?? "\(roundedMinutes) min"
+    }
 
     // MARK: - Refresh Streak State
     func refreshStreakData(for playerID: String = ScoreStorage.shared.activePlayerID) {
@@ -244,13 +279,18 @@ class StreakTracker: ObservableObject {
                 rfcFormatter.locale = Locale(identifier: "en_US_POSIX")
                 if let serverDate = rfcFormatter.date(from: dateHeader) {
                     let nowUptime = ProcessInfo.processInfo.systemUptime
+                    self.trustedReferenceDate = serverDate
+                    self.trustedReferenceUptime = nowUptime
                     UserDefaults.standard.set(nowUptime, forKey: self.lastUptimeKey)
                     UserDefaults.standard.set(serverDate, forKey: self.lastServerDateKey)
                     completion(serverDate)
                     return
                 }
             }
-            completion(self.fallbackDateFromUptime())
+            let fallback = self.fallbackDateFromUptime()
+            self.trustedReferenceDate = fallback
+            self.trustedReferenceUptime = ProcessInfo.processInfo.systemUptime
+            completion(fallback)
         }.resume()
     }
 
@@ -259,8 +299,8 @@ class StreakTracker: ObservableObject {
         let lastServerDate = UserDefaults.standard.object(forKey: lastServerDateKey) as? Date
         let currentUptime = ProcessInfo.processInfo.systemUptime
 
-        if lastUptime > 0, let anchorDate = lastServerDate {
-            let elapsedSeconds = max(0, currentUptime - lastUptime)
+        if lastUptime > 0, currentUptime >= lastUptime, let anchorDate = lastServerDate {
+            let elapsedSeconds = currentUptime - lastUptime
             return anchorDate.addingTimeInterval(elapsedSeconds)
         }
         return Date()

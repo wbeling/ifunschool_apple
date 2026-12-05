@@ -7,11 +7,10 @@ struct ContentView: View {
 
     @State private var isShowingSettings = false
     @State private var isShowingStore = false
-    @State private var isShowingProgressGrid = false
     @State private var isShowingProfile = false
     @State private var isShowingStreak = false
     @State private var isShowingHeaderActionSheet = false
-    @State private var selectedProgressCategory: ProgressCategory = .addition
+    @State private var presentedProgressCategory: ProgressCategory? = nil
     @State private var activeGameItem: GameItem? = nil
     @State private var scrollToGameId: String? = nil
     @State private var scrollToGameType: GameType? = nil
@@ -38,8 +37,7 @@ struct ContentView: View {
         if args.contains("-UITestOpenStreak") {
             _isShowingStreak = State(initialValue: true)
         } else if args.contains("-UITestOpenProgressFlags") {
-            _selectedProgressCategory = State(initialValue: .flags)
-            _isShowingProgressGrid = State(initialValue: true)
+            _presentedProgressCategory = State(initialValue: .flags)
         } else if args.contains("-UITestOpenFlagsGame") {
             _activeGameItem = State(initialValue: GameItem(
                 id: "15_1",
@@ -123,8 +121,7 @@ struct ContentView: View {
         if args.contains("-UITestOpenStreak") {
             isShowingStreak = true
         } else if args.contains("-UITestOpenProgressFlags") {
-            selectedProgressCategory = .flags
-            isShowingProgressGrid = true
+            presentedProgressCategory = .flags
         } else if args.contains("-UITestOpenFlagsGame") {
             activeGameItem = GameItem(
                 id: "15_1",
@@ -173,7 +170,7 @@ struct ContentView: View {
                             withAnimation(.easeInOut(duration: 0.25)) {
                                 activeGameItem = game
                             }
-                        } else if game.level >= .medium || game.level == .godlike || game.lockReason == .requiresPurchase {
+                        } else if game.isPurchaseGated {
                             isShowingStore = true
                         }
                     },
@@ -181,8 +178,7 @@ struct ContentView: View {
                         isShowingStore = true
                     },
                     onShowProgressGrid: { category in
-                        selectedProgressCategory = category
-                        isShowingProgressGrid = true
+                        presentedProgressCategory = category
                     }
                 )
             } else {
@@ -208,13 +204,12 @@ struct ContentView: View {
                                             withAnimation(.easeInOut(duration: 0.25)) {
                                                 activeGameItem = game
                                             }
-                                        } else if game.level >= .medium || game.level == .godlike || game.lockReason == .requiresPurchase {
+                                        } else if game.isPurchaseGated {
                                             isShowingStore = true
                                         }
                                     },
                                     onShowProgressGrid: {
-                                        selectedProgressCategory = categoryForGameType(game.gameType)
-                                        isShowingProgressGrid = true
+                                        presentedProgressCategory = categoryForGameType(game.gameType)
                                     }
                                 )
                                 .id(game.id)
@@ -242,8 +237,8 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsView()
         }
-        .sheet(isPresented: $isShowingProgressGrid) {
-            ProgressGridView(initialCategory: selectedProgressCategory)
+        .sheet(item: $presentedProgressCategory) { category in
+            ProgressGridView(initialCategory: category)
         }
         .sheet(isPresented: $isShowingProfile) {
             ProfileView()
@@ -265,7 +260,7 @@ struct ContentView: View {
             titleVisibility: .visible
         ) {
             Button {
-                isShowingProgressGrid = true
+                presentedProgressCategory = .addition
             } label: {
                 Label(String(localized: "nav_progress"), systemImage: "book.fill")
             }
@@ -337,7 +332,7 @@ struct ContentView: View {
 
                 if hasSpaceForFullBar {
                     Button(action: {
-                        isShowingProgressGrid = true
+                        presentedProgressCategory = .addition
                     }) {
                         Image(systemName: "book.fill")
                             .font(.title3)
@@ -397,7 +392,7 @@ struct ContentView: View {
                     #if os(iOS) || os(macOS)
                     Menu {
                         Button {
-                            isShowingProgressGrid = true
+                            presentedProgressCategory = .addition
                         } label: {
                             Label(String(localized: "nav_progress"), systemImage: "book.fill")
                         }

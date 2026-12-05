@@ -431,6 +431,14 @@ final class QuestionGeneratorTests: XCTestCase {
         XCTAssertEqual(gen.allCurrencies.count, 100)
         XCTAssertEqual(Set(gen.allCurrencies.map { $0.iso }).count, 100)
 
+        // Progress view keeps full descriptive names (e.g. Turkish Lira) while quiz uses short unit names (e.g. Lira)
+        let tryCurrency = try XCTUnwrap(gen.allCurrencies.first { $0.iso == "TRY" })
+        XCTAssertNotEqual(gen.localizedCurrencyName(for: tryCurrency), gen.localizedCurrencyUnitName(for: tryCurrency))
+        for iso in ["TRY", "PLN", "USD", "JPY", "CHF"] {
+            let c = try XCTUnwrap(gen.allCurrencies.first { $0.iso == iso })
+            XCTAssertNotEqual(gen.localizedCurrencyName(for: c), gen.localizedCurrencyUnitName(for: c))
+        }
+
         for level in GameLevel.allCases {
             XCTAssertEqual(gen.itemKeysForLevel(gameType: .worldCurrencies, level: level).count, 20)
             for _ in 0..<25 {
@@ -439,10 +447,49 @@ final class QuestionGeneratorTests: XCTestCase {
                 XCTAssertEqual(q.options.count, 4)
                 XCTAssertEqual(Set(q.options).count, 4)
                 XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                XCTAssertFalse(q.text.contains("Eurozone"))
+                for opt in q.options {
+                    XCTAssertFalse(opt.contains("Eurozone"))
+                }
             }
             let session = gen.generateGameQuestions(gameType: .worldCurrencies, level: level, playerID: "test_currencies", count: 15)
             XCTAssertEqual(session.count, 15)
             XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for World Currencies \(level)")
+        }
+
+        // Verify across all 100 currencies that ISO codes, adjectives, and ambiguous same-unit distractors never leak
+        let bannedSubstrings = ["(TRY)", "(USD)", "(EUR)", "(GBP)", "(PLN)", "(JPY)", "Eurozone", "Turkish Lira", "Lira turecka"]
+        for currency in gen.allCurrencies {
+            for _ in 0..<6 {
+                let q = gen.makeCurrencyQuestion(target: currency, level: currency.level, maxTime: 20)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertFalse(q.text.contains("(\(currency.iso))"))
+                for banned in bannedSubstrings {
+                    XCTAssertFalse(q.text.contains(banned), "Leaked \(banned) in prompt \(q.text)")
+                    for opt in q.options {
+                        XCTAssertFalse(opt.contains(banned), "Leaked \(banned) in option \(opt)")
+                    }
+                }
+                if currency.iso == "TRY" {
+                    for opt in q.options {
+                        XCTAssertFalse(opt.localizedCaseInsensitiveContains("turkish"))
+                        XCTAssertFalse(opt.localizedCaseInsensitiveContains("tureck"))
+                    }
+                }
+                // In reverse mode (text == target unit name), distractors must not share target's unitGroup
+                let targetUnit = gen.localizedCurrencyUnitName(for: currency)
+                if q.text == targetUnit {
+                    let sameGroupCountries = Set(
+                        gen.allCurrencies
+                            .filter { $0.iso != currency.iso && ($0.unitGroup == currency.unitGroup || gen.localizedCurrencyUnitName(for: $0).lowercased() == targetUnit.lowercased()) }
+                            .map { gen.localizedCountryName(for: $0.country) }
+                    )
+                    for (idx, opt) in q.options.enumerated() where idx != q.correctIndex {
+                        XCTAssertFalse(sameGroupCountries.contains(opt), "Ambiguous same-unit country \(opt) for \(currency.iso) (\(targetUnit))")
+                    }
+                }
+            }
         }
     }
 
@@ -580,11 +627,22 @@ final class QuestionGeneratorTests: XCTestCase {
         XCTAssertFalse(GameType.geometry.requiresIOS16)
         XCTAssertFalse(ProgressCategory.geometry.requiresIOS16)
 
+        for sym in QuestionGenerator.verifiedIOS15GeometrySymbols {
+            XCTAssertNotNil(
+                GeometryShapeKind(symbolName: sym),
+                "Geometry symbol \(sym) must map to a custom sharp-cornered GeometryShapeKind"
+            )
+        }
+
         for item in gen.allGeometryItems {
             if let sym = item.symbolName {
                 XCTAssertTrue(
                     QuestionGenerator.verifiedIOS15GeometrySymbols.contains(sym),
                     "Geometry symbol \(sym) must be iOS 15.6 compatible"
+                )
+                XCTAssertNotNil(
+                    GeometryShapeKind(symbolName: sym),
+                    "Geometry item \(item.key) symbol \(sym) must render with sharp-cornered GeometryShapeView"
                 )
             }
         }

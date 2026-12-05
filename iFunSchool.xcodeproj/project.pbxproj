@@ -121,6 +121,12 @@
 		V2TAGFXBUILDTMAC00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
 		V2TAGFXBUILDTTVO00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
 		V2TAGFXBUILDTVO000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2GEOSHAPEBUILD010000001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
+		V2GEOSHAPEBUILDMAC000001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
+		V2GEOSHAPEBUILDT01000001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
+		V2GEOSHAPEBUILDTMAC00001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
+		V2GEOSHAPEBUILDTTVO00001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
+		V2GEOSHAPEBUILDTVO000001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
 		V2TASYMBUILD010000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
 		V2TASYMBUILDMAC000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
 		V2TASYMBUILDT01000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
@@ -215,6 +221,7 @@
 		V2PVFILE000000000000000 /* ProfileView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		V2QGUNITTESTFILE0001 /* QuestionGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionGeneratorTests.swift; sourceTree = "<group>"; };
 		V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAGraphics.swift"; sourceTree = "<group>"; };
+		V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeometryShapeView.swift; sourceTree = "<group>"; };
 		V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackASymbols.swift"; sourceTree = "<group>"; };
 		V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAText.swift"; sourceTree = "<group>"; };
 		V2UITESTFILE00000000001 /* SnapshotHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotHelper.swift; sourceTree = "<group>"; };
@@ -428,6 +435,7 @@
 				V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */,
 				V20000000000000000000021 /* GameViewModel.swift */,
 				V20000000000000000000022 /* GameView.swift */,
+				V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */,
 				V20000000000000000000030 /* ScoreStorage.swift */,
 				V20000000000000000000031 /* AchievementService.swift */,
 				V20000000000000000000040 /* AudioService.swift */,
@@ -687,6 +695,7 @@
 				V20000000000000000000023 /* QuestionGenerator.swift in Sources */,
 				V2TATXTBUILD010000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
 				V2TASYMBUILD010000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2GEOSHAPEBUILD010000001 /* GeometryShapeView.swift in Sources */,
 				V2TAGFXBUILD010000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V20000000000000000000024 /* GameViewModel.swift in Sources */,
 				V20000000000000000000025 /* GameView.swift in Sources */,
@@ -720,6 +729,7 @@
 				V2QGSRCTESTBUILDMAC /* QuestionGenerator.swift in Sources */,
 				V2TATXTBUILDTMAC00000001 /* QuestionGenerator+TrackAText.swift in Sources */,
 				V2TASYMBUILDTMAC00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2GEOSHAPEBUILDTMAC00001 /* GeometryShapeView.swift in Sources */,
 				V2TAGFXBUILDTMAC00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2GMSRCTESTBUILDMAC /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD03 /* QuestionGeneratorTests.swift in Sources */,
@@ -747,6 +757,7 @@
 				V2MSRC000000000000000005 /* QuestionGenerator.swift in Sources */,
 				V2TATXTBUILDMAC000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
 				V2TASYMBUILDMAC000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2GEOSHAPEBUILDMAC000001 /* GeometryShapeView.swift in Sources */,
 				V2TAGFXBUILDMAC000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2MSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2MSRC000000000000000007 /* GameView.swift in Sources */,
@@ -783,6 +794,7 @@
 				V2TSRC000000000000000005 /* QuestionGenerator.swift in Sources */,
 				V2TATXTBUILDTVO000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
 				V2TASYMBUILDTVO000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2GEOSHAPEBUILDTVO000001 /* GeometryShapeView.swift in Sources */,
 				V2TAGFXBUILDTVO000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2TSRC000000000000000007 /* GameView.swift in Sources */,
@@ -816,6 +828,7 @@
 				V2QGSRCTESTBUILDTVO /* QuestionGenerator.swift in Sources */,
 				V2TATXTBUILDTTVO00000001 /* QuestionGenerator+TrackAText.swift in Sources */,
 				V2TASYMBUILDTTVO00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2GEOSHAPEBUILDTTVO00001 /* GeometryShapeView.swift in Sources */,
 				V2TAGFXBUILDTTVO00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2GMSRCTESTBUILDTVO /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD02 /* QuestionGeneratorTests.swift in Sources */,
@@ -840,6 +853,7 @@
 				V2QGSRCTESTBUILD01 /* QuestionGenerator.swift in Sources */,
 				V2TATXTBUILDT01000000001 /* QuestionGenerator+TrackAText.swift in Sources */,
 				V2TASYMBUILDT01000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2GEOSHAPEBUILDT01000001 /* GeometryShapeView.swift in Sources */,
 				V2TAGFXBUILDT01000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2GMSRCTESTBUILD01 /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD01 /* QuestionGeneratorTests.swift in Sources */,

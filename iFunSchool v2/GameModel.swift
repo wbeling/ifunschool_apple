@@ -345,6 +345,12 @@ struct GameItem: Identifiable {
         status != .locked
     }
 
+    var isPurchaseGated: Bool {
+        !isUnlocked &&
+        (level >= .medium || level == .godlike) &&
+        (lockReason == .requiresPurchase || lockReason == .requiresSubscription || lockReason == .godlikeLocked)
+    }
+
     var highScore: Int {
         get { Int(topScore) }
         set { topScore = Double(newValue) }

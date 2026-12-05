@@ -1,0 +1,17 @@
+- 12 new games added (33 total!), 11 with visual progress tracking:
+ * Binary & Hex
+ * World Currencies
+ * Greek & Symbols
+ * Physics
+ * Primes & Divisibility
+ * Memory Sequence
+ * Geometry
+ * Astronomy
+ * Analog Clock
+ * Music Notation
+ * Road & Traffic Signs
+ * Country Silhouettes
+- new animated star celebration with haptic feedback on the game-over screen
+- daily streak challenge expanded to 33 days (matching all 33 games)
+- progress tracker now automatically opens and scrolls to the selected game's category
+- visual and layout fixes, including improved image sizing on Apple TV

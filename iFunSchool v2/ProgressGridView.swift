@@ -166,31 +166,41 @@ struct ProgressGridView: View {
 
     // MARK: - Category Chips Bar
     private var categoryChipsBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(ProgressCategory.availableCases) { cat in
-                    Button(action: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            selectedCategory = cat
+        ScrollViewReader { scrollProxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ProgressCategory.availableCases) { cat in
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                selectedCategory = cat
+                                scrollProxy.scrollTo(cat, anchor: .center)
+                            }
+                        }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: categoryIcon(for: cat))
+                                    .font(.subheadline)
+                                Text(cat.title)
+                                    .font(.subheadline.bold())
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(selectedCategory == cat ? FunColors.chalkboardGreen : Color.secondary.opacity(0.12))
+                            .foregroundColor(selectedCategory == cat ? .white : .primary)
+                            .cornerRadius(20)
                         }
-                    }) {
-                        HStack(spacing: 6) {
-                            Image(systemName: categoryIcon(for: cat))
-                                .font(.subheadline)
-                            Text(cat.title)
-                                .font(.subheadline.bold())
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(selectedCategory == cat ? FunColors.chalkboardGreen : Color.secondary.opacity(0.12))
-                        .foregroundColor(selectedCategory == cat ? .white : .primary)
-                        .cornerRadius(20)
+                        .buttonStyle(FunActionButtonStyle())
+                        .id(cat)
+                        .accessibilityIdentifier("progress_cat_\(cat.rawValue)")
                     }
-                    .buttonStyle(FunActionButtonStyle())
-                    .accessibilityIdentifier("progress_cat_\(cat.rawValue)")
+                }
+                .padding(.horizontal, 24)
+            }
+            .onAppear {
+                scrollProxy.scrollTo(selectedCategory, anchor: .center)
+                DispatchQueue.main.async {
+                    scrollProxy.scrollTo(selectedCategory, anchor: .center)
                 }
             }
-            .padding(.horizontal, 24)
         }
     }
 
@@ -749,9 +759,14 @@ struct ProgressGridView: View {
                             .frame(maxHeight: 42)
                     }
                 } else if let symbolName = item.symbolName {
-                    Image(systemName: symbolName)
-                        .font(.title2)
-                        .foregroundColor(item.symbolColor ?? .primary)
+                    if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
+                        GeometryShapeView(shape: geometryShape, color: item.symbolColor ?? .primary, size: 28)
+                            .frame(height: 30)
+                    } else {
+                        Image(systemName: symbolName)
+                            .font(.title2)
+                            .foregroundColor(item.symbolColor ?? .primary)
+                    }
                 } else {
                     Text(item.expression)
                         .font(.title3.bold())

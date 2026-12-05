@@ -647,10 +647,15 @@ struct GameView: View {
                         }()
                         let symbolColor = question.promptSymbolColorName.map { colorFromName($0) } ?? .primary
 
-                        Image(systemName: symbolName)
-                            .font(.system(size: symbolSize, weight: .semibold))
-                            .foregroundColor(symbolColor)
-                            .frame(minHeight: symbolSize)
+                        if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
+                            GeometryShapeView(shape: geometryShape, color: symbolColor, size: symbolSize)
+                                .frame(minHeight: symbolSize)
+                        } else {
+                            Image(systemName: symbolName)
+                                .font(.system(size: symbolSize, weight: .semibold))
+                                .foregroundColor(symbolColor)
+                                .frame(minHeight: symbolSize)
+                        }
 
                         if let caption = question.promptImageCaption, !caption.isEmpty {
                             Text(caption)
@@ -858,25 +863,12 @@ struct GameView: View {
 
             // Star Rating Header
             VStack(spacing: 12) {
-                HStack(spacing: 8) {
-                    ForEach(1...5, id: \.self) { star in
-                        if star <= viewModel.earnedStars {
-                            if star == 5 {
-                                Image(systemName: "star.circle.fill")
-                                    .font(.system(size: 40))
-                                    .foregroundColor(.yellow)
-                            } else {
-                                Image(systemName: "star.fill")
-                                    .font(.system(size: 36))
-                                    .foregroundColor(.gray)
-                            }
-                        } else {
-                            Image(systemName: "star")
-                                .font(.system(size: 36))
-                                .foregroundColor(.gray.opacity(0.3))
-                        }
-                    }
-                }
+                GameOverStarsView(
+                    earnedStars: viewModel.earnedStars,
+                    starSize: 36,
+                    goldStarSize: 40,
+                    spacing: 8
+                )
 
                 Text(gameOverTitle)
                     .font(.largeTitle.bold())
@@ -962,62 +954,71 @@ struct GameView: View {
             Spacer()
 
             // Bottom Action Buttons
-            VStack(spacing: 12) {
-                Button(action: {
-                    viewModel.isGameOver = false
-                    viewModel.startNewGame()
-                }) {
-                    Text(NSLocalizedString("gameover_play_again", comment: "Play Again"))
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Color.blue)
-                        .cornerRadius(14)
-                }
-                .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
-
-                Button(action: {
-                    viewModel.isGameOver = false
-                    dismissView()
-                }) {
-                    Text(NSLocalizedString("gameover_main_menu", comment: "Main Menu"))
-                        .font(.headline)
-                        .foregroundColor(.blue)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Color.blue.opacity(0.1))
-                        .cornerRadius(14)
-                }
-                .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
+            #if os(tvOS)
+            HStack(spacing: 40) {
+                gameOverPlayAgainButton
+                gameOverMainMenuButton
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+            #else
+            VStack(spacing: 12) {
+                gameOverPlayAgainButton
+                gameOverMainMenuButton
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+            #endif
         }
         .padding(.horizontal, 20)
+    }
+
+    private var gameOverPlayAgainButton: some View {
+        Button(action: {
+            viewModel.isGameOver = false
+            viewModel.startNewGame()
+        }) {
+            Text(NSLocalizedString("gameover_play_again", comment: "Play Again"))
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 16)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, minHeight: gameOverButtonMinHeight)
+                .background(Color.blue)
+                .cornerRadius(14)
+        }
+        .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
+    }
+
+    private var gameOverMainMenuButton: some View {
+        Button(action: {
+            viewModel.isGameOver = false
+            dismissView()
+        }) {
+            Text(NSLocalizedString("gameover_main_menu", comment: "Main Menu"))
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 16)
+                .foregroundColor(.blue)
+                .frame(maxWidth: .infinity, minHeight: gameOverButtonMinHeight)
+                .background(Color.blue.opacity(0.1))
+                .cornerRadius(14)
+        }
+        .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
     }
 
     private func compactLandscapeGameOverView(size: CGSize) -> some View {
         HStack(spacing: 20) {
             // Left: Stars, Title & Badges
             VStack(spacing: 10) {
-                HStack(spacing: 6) {
-                    ForEach(1...5, id: \.self) { star in
-                        if star <= viewModel.earnedStars {
-                            if star == 5 {
-                                Image(systemName: "star.circle.fill")
-                                    .font(.system(size: 34))
-                                    .foregroundColor(.yellow)
-                            } else {
-                                Image(systemName: "star.fill")
-                                    .font(.system(size: 30))
-                                    .foregroundColor(.gray)
-                            }
-                        } else {
-                            Image(systemName: "star")
-                                .font(.system(size: 30))
-                                .foregroundColor(.gray.opacity(0.3))
-                        }
-                    }
-                }
+                GameOverStarsView(
+                    earnedStars: viewModel.earnedStars,
+                    starSize: 30,
+                    goldStarSize: 34,
+                    spacing: 6
+                )
 
                 Text(gameOverTitle)
                     .font(.title.bold())
@@ -1209,6 +1210,14 @@ struct GameView: View {
         #endif
     }
 
+    private var gameOverButtonMinHeight: CGFloat {
+        #if os(tvOS)
+        return 80
+        #else
+        return 52
+        #endif
+    }
+
     private var memoryShapeIconSize: CGFloat {
         #if os(tvOS)
         return 88
@@ -1316,6 +1325,361 @@ struct GameView: View {
     }
 }
 
+// MARK: - Animated Game Over Stars View
+
+private struct GameOverStarsView: View {
+    let earnedStars: Int
+    let starSize: CGFloat
+    let goldStarSize: CGFloat
+    let spacing: CGFloat
+
+    private enum LastStarPhase {
+        case hidden
+        case slamming
+        case settled
+    }
+
+    private struct BurstParticle: Identifiable {
+        let id: Int
+        let angle: Double
+        let distanceFactor: CGFloat
+        let sizeFactor: CGFloat
+        let symbolName: String
+        let usesPrimaryColor: Bool
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var revealedRegularStars: Set<Int> = []
+    @State private var regularRingVisible: Set<Int> = []
+    @State private var regularRingExpanded: Set<Int> = []
+
+    @State private var lastStarVisible: Bool = false
+    @State private var lastStarPhase: LastStarPhase = .hidden
+    @State private var bangBurstExpanded: Bool = false
+    @State private var bangBurstOpacity: Double = 0.0
+    @State private var bangFlashOpacity: Double = 0.0
+    @State private var goldGlowActive: Bool = false
+    @State private var rowShakeOffset: CGSize = .zero
+
+    private var clampedStars: Int {
+        min(max(earnedStars, 0), 5)
+    }
+
+    private var slotDimension: CGFloat {
+        max(starSize, goldStarSize) + 6
+    }
+
+    private var burstParticles: [BurstParticle] {
+        let count = clampedStars == 5 ? 10 : 8
+        let symbols = ["star.fill", "sparkle", "circle.fill"]
+        let distanceFactors: [CGFloat] = [1.35, 1.05, 1.48, 1.15, 1.40, 1.08, 1.45, 1.18, 1.38, 1.12]
+        let sizeFactors: [CGFloat] = [0.28, 0.22, 0.24, 0.18, 0.26, 0.20, 0.25, 0.19, 0.24, 0.21]
+
+        return (0..<count).map { index in
+            let baseAngle = (Double(index) / Double(count)) * (2.0 * .pi) - (.pi / 2.0)
+            let jitter = (index.isMultiple(of: 2) ? 0.08 : -0.07)
+            return BurstParticle(
+                id: index,
+                angle: baseAngle + jitter,
+                distanceFactor: distanceFactors[index % distanceFactors.count],
+                sizeFactor: sizeFactors[index % sizeFactors.count],
+                symbolName: symbols[index % symbols.count],
+                usesPrimaryColor: index.isMultiple(of: 2)
+            )
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: spacing) {
+            ForEach(1...5, id: \.self) { star in
+                starSlot(for: star)
+                    .zIndex(star == clampedStars ? 10 : Double(star))
+            }
+        }
+        .offset(rowShakeOffset)
+        .task(id: clampedStars) {
+            await runStarSequence()
+        }
+    }
+
+    @ViewBuilder
+    private func starSlot(for star: Int) -> some View {
+        let isEarned = star <= clampedStars
+        let isLastEarned = (star == clampedStars && clampedStars > 0)
+        let isGoldStar = (star == 5)
+        let isRegularRevealed = revealedRegularStars.contains(star)
+        let primaryBurstColor: Color = isGoldStar ? .yellow : .orange
+        let secondaryBurstColor: Color = isGoldStar ? .orange : .gray
+
+        ZStack {
+            // Base empty star socket (keeps layout completely stable)
+            Image(systemName: "star")
+                .font(.system(size: starSize))
+                .foregroundColor(.gray.opacity(0.3))
+                .opacity((isLastEarned && lastStarPhase == .settled) || isRegularRevealed ? 0.15 : 1.0)
+
+            if isEarned && !isLastEarned {
+                // Subtle expanding ring pulse for regular sequential stars
+                Circle()
+                    .stroke(Color.gray.opacity(0.45), lineWidth: 2)
+                    .frame(width: starSize, height: starSize)
+                    .scaleEffect(regularRingExpanded.contains(star) ? 1.55 : 0.45)
+                    .opacity(regularRingVisible.contains(star) ? 0.65 : 0.0)
+                    .allowsHitTesting(false)
+
+                Image(systemName: "star.fill")
+                    .font(.system(size: starSize))
+                    .foregroundColor(.gray)
+                    .scaleEffect(isRegularRevealed ? 1.0 : 0.05)
+                    .rotationEffect(.degrees(isRegularRevealed ? 0 : -32))
+                    .offset(y: isRegularRevealed ? 0 : -12)
+                    .opacity(isRegularRevealed ? 1.0 : 0.0)
+            }
+
+            if isLastEarned {
+                // Impact flash glow
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            gradient: Gradient(colors: [
+                                primaryBurstColor.opacity(0.85),
+                                secondaryBurstColor.opacity(0.35),
+                                Color.clear
+                            ]),
+                            center: .center,
+                            startRadius: 2,
+                            endRadius: slotDimension * 1.1
+                        )
+                    )
+                    .frame(width: slotDimension * 2.1, height: slotDimension * 2.1)
+                    .scaleEffect(bangBurstExpanded ? 1.35 : 0.45)
+                    .opacity(bangFlashOpacity)
+                    .allowsHitTesting(false)
+
+                // Outer shockwave ring
+                Circle()
+                    .stroke(primaryBurstColor, lineWidth: isGoldStar ? 3.5 : 3.0)
+                    .frame(width: slotDimension, height: slotDimension)
+                    .scaleEffect(bangBurstExpanded ? (isGoldStar ? 2.45 : 2.1) : 0.35)
+                    .opacity(bangBurstOpacity * 0.9)
+                    .allowsHitTesting(false)
+
+                // Inner shockwave ring
+                Circle()
+                    .stroke(secondaryBurstColor, lineWidth: 2.0)
+                    .frame(width: slotDimension, height: slotDimension)
+                    .scaleEffect(bangBurstExpanded ? (isGoldStar ? 1.85 : 1.6) : 0.25)
+                    .opacity(bangBurstOpacity * 0.7)
+                    .allowsHitTesting(false)
+
+                // Radial burst particles
+                ForEach(burstParticles) { particle in
+                    let radius = starSize * particle.distanceFactor * (isGoldStar ? 1.15 : 1.0)
+                    let dx = bangBurstExpanded ? CGFloat(cos(particle.angle)) * radius : 0
+                    let dy = bangBurstExpanded ? CGFloat(sin(particle.angle)) * radius : 0
+
+                    Image(systemName: particle.symbolName)
+                        .font(.system(size: starSize * particle.sizeFactor, weight: .bold))
+                        .foregroundColor(particle.usesPrimaryColor ? primaryBurstColor : secondaryBurstColor)
+                        .offset(x: dx, y: dy)
+                        .scaleEffect(bangBurstExpanded ? 0.35 : 1.05)
+                        .rotationEffect(.degrees(bangBurstExpanded ? 90 : 0))
+                        .opacity(bangBurstOpacity)
+                        .allowsHitTesting(false)
+                }
+
+                // Final star that slams in with a bang
+                Image(systemName: isGoldStar ? "star.circle.fill" : "star.fill")
+                    .font(.system(size: isGoldStar ? goldStarSize : starSize))
+                    .foregroundColor(isGoldStar ? .yellow : .gray)
+                    .shadow(
+                        color: isGoldStar && goldGlowActive ? Color.yellow.opacity(0.65) : Color.clear,
+                        radius: isGoldStar && goldGlowActive ? 10 : 0
+                    )
+                    .scaleEffect(lastStarScale(isGoldStar: isGoldStar))
+                    .rotationEffect(.degrees(lastStarRotation))
+                    .offset(y: lastStarOffsetY)
+                    .opacity(lastStarVisible ? 1.0 : 0.0)
+            }
+        }
+        .frame(width: slotDimension, height: slotDimension)
+    }
+
+    private func lastStarScale(isGoldStar: Bool) -> CGFloat {
+        switch lastStarPhase {
+        case .hidden:
+            return isGoldStar ? 3.2 : 2.7
+        case .slamming:
+            return 0.78
+        case .settled:
+            return 1.0
+        }
+    }
+
+    private var lastStarRotation: Double {
+        switch lastStarPhase {
+        case .hidden:
+            return -28
+        case .slamming:
+            return 7
+        case .settled:
+            return 0
+        }
+    }
+
+    private var lastStarOffsetY: CGFloat {
+        switch lastStarPhase {
+        case .hidden:
+            return -(starSize * 1.25)
+        case .slamming:
+            return 4
+        case .settled:
+            return 0
+        }
+    }
+
+    @MainActor
+    private func resetAnimationState() {
+        revealedRegularStars = []
+        regularRingVisible = []
+        regularRingExpanded = []
+        lastStarVisible = false
+        lastStarPhase = .hidden
+        bangBurstExpanded = false
+        bangBurstOpacity = 0.0
+        bangFlashOpacity = 0.0
+        goldGlowActive = false
+        rowShakeOffset = .zero
+    }
+
+    @MainActor
+    private func runStarSequence() async {
+        resetAnimationState()
+
+        guard clampedStars > 0 else { return }
+
+        if reduceMotion {
+            withAnimation(.easeOut(duration: 0.25)) {
+                if clampedStars > 1 {
+                    revealedRegularStars = Set(1..<clampedStars)
+                }
+                lastStarVisible = true
+                lastStarPhase = .settled
+                goldGlowActive = (clampedStars == 5)
+            }
+            return
+        }
+
+        // Initial beat so the player's eyes settle on the result screen
+        try? await Task.sleep(nanoseconds: 220_000_000)
+        guard !Task.isCancelled else { return }
+
+        // 1. Reveal regular stars one by one (1, 2, 3, ...)
+        if clampedStars > 1 {
+            for star in 1..<clampedStars {
+                guard !Task.isCancelled else { return }
+
+                regularRingVisible.insert(star)
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.54)) {
+                    _ = revealedRegularStars.insert(star)
+                }
+                HapticService.shared.playLightImpact()
+
+                try? await Task.sleep(nanoseconds: 20_000_000)
+                guard !Task.isCancelled else { return }
+
+                withAnimation(.easeOut(duration: 0.34)) {
+                    _ = regularRingExpanded.insert(star)
+                }
+                withAnimation(.easeIn(duration: 0.26).delay(0.05)) {
+                    _ = regularRingVisible.remove(star)
+                }
+
+                // Pause before the next star (slightly longer anticipation before the final star)
+                let isBeforeLast = (star == clampedStars - 1)
+                let pauseNs: UInt64 = isBeforeLast
+                    ? (clampedStars == 5 ? 380_000_000 : 320_000_000)
+                    : 215_000_000
+                try? await Task.sleep(nanoseconds: pauseNs)
+            }
+        }
+
+        guard !Task.isCancelled else { return }
+
+        // 2. Final star slams in with a bang!
+        let isGoldStar = (clampedStars == 5)
+        withAnimation(.easeOut(duration: 0.07)) {
+            lastStarVisible = true
+        }
+        withAnimation(.easeIn(duration: 0.16)) {
+            lastStarPhase = .slamming
+        }
+
+        // Wait until the exact moment of impact
+        try? await Task.sleep(nanoseconds: 155_000_000)
+        guard !Task.isCancelled else { return }
+
+        // Impact: haptics, shockwave, sparks, flash, rebound, and whole-row jolt
+        HapticService.shared.playHeavyImpact()
+        if isGoldStar {
+            HapticService.shared.playSuccess()
+        }
+
+        bangBurstExpanded = false
+        bangBurstOpacity = 1.0
+        bangFlashOpacity = 0.95
+
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.42)) {
+            lastStarPhase = .settled
+        }
+        if isGoldStar {
+            withAnimation(.easeInOut(duration: 0.35)) {
+                goldGlowActive = true
+            }
+        }
+
+        // Start impact jolt on the star row
+        let joltScale: CGFloat = isGoldStar ? 1.25 : 1.0
+        withAnimation(.easeOut(duration: 0.045)) {
+            rowShakeOffset = CGSize(width: -4.0 * joltScale, height: 5.0 * joltScale)
+        }
+
+        // One frame later, expand shockwave & burst particles outward while fading
+        try? await Task.sleep(nanoseconds: 20_000_000)
+        guard !Task.isCancelled else { return }
+
+        withAnimation(.easeOut(duration: isGoldStar ? 0.62 : 0.50)) {
+            bangBurstExpanded = true
+        }
+        withAnimation(.easeIn(duration: isGoldStar ? 0.52 : 0.42).delay(0.06)) {
+            bangBurstOpacity = 0.0
+        }
+        withAnimation(.easeOut(duration: 0.34)) {
+            bangFlashOpacity = 0.0
+        }
+
+        // Complete damped shake recovery
+        try? await Task.sleep(nanoseconds: 30_000_000)
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeInOut(duration: 0.055)) {
+            rowShakeOffset = CGSize(width: 3.8 * joltScale, height: -2.2 * joltScale)
+        }
+
+        try? await Task.sleep(nanoseconds: 55_000_000)
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeInOut(duration: 0.055)) {
+            rowShakeOffset = CGSize(width: -2.2 * joltScale, height: 1.2 * joltScale)
+        }
+
+        try? await Task.sleep(nanoseconds: 55_000_000)
+        guard !Task.isCancelled else { return }
+        withAnimation(.spring(response: 0.22, dampingFraction: 0.6)) {
+            rowShakeOffset = .zero
+        }
+    }
+}
+
 // MARK: - Previews
 
 #Preview("Standard Game (Math)") {
@@ -1416,7 +1780,7 @@ struct GameView: View {
     )
 }
 
-#Preview("Game Over") {
+#Preview("Game Over (4 Stars)") {
     GameView(
         viewModel: .mock(
             gameType: .addition,
@@ -1427,6 +1791,21 @@ struct GameView: View {
             earnedStars: 4,
             correctCount: 14,
             wrongCount: 1
+        )
+    )
+}
+
+#Preview("Game Over (5 Stars - Gold)") {
+    GameView(
+        viewModel: .mock(
+            gameType: .addition,
+            level: .easy,
+            totalQuestions: 15,
+            gameScore: 1500.0,
+            isGameOver: true,
+            earnedStars: 5,
+            correctCount: 15,
+            wrongCount: 0
         )
     )
 }
