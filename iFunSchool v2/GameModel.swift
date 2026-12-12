@@ -25,6 +25,16 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
     case musicNotation = "Muzyka"
     case trafficSigns = "Znaki drogowe"
     case countrySilhouettes = "Kontury"
+    case countryBorders = "Granice"
+    case primeSieve = "Sito liczbowe"
+    case elementFamilies = "Rodziny pierwiastków"
+    case colorMatching = "Dopasowanie kolorów"
+    case sortNumbers = "Sortowanie liczb"
+    case scienceSequences = "Sekwencje naukowe"
+    case historicalTimelines = "Osie czasu"
+    case earTraining = "Trening słuchu"
+    case audioMorse = "Alfabet Morse'a"
+    case irregularVerbs = "Czasowniki nieregularne"
 
     var id: String { rawValue }
 
@@ -71,6 +81,16 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
         case .musicNotation: return NSLocalizedString("progress_cat_music_notation", comment: "Music Notation")
         case .trafficSigns: return NSLocalizedString("progress_cat_traffic_signs", comment: "Traffic Signs")
         case .countrySilhouettes: return NSLocalizedString("progress_cat_country_silhouettes", comment: "Country Silhouettes")
+        case .countryBorders: return NSLocalizedString("progress_cat_country_borders", comment: "Country Borders")
+        case .primeSieve: return NSLocalizedString("progress_cat_prime_sieve", comment: "Prime & Factor Sieve")
+        case .elementFamilies: return NSLocalizedString("progress_cat_element_families", comment: "Element Families")
+        case .colorMatching: return NSLocalizedString("progress_cat_color_matching", comment: "Color Matching")
+        case .sortNumbers: return NSLocalizedString("progress_cat_sort_numbers", comment: "Sort Values")
+        case .scienceSequences: return NSLocalizedString("progress_cat_science_sequences", comment: "Science Sequences")
+        case .historicalTimelines: return NSLocalizedString("progress_cat_historical_timelines", comment: "Historical Timelines")
+        case .earTraining: return NSLocalizedString("progress_cat_ear_training", comment: "Ear Training")
+        case .audioMorse: return NSLocalizedString("progress_cat_audio_morse", comment: "Audio Morse Code")
+        case .irregularVerbs: return NSLocalizedString("progress_cat_irregular_verbs", comment: "Irregular Verbs")
         }
     }
 }
@@ -109,11 +129,33 @@ enum GameType: Int, CaseIterable, Identifiable {
     case musicNotation = 31
     case trafficSigns = 32
     case countrySilhouettes = 33
+    case countryBorders = 34
+    case primeSieve = 35
+    case elementFamilies = 36
+    case reverseFlags = 37
+    case trueFalseBlitz = 38
+    case colorMatching = 39
+    case sortNumbers = 40
+    case scienceSequences = 41
+    case historicalTimelines = 42
+    case earTraining = 43
+    case audioMorse = 44
+    case spokenMath = 45
+    case irregularVerbs = 46
 
     var id: Int { rawValue }
 
     var requiresIOS16: Bool {
         self == .astronomy
+    }
+
+    var suppressesBackgroundMusic: Bool {
+        switch self {
+        case .earTraining, .audioMorse, .spokenMath:
+            return true
+        default:
+            return false
+        }
     }
 
     var isAvailableOnCurrentOS: Bool {
@@ -170,6 +212,19 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .musicNotation: return NSLocalizedString("game_music_notation", comment: "Music Notation")
         case .trafficSigns: return NSLocalizedString("game_traffic_signs", comment: "Traffic Signs")
         case .countrySilhouettes: return NSLocalizedString("game_country_silhouettes", comment: "Country Silhouettes")
+        case .countryBorders: return NSLocalizedString("game_country_borders", comment: "Country Borders")
+        case .primeSieve: return NSLocalizedString("game_prime_sieve", comment: "Prime & Factor Sieve")
+        case .elementFamilies: return NSLocalizedString("game_element_families", comment: "Element Families")
+        case .reverseFlags: return NSLocalizedString("game_reverse_flags", comment: "Reverse Flags")
+        case .trueFalseBlitz: return NSLocalizedString("game_true_false_blitz", comment: "True / False Blitz")
+        case .colorMatching: return NSLocalizedString("game_color_matching", comment: "Color Matching")
+        case .sortNumbers: return NSLocalizedString("game_sort_numbers", comment: "Sort Values")
+        case .scienceSequences: return NSLocalizedString("game_science_sequences", comment: "Science Sequences")
+        case .historicalTimelines: return NSLocalizedString("game_historical_timelines", comment: "Historical Timelines")
+        case .earTraining: return NSLocalizedString("game_ear_training", comment: "Ear Training")
+        case .audioMorse: return NSLocalizedString("game_audio_morse", comment: "Audio Morse Code")
+        case .spokenMath: return NSLocalizedString("game_spoken_math", comment: "Spoken Mental Math")
+        case .irregularVerbs: return NSLocalizedString("game_irregular_verbs", comment: "Irregular Verbs")
         }
     }
 
@@ -208,26 +263,39 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .musicNotation: return "music.note"
         case .trafficSigns: return "signpost.right.fill"
         case .countrySilhouettes: return "map.fill"
+        case .countryBorders: return "globe"
+        case .primeSieve: return "circle.grid.3x3.fill"
+        case .elementFamilies: return "circle.hexagongrid.fill"
+        case .reverseFlags: return "flag.2.crossed.fill"
+        case .trueFalseBlitz: return "checkmark.seal.fill"
+        case .colorMatching: return "eyedropper.halffull"
+        case .sortNumbers: return "arrow.up.arrow.down.circle.fill"
+        case .scienceSequences: return "sun.max.fill"
+        case .historicalTimelines: return "scroll.fill"
+        case .earTraining: return "ear.fill"
+        case .audioMorse: return "dot.radiowaves.left.and.right"
+        case .spokenMath: return "waveform.circle.fill"
+        case .irregularVerbs: return "text.book.closed.fill"
         }
     }
 
     var categoryColor: Color {
         switch self {
-        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry:
+        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry, .primeSieve, .sortNumbers:
             return .blue
-        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence:
+        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence, .spokenMath:
             return .purple
-        case .unitConversions, .physicsFormulas, .analogClock:
+        case .unitConversions, .physicsFormulas, .analogClock, .scienceSequences:
             return .teal
-        case .chemSymbols, .chemNames, .chemCompounds:
+        case .chemSymbols, .chemNames, .chemCompounds, .elementFamilies:
             return .green
-        case .flags, .capitals, .worldCurrencies, .countrySilhouettes:
+        case .flags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .reverseFlags, .historicalTimelines:
             return .orange
-        case .binaryNumbers, .greekAlphabet, .astronomy:
+        case .binaryNumbers, .greekAlphabet, .astronomy, .audioMorse, .irregularVerbs:
             return .indigo
-        case .musicNotation:
+        case .musicNotation, .colorMatching, .earTraining:
             return .pink
-        case .trafficSigns:
+        case .trafficSigns, .trueFalseBlitz:
             return .red
         }
     }
@@ -257,6 +325,17 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .musicNotation: return .musicNotation
         case .trafficSigns: return .trafficSigns
         case .countrySilhouettes: return .countrySilhouettes
+        case .countryBorders: return .countryBorders
+        case .primeSieve: return .primeSieve
+        case .elementFamilies: return .elementFamilies
+        case .reverseFlags: return .flags
+        case .colorMatching: return .colorMatching
+        case .sortNumbers: return .sortNumbers
+        case .scienceSequences: return .scienceSequences
+        case .historicalTimelines: return .historicalTimelines
+        case .earTraining: return .earTraining
+        case .audioMorse: return .audioMorse
+        case .irregularVerbs: return .irregularVerbs
         default: return nil
         }
     }

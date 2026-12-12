@@ -1,0 +1,19 @@
+- 13 new games added (46 total!), 11 with visual progress tracking:
+ * Country Borders
+ * Prime & Factor Sieve
+ * Element Families
+ * Reverse Flags
+ * True / False Blitz
+ * Color Matching
+ * Sort Values
+ * Science Sequences
+ * Historical Timelines
+ * Ear Training
+ * Audio Morse Code
+ * Spoken Mental Math
+ * Irregular Verbs
+- 4 new gameplay mechanics: Multi-Select (pick all matching answers), Tap-to-Order sequencing, visual tile / 2-to-6-option challenges, and native audio & spoken prompts
+- interactive Progress Tracker detail view: tap any item to inspect it up close—including graphics, color swatches, and audio replay
+- daily streak challenge expanded to 46 days (matching all 46 games)
+- improved World Currencies questions (removed country-name hints from answer options while keeping full names in the Progress Tracker)
+- Apple TV & macOS Back button confirmation dialog during gameplay that pauses the timer

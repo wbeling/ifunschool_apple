@@ -1,0 +1,19 @@
+- dodano 13 nowych gier (łącznie 46!), w tym 11 ze śledzeniem postępów:
+ * Granice państw
+ * Sito liczbowe
+ * Rodziny pierwiastków
+ * Odwrócone flagi
+ * Błyskawica: Prawda / Fałsz
+ * Dopasowanie kolorów
+ * Sortowanie liczb
+ * Sekwencje naukowe
+ * Osie czasu
+ * Trening słuchu
+ * Alfabet Morse'a (Audio)
+ * Liczby ze słuchu
+ * Czasowniki nieregularne
+- 4 nowe mechaniki rozgrywki: wielokrotny wybór (zaznacz wszystkie pasujące odpowiedzi), układanie w kolejności, kafelki graficzne oraz wyzwania z 2–6 opcjami i natywnym dźwiękiem lub mową
+- interaktywny podgląd na ekranie postępu: kliknij dowolny element, aby zobaczyć powiększoną grafikę, próbki kolorów lub odtworzyć dźwięk
+- dzienna seria (streak) rozszerzona do 46 dni (dopasowana do wszystkich 46 gier)
+- ulepszone pytania w grze Waluty świata (usunięto nazwy krajów z odpowiedzi, zachowując pełne nazwy w ekranie postępów)
+- okno potwierdzenia wyjścia pod przyciskiem Wstecz/Menu na Apple TV i macOS z automatyczną pauzą zegara

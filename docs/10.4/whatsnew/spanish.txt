@@ -1,0 +1,19 @@
+- 13 juegos nuevos añadidos (¡46 en total!), 11 con seguimiento visual de progreso:
+ * Fronteras de países
+ * Criba de números
+ * Familias de elementos
+ * Banderas inversas
+ * Blitz: Verdadero / Falso
+ * Combinar colores
+ * Ordenar valores
+ * Secuencias científicas
+ * Líneas de tiempo
+ * Entrenamiento auditivo
+ * Código Morse (Audio)
+ * Cálculo mental hablado
+ * Verbos irregulares
+- 4 nuevas mecánicas de juego: selección múltiple (elige todas las respuestas correctas), ordenar secuencias tocando, tarjetas visuales de 2 a 6 opciones y retos de audio y voz nativos
+- vista de detalle interactiva en la pantalla de progreso: toca cualquier elemento para verlo de cerca, con gráficos, muestras de color y reproducción de audio
+- reto de racha diaria ampliado a 46 días (acorde a los 46 juegos)
+- preguntas mejoradas en Monedas del mundo (se eliminaron pistas de países en las respuestas manteniendo los nombres completos en la pantalla de progreso)
+- diálogo de confirmación al pulsar Atrás/Menú en Apple TV y macOS durante la partida, pausando el temporizador

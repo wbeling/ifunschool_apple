@@ -1,0 +1,19 @@
+- 13 neue Spiele hinzugefügt (insgesamt 46!), 11 davon mit visuellem Fortschritts-Tracker:
+ * Nachbarländer
+ * Zahlensieb
+ * Elementfamilien
+ * Flaggen umgekehrt
+ * Wahr / Falsch Blitz
+ * Farbzuordnung
+ * Werte sortieren
+ * Wissenschaftsfolgen
+ * Zeitleisten
+ * Gehörbildung
+ * Morsecode-Audio
+ * Kopfrechnen (Audio)
+ * Unregelmäßige Verben
+- 4 neue Spielmechaniken: Mehrfachauswahl (alle passenden Antworten wählen), Sortieren per Antippen, visuelle Kacheln mit 2 bis 6 Optionen sowie native Audio- und Sprachaufgaben
+- interaktive Detailansicht im Fortschritts-Tracker: Tippe ein beliebiges Element an, um Grafiken, Farbfelder oder Audio-Wiedergabe aus der Nähe zu prüfen
+- tägliche Trainingsserie (Streak) auf 46 Tage erweitert (passend zu allen 46 Spielen)
+- verbesserte Fragen bei Weltwährungen (Länderhinweise aus Antwortoptionen entfernt, vollständige Namen weiterhin im Fortschritts-Tracker)
+- Bestätigungsdialog beim Zurück-Button auf Apple TV & macOS während des Spiels inklusive Timer-Pause

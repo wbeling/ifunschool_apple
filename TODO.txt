@@ -1,7 +1,19 @@
-On tvOS, on Game Over screen, instaed of two button one under antoher, present two small buttons horizontaly
-On tvOS the sumbit score popup is shown constantly
-Current levels - hint in the name should be removed
-Shapes - icons should not have rounded cornerns - square doesnt' have it
-Remember letters and numbers - few last questions should have more symbols than first questions
-New english words - fill missing letter
-Same for polish - figure out the pointing
+New games ideas:
+
+Back button on tvOS should present the same dialog as pressing the leave button in the corner (are you sure to leave?)
+
+New levels:
+geography - rivers and countries (some rivers go trhue many countrie, max. 3 major rivers)
+geography - sea and countries (what countries have access to the sea, for each sea we have a list, but we ask for 1-4 countries)
+
+In progress view some data is hard to read, it should be possilbe to click/tap on an item to see something bigger.
+
+Some games have to have some kind of random data, like we can always as about the same number and their order.
+English words for yong - like you see "apple" but instead of "pp" it is blank, you need to select  - is it 'p', 'pp' or somethign else? or maybe different one
+Order of movement of car on a intersection - it will require to draw intersection with cars and each will show where want's to go. Who will go first? Or select in order of their movement. (sometimes there is no good answer)
+Fractions
+
+New idea: weights. You see some weights with figures. You need to select which one is the heaviest (or oposite), based on logic of those weights.
+
+
+

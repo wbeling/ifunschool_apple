@@ -138,14 +138,17 @@ final class QuestionGeneratorTests: XCTestCase {
             for level in GameLevel.allCases {
                 for qIndex in [0, 7, 14] {
                     let q = QuestionGenerator.shared.generateQuestion(gameType: gameType, level: level, questionIndex: qIndex)
-                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil
+                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil
                     XCTAssertTrue(hasPrompt, "Question prompt empty for \(gameType) level \(level)")
-                    XCTAssertEqual(q.options.count, 4, "Options count should be 4 for \(gameType) level \(level)")
-                    XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4, "Invalid correctIndex for \(gameType) level \(level)")
+                    XCTAssertTrue([2, 4, 6].contains(q.options.count), "Options count should be 2, 4, or 6 for \(gameType) level \(level)")
+                    XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < q.options.count, "Invalid correctIndex for \(gameType) level \(level)")
+                    if let visuals = q.optionVisuals {
+                        XCTAssertEqual(visuals.count, q.options.count, "Visuals count mismatch for \(gameType) level \(level)")
+                    }
                     XCTAssertGreaterThan(q.maxTime, 0, "Invalid maxTime for \(gameType) level \(level)")
 
                     let uniqueOptions = Set(q.options)
-                    XCTAssertEqual(uniqueOptions.count, 4, "Duplicate options generated in \(gameType) level \(level): \(q.options)")
+                    XCTAssertEqual(uniqueOptions.count, q.options.count, "Duplicate options generated in \(gameType) level \(level): \(q.options)")
                 }
             }
         }
@@ -599,22 +602,33 @@ final class QuestionGeneratorTests: XCTestCase {
     // MARK: - 20. Dynamic Game Count Scaling Tests
     @MainActor
     func testDynamicGameCountScaling() throws {
-        XCTAssertEqual(GameType.allCases.count, 33)
+        XCTAssertEqual(GameType.allCases.count, 46)
         if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            XCTAssertEqual(GameType.availableCases.count, 33)
+            XCTAssertEqual(GameType.availableCases.count, 46)
             XCTAssertTrue(GameType.astronomy.isAvailableOnCurrentOS)
         } else {
-            XCTAssertEqual(GameType.availableCases.count, 32)
+            XCTAssertEqual(GameType.availableCases.count, 45)
             XCTAssertFalse(GameType.astronomy.isAvailableOnCurrentOS)
         }
-        let ios15Phase3Games: [GameType] = [.geometry, .analogClock, .musicNotation, .trafficSigns, .countrySilhouettes]
-        for game in ios15Phase3Games {
+        let ios15NewGames: [GameType] = [
+            .geometry, .analogClock, .musicNotation, .trafficSigns, .countrySilhouettes,
+            .countryBorders, .primeSieve, .elementFamilies,
+            .reverseFlags, .trueFalseBlitz, .colorMatching,
+            .sortNumbers, .scienceSequences, .historicalTimelines,
+            .earTraining, .audioMorse, .spokenMath,
+            .irregularVerbs
+        ]
+        for game in ios15NewGames {
             XCTAssertTrue(game.isAvailableOnCurrentOS, "\(game) must be available on iOS 15.6+")
             XCTAssertFalse(game.requiresIOS16, "\(game) must not require iOS 16")
             if let cat = game.progressCategory {
                 XCTAssertFalse(cat.requiresIOS16)
             }
         }
+        XCTAssertTrue(GameType.earTraining.suppressesBackgroundMusic)
+        XCTAssertTrue(GameType.audioMorse.suppressesBackgroundMusic)
+        XCTAssertTrue(GameType.spokenMath.suppressesBackgroundMusic)
+        XCTAssertFalse(GameType.addition.suppressesBackgroundMusic)
         XCTAssertEqual(StreakTracker.shared.maxStreakDays, GameType.availableCases.count)
         XCTAssertEqual(StoreKitService.shared.goldStarsLimit, GameType.availableCases.count * 6)
     }
@@ -790,6 +804,491 @@ final class QuestionGeneratorTests: XCTestCase {
             let session = gen.generateGameQuestions(gameType: .countrySilhouettes, level: level, playerID: "test_silhouettes", count: 15)
             XCTAssertEqual(session.count, 15)
             XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Country Silhouettes \(level)")
+        }
+    }
+
+    // MARK: - 27. Multi-Select Country Borders (B2) Tests
+    func testCountryBordersAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allCountryBorderItems.count, 96)
+        XCTAssertEqual(Set(gen.allCountryBorderItems.map { $0.key }).count, 96)
+
+        // Verify dataset integrity and border symmetry
+        let allSet = Set(gen.allCountries)
+        var borderMap: [String: Set<String>] = [:]
+        for item in gen.allCountryBorderItems {
+            XCTAssertTrue(allSet.contains(item.country), "Unknown border country \(item.country)")
+            XCTAssertGreaterThanOrEqual(item.neighbors.count, 1)
+            for n in item.neighbors {
+                XCTAssertTrue(allSet.contains(n), "Unknown neighbor \(n) of \(item.country)")
+                XCTAssertNotEqual(n, item.country)
+            }
+            borderMap[item.country] = Set(item.neighbors)
+        }
+        for (c, ns) in borderMap {
+            for n in ns {
+                if let reverseSet = borderMap[n] {
+                    XCTAssertTrue(reverseSet.contains(c), "Asymmetric border: \(c) lists \(n) but \(n) does not list \(c)")
+                }
+            }
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .countryBorders, level: level).count, 16)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .countryBorders, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                guard case .multiSelect(let correctIndices) = q.interactionMode else {
+                    XCTFail("Expected .multiSelect for Country Borders")
+                    continue
+                }
+                XCTAssertGreaterThanOrEqual(correctIndices.count, 1)
+                XCTAssertLessThanOrEqual(correctIndices.count, 3)
+                for idx in correctIndices {
+                    XCTAssertTrue(idx >= 0 && idx < 4)
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .countryBorders, level: level, playerID: "test_borders", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Country Borders \(level)")
+        }
+    }
+
+    // MARK: - 28. Multi-Select Prime & Factor Sieve (B2) Tests
+    func testPrimeSieveAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allPrimeSieveItems.count, 96)
+        XCTAssertEqual(Set(gen.allPrimeSieveItems.map { $0.key }).count, 96)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .primeSieve, level: level).count, 16)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .primeSieve, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                guard case .multiSelect(let correctIndices) = q.interactionMode else {
+                    XCTFail("Expected .multiSelect for Prime Sieve")
+                    continue
+                }
+                XCTAssertGreaterThanOrEqual(correctIndices.count, 1)
+                XCTAssertLessThanOrEqual(correctIndices.count, 3)
+                for idx in correctIndices {
+                    XCTAssertTrue(idx >= 0 && idx < 4)
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .primeSieve, level: level, playerID: "test_sieve", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Prime Sieve \(level)")
+        }
+    }
+
+    // MARK: - 29. Multi-Select Element Families (B2) & ViewModel Tests
+    func testElementFamiliesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allElementFamilyItems.count, 96)
+        XCTAssertEqual(Set(gen.allElementFamilyItems.map { $0.key }).count, 96)
+
+        let validSymbols = Set(gen.allElements.map { $0.symbol })
+        for item in gen.allElementFamilyItems {
+            XCTAssertGreaterThanOrEqual(item.matchingSymbols.count, 2)
+            for sym in item.matchingSymbols {
+                XCTAssertTrue(validSymbols.contains(sym), "Unknown element symbol \(sym) in \(item.key)")
+            }
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .elementFamilies, level: level).count, 16)
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .elementFamilies, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                guard case .multiSelect(let correctIndices) = q.interactionMode else {
+                    XCTFail("Expected .multiSelect for Element Families")
+                    continue
+                }
+                XCTAssertGreaterThanOrEqual(correctIndices.count, 1)
+                XCTAssertLessThanOrEqual(correctIndices.count, 3)
+                for idx in correctIndices {
+                    XCTAssertTrue(idx >= 0 && idx < 4)
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .elementFamilies, level: level, playerID: "test_elemfam", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Element Families \(level)")
+        }
+    }
+
+    // MARK: - 30. Reverse Flags (B3 - 37) Visual Tiles & Shared Flag Progress
+    func testReverseFlagsAllLevelsAndVisualOptions() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.reverseFlags.progressCategory, .flags)
+        XCTAssertFalse(GameType.reverseFlags.requiresIOS16)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(
+                gen.itemKeysForLevel(gameType: .reverseFlags, level: level),
+                gen.itemKeysForLevel(gameType: .flags, level: level)
+            )
+            let expectedOptions = (level == .ultimate || level == .godlike) ? 6 : 4
+            for _ in 0..<15 {
+                let q = gen.generateQuestion(gameType: .reverseFlags, level: level)
+                XCTAssertNil(q.flagImageName)
+                XCTAssertEqual(q.options.count, expectedOptions)
+                XCTAssertEqual(Set(q.options).count, expectedOptions)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < expectedOptions)
+                XCTAssertTrue(q.itemKey.hasPrefix("country_"))
+                guard let visuals = q.optionVisuals, visuals.count == expectedOptions else {
+                    XCTFail("Expected \(expectedOptions) visual options for Reverse Flags at \(level)")
+                    continue
+                }
+                for visual in visuals {
+                    if case .image(let name, let isTemplate) = visual {
+                        XCTAssertFalse(name.isEmpty)
+                        XCTAssertFalse(isTemplate)
+                    } else {
+                        XCTFail("Expected .image visual for Reverse Flags")
+                    }
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .reverseFlags, level: level, playerID: "test_rev_flags", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 31. True / False Blitz (B3 - 38) 2-Option Speed Mode
+    func testTrueFalseBlitzAllLevels() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertNil(GameType.trueFalseBlitz.progressCategory)
+        XCTAssertFalse(GameType.trueFalseBlitz.requiresIOS16)
+
+        for level in GameLevel.allCases {
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .trueFalseBlitz, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 2)
+                XCTAssertEqual(Set(q.options).count, 2)
+                XCTAssertTrue(q.correctIndex == 0 || q.correctIndex == 1)
+                XCTAssertGreaterThanOrEqual(q.maxTime, 6.5)
+            }
+            let session = gen.generateGameQuestions(gameType: .trueFalseBlitz, level: level, playerID: "test_tf_blitz", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.text }).count, 15, "True/False Blitz statements should stay distinct in one session")
+        }
+    }
+
+    // MARK: - 32. Color Matching (B3 - 39) Swatch Tiles & 96 Items
+    func testColorMatchingAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allColorMatchingItems.count, 96)
+        XCTAssertEqual(Set(gen.allColorMatchingItems.map { $0.key }).count, 96)
+        XCTAssertEqual(GameType.colorMatching.progressCategory, .colorMatching)
+        XCTAssertFalse(GameType.colorMatching.requiresIOS16)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .colorMatching, level: level).count, 16)
+            let expectedOptions = (level == .ultimate || level == .godlike) ? 6 : 4
+            for _ in 0..<20 {
+                let q = gen.generateQuestion(gameType: .colorMatching, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, expectedOptions)
+                XCTAssertEqual(Set(q.options).count, expectedOptions)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < expectedOptions)
+                guard let visuals = q.optionVisuals, visuals.count == expectedOptions else {
+                    XCTFail("Expected \(expectedOptions) color swatches for Color Matching at \(level)")
+                    continue
+                }
+                var swatchHexes = Set<String>()
+                for visual in visuals {
+                    if case .colorSwatch(let hex, _) = visual {
+                        XCTAssertTrue(hex.hasPrefix("#") && hex.count == 7)
+                        swatchHexes.insert(hex.uppercased())
+                    } else {
+                        XCTFail("Expected .colorSwatch visual for Color Matching")
+                    }
+                }
+                XCTAssertEqual(swatchHexes.count, expectedOptions, "All color swatches in one question must be distinct")
+            }
+            let session = gen.generateGameQuestions(gameType: .colorMatching, level: level, playerID: "test_colors", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Color Matching session items should be unique")
+        }
+    }
+
+    // MARK: - 33. Sort Values (B4 - 40) Tap-to-Order & Strict Value Monotonicity
+    func testSortNumbersAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allSortNumberItems.count, 96)
+        XCTAssertEqual(Set(gen.allSortNumberItems.map { $0.key }).count, 96)
+        XCTAssertEqual(GameType.sortNumbers.progressCategory, .sortNumbers)
+        XCTAssertFalse(GameType.sortNumbers.requiresIOS16)
+
+        for item in gen.allSortNumberItems {
+            XCTAssertEqual(item.entries.count, 4, "Expected 4 entries for \(item.key)")
+            for i in 0..<3 {
+                XCTAssertLessThan(item.entries[i].value + 1e-6, item.entries[i + 1].value, "Non-monotonic values in \(item.key): \(item.entries.map { $0.value })")
+            }
+            XCTAssertEqual(Set(item.entries.map { $0.label }).count, 4, "Duplicate labels in \(item.key)")
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .sortNumbers, level: level).count, 16)
+            for _ in 0..<15 {
+                let q = gen.generateQuestion(gameType: .sortNumbers, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                guard case .tapToOrder(let correctOrder) = q.interactionMode else {
+                    XCTFail("Expected .tapToOrder for Sort Numbers")
+                    continue
+                }
+                XCTAssertEqual(correctOrder.count, 4)
+                XCTAssertEqual(Set(correctOrder), Set([0, 1, 2, 3]))
+            }
+            let session = gen.generateGameQuestions(gameType: .sortNumbers, level: level, playerID: "test_sort", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+
+        if let sampleItem = gen.allSortNumberItems.first {
+            var uniqueSets = Set<Set<String>>()
+            var hints = Set<String>()
+            for _ in 0..<20 {
+                let q = gen.makeSortNumberQuestion(from: sampleItem, maxTime: 25)
+                XCTAssertEqual(Set(q.options).count, 4)
+                uniqueSets.insert(Set(q.options))
+                if let sub = q.subtext { hints.insert(sub) }
+            }
+            XCTAssertGreaterThan(uniqueSets.count, 6, "Expected procedural value sets across repeated plays of the same sort key")
+            XCTAssertEqual(hints.count, 2, "Expected both ascending and descending directions")
+        }
+    }
+
+    // MARK: - 34. Science & Solar Sequences (B4 - 41) Tap-to-Order & 6-Lang Distinction
+    func testScienceSequencesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allScienceSequenceItems.count, 96)
+        XCTAssertEqual(Set(gen.allScienceSequenceItems.map { $0.key }).count, 96)
+        XCTAssertEqual(GameType.scienceSequences.progressCategory, .scienceSequences)
+        XCTAssertFalse(GameType.scienceSequences.requiresIOS16)
+
+        let langs = ["de", "en", "es", "fr", "he", "pl"]
+        for item in gen.allScienceSequenceItems {
+            XCTAssertEqual(item.steps.count, 4, "Expected 4 steps for \(item.key)")
+            for lang in langs {
+                XCTAssertFalse((item.titles[lang] ?? "").isEmpty, "Missing title for \(item.key) in \(lang)")
+                let localizedSteps = item.steps.map { $0[lang] ?? "" }
+                XCTAssertTrue(localizedSteps.allSatisfy { !$0.isEmpty }, "Empty step in \(item.key) for \(lang)")
+                XCTAssertEqual(Set(localizedSteps).count, 4, "Duplicate step labels in \(item.key) for \(lang): \(localizedSteps)")
+            }
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .scienceSequences, level: level).count, 16)
+            for _ in 0..<15 {
+                let q = gen.generateQuestion(gameType: .scienceSequences, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                guard case .tapToOrder(let correctOrder) = q.interactionMode else {
+                    XCTFail("Expected .tapToOrder for Science Sequences")
+                    continue
+                }
+                XCTAssertEqual(correctOrder.count, 4)
+                XCTAssertEqual(Set(correctOrder), Set([0, 1, 2, 3]))
+            }
+            let session = gen.generateGameQuestions(gameType: .scienceSequences, level: level, playerID: "test_sciseq", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 35. Historical Timelines (B4 - 42) Tap-to-Order & Strict Year Monotonicity
+    func testHistoricalTimelinesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allHistoricalTimelineItems.count, 96)
+        XCTAssertEqual(Set(gen.allHistoricalTimelineItems.map { $0.key }).count, 96)
+        XCTAssertEqual(GameType.historicalTimelines.progressCategory, .historicalTimelines)
+        XCTAssertFalse(GameType.historicalTimelines.requiresIOS16)
+
+        let langs = ["de", "en", "es", "fr", "he", "pl"]
+        for item in gen.allHistoricalTimelineItems {
+            XCTAssertEqual(item.events.count, 4, "Expected 4 events for \(item.key)")
+            for i in 0..<3 {
+                XCTAssertLessThan(item.events[i].year, item.events[i + 1].year, "Non-increasing years in \(item.key): \(item.events.map { $0.year })")
+            }
+            for lang in langs {
+                XCTAssertFalse((item.titles[lang] ?? "").isEmpty, "Missing title for \(item.key) in \(lang)")
+                let localizedEvents = item.events.map { $0.titles[lang] ?? "" }
+                XCTAssertTrue(localizedEvents.allSatisfy { !$0.isEmpty }, "Empty event in \(item.key) for \(lang)")
+                XCTAssertEqual(Set(localizedEvents).count, 4, "Duplicate event titles in \(item.key) for \(lang): \(localizedEvents)")
+            }
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .historicalTimelines, level: level).count, 16)
+            for _ in 0..<15 {
+                let q = gen.generateQuestion(gameType: .historicalTimelines, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                guard case .tapToOrder(let correctOrder) = q.interactionMode else {
+                    XCTFail("Expected .tapToOrder for Historical Timelines")
+                    continue
+                }
+                XCTAssertEqual(correctOrder.count, 4)
+                XCTAssertEqual(Set(correctOrder), Set([0, 1, 2, 3]))
+            }
+            let session = gen.generateGameQuestions(gameType: .historicalTimelines, level: level, playerID: "test_hist", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 36. Ear Training (B1 - 43) Synthesized Audio Prompts & 96 Items
+    func testEarTrainingAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allEarTrainingItems.count, 96)
+        XCTAssertEqual(Set(gen.allEarTrainingItems.map { $0.key }).count, 96)
+        XCTAssertEqual(GameType.earTraining.progressCategory, .earTraining)
+        XCTAssertFalse(GameType.earTraining.requiresIOS16)
+        XCTAssertTrue(GameType.earTraining.suppressesBackgroundMusic)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .earTraining, level: level).count, 16)
+            for _ in 0..<15 {
+                let q = gen.generateQuestion(gameType: .earTraining, level: level)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                if case .toneSequence(let events, _) = q.audioPrompt {
+                    XCTAssertFalse(events.isEmpty)
+                    for event in events {
+                        XCTAssertFalse(event.frequencies.isEmpty)
+                        XCTAssertTrue(event.frequencies.allSatisfy { $0 > 20.0 && $0 < 5000.0 })
+                        XCTAssertGreaterThan(event.duration, 0)
+                    }
+                    XCTAssertGreaterThan(q.audioPrompt?.estimatedDuration ?? 0, 0.3)
+                } else {
+                    XCTFail("Expected .toneSequence audioPrompt for Ear Training")
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .earTraining, level: level, playerID: "test_ear", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 37. Audio Morse Code (B1 - 44) Pure Tone Oscillator & 96 Items
+    func testAudioMorseAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allAudioMorseItems.count, 96)
+        XCTAssertEqual(Set(gen.allAudioMorseItems.map { $0.key }).count, 96)
+        XCTAssertEqual(GameType.audioMorse.progressCategory, .audioMorse)
+        XCTAssertFalse(GameType.audioMorse.requiresIOS16)
+        XCTAssertTrue(GameType.audioMorse.suppressesBackgroundMusic)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .audioMorse, level: level).count, 16)
+            for _ in 0..<15 {
+                let q = gen.generateQuestion(gameType: .audioMorse, level: level)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                XCTAssertNotNil(q.promptImageCaption)
+                if case .morse(let code, let unit, let freq) = q.audioPrompt {
+                    XCTAssertFalse(code.isEmpty)
+                    XCTAssertGreaterThan(unit, 0.05)
+                    XCTAssertGreaterThan(freq, 200.0)
+                    XCTAssertGreaterThan(q.audioPrompt?.estimatedDuration ?? 0, 0.2)
+                } else {
+                    XCTFail("Expected .morse audioPrompt for Audio Morse")
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .audioMorse, level: level, playerID: "test_morse", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 38. Spoken Mental Math (B1 - 45) Speech Synthesis & Distinct Sessions
+    func testSpokenMathAllLevels() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertNil(GameType.spokenMath.progressCategory)
+        XCTAssertFalse(GameType.spokenMath.requiresIOS16)
+        XCTAssertTrue(GameType.spokenMath.suppressesBackgroundMusic)
+
+        for level in GameLevel.allCases {
+            for _ in 0..<15 {
+                let q = gen.generateQuestion(gameType: .spokenMath, level: level)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                XCTAssertNotNil(q.promptImageCaption)
+                if case .speech(let text, let lang, let rate) = q.audioPrompt {
+                    XCTAssertFalse(text.isEmpty)
+                    XCTAssertFalse(lang.isEmpty)
+                    XCTAssertGreaterThan(rate, 0.3)
+                    XCTAssertLessThan(rate, 0.7)
+                    XCTAssertGreaterThan(q.audioPrompt?.estimatedDuration ?? 0, 0.5)
+                } else {
+                    XCTFail("Expected .speech audioPrompt for Spoken Math")
+                }
+            }
+            let session = gen.generateGameQuestions(gameType: .spokenMath, level: level, playerID: "test_spoken", count: 15)
+            XCTAssertEqual(session.count, 15)
+            let spokenTexts = session.compactMap { $0.promptImageCaption }
+            XCTAssertEqual(Set(spokenTexts).count, 15, "Spoken Math session equations should stay distinct at \(level)")
+        }
+    }
+
+    // MARK: - 39. English Irregular Verbs (46) 162 Verbs × Semi-Random Context Sentences
+    func testIrregularVerbsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(gen.allIrregularVerbItems.count, 162)
+        XCTAssertEqual(Set(gen.allIrregularVerbItems.map { $0.key }).count, 162)
+        XCTAssertEqual(Set(gen.allIrregularVerbItems.map { $0.v1.lowercased() }).count, 162)
+        XCTAssertEqual(GameType.irregularVerbs.progressCategory, .irregularVerbs)
+        XCTAssertFalse(GameType.irregularVerbs.requiresIOS16)
+        XCTAssertFalse(GameType.irregularVerbs.suppressesBackgroundMusic)
+
+        for item in gen.allIrregularVerbItems {
+            XCTAssertFalse(item.v1.isEmpty)
+            XCTAssertFalse(item.v2.isEmpty)
+            XCTAssertFalse(item.v3.isEmpty)
+            XCTAssertFalse(item.displayForms.isEmpty)
+            XCTAssertFalse(item.complements.isEmpty)
+            for lvl in GameLevel.allCases {
+                let q = gen.makeIrregularVerbQuestion(from: item, level: lvl, maxTime: gen.getMaxTime(for: lvl))
+                XCTAssertTrue(q.text.contains("___"), "Expected blank in \(item.key) at \(lvl): \(q.text)")
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(item.key) at \(lvl)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options in \(item.key): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                let altsLower = Set(item.acceptedAlternates.map { $0.lowercased() })
+                for (idx, opt) in q.options.enumerated() where idx != q.correctIndex {
+                    XCTAssertFalse(altsLower.contains(opt.lowercased()), "Accepted alternate '\(opt)' used as wrong distractor for \(item.key)")
+                }
+            }
+        }
+
+        if let swimItem = gen.allIrregularVerbItems.first(where: { $0.v1 == "swim" }) {
+            let sentences = Set((0..<40).map { _ in
+                gen.makeIrregularVerbQuestion(from: swimItem, level: .beginner, maxTime: 25).text
+            })
+            XCTAssertGreaterThan(sentences.count, 4, "Expected multiple semi-random sentences for swim")
+        } else {
+            XCTFail("Expected swim verb item")
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .irregularVerbs, level: level).count, 27)
+            let session = gen.generateGameQuestions(gameType: .irregularVerbs, level: level, playerID: "test_irreg", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Irregular verbs session should have 15 distinct verbs at \(level)")
         }
     }
 }

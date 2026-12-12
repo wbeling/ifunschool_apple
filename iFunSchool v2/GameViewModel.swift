@@ -20,6 +20,8 @@ class GameViewModel: ObservableObject {
     @Published var wrongCount: Int = 0
 
     @Published var selectedAnswerIndex: Int? = nil
+    @Published var selectedMultiIndices: Set<Int> = []
+    @Published var selectedOrderIndices: [Int] = []
     @Published var isFeedbackShowing: Bool = false
     @Published var isGameOver: Bool = false
     @Published var earnedStars: Int = 0
@@ -29,12 +31,18 @@ class GameViewModel: ObservableObject {
     @Published var currentMemoryStepIndex: Int = 0
     @Published var memoryPreviewCountdown: Double = 0.0
 
+    // Audio Prompt coordination state (B1)
+    @Published var isAwaitingInitialAudio: Bool = false
+    @Published var audioReplayCount: Int = 0
+    @Published var isPaused: Bool = false
+
     @Published var isNewHighScore: Bool = false
     @Published var isNewStarsRecord: Bool = false
     @Published var newlyUnlockedAchievements: [String] = []
 
     private var timerSubscription: AnyCancellable?
     private var memoryTimerSubscription: AnyCancellable?
+    private var audioStartFallbackWorkItem: DispatchWorkItem?
 
     init(
         gameType: GameType,
@@ -66,6 +74,7 @@ class GameViewModel: ObservableObject {
         correctCount = 0
         wrongCount = 0
         isGameOver = false
+        isPaused = false
         earnedStars = 0
         isNewHighScore = false
         isNewStarsRecord = false
@@ -78,7 +87,11 @@ class GameViewModel: ObservableObject {
             count: 15
         )
         self.totalQuestions = pregeneratedQuestions.count
-        AudioService.shared.startMusic()
+        if gameType.suppressesBackgroundMusic {
+            AudioService.shared.stopMusic()
+        } else {
+            AudioService.shared.startMusic()
+        }
         loadNextQuestion()
     }
 
@@ -86,7 +99,14 @@ class GameViewModel: ObservableObject {
         guard !isGameOver else { return }
         stopTimer()
         stopMemoryTimer()
+        cancelAudioStartCoordinator()
+        AudioService.shared.stopAudioPrompt()
         selectedAnswerIndex = nil
+        selectedMultiIndices = []
+        selectedOrderIndices = []
+        audioReplayCount = 0
+        isAwaitingInitialAudio = false
+        isPaused = false
         isFeedbackShowing = false
 
         if currentQuestionIndex >= totalQuestions {
@@ -109,10 +129,68 @@ class GameViewModel: ObservableObject {
             startMemoryStepsPhase(stepsCount: steps.count)
         } else if let gridItems = question.memoryGridItems, !gridItems.isEmpty, let previewSecs = question.memoryPreviewSeconds {
             startMemoryGridPhase(seconds: previewSecs)
+        } else if let audioPrompt = question.audioPrompt {
+            isMemoryPhase = false
+            startInitialAudioCoordination(prompt: audioPrompt, questionID: question.id)
         } else {
             isMemoryPhase = false
             startTimer()
         }
+    }
+
+    private func startInitialAudioCoordination(prompt: AudioPrompt, questionID: UUID) {
+        guard AudioService.shared.isSoundEnabled else {
+            isAwaitingInitialAudio = false
+            startTimer()
+            return
+        }
+
+        isAwaitingInitialAudio = true
+        let maxHoldDelay = min(4.0, prompt.estimatedDuration + 0.4)
+        let fallbackWork = DispatchWorkItem { [weak self] in
+            guard let self = self,
+                  !self.isGameOver,
+                  !self.isFeedbackShowing,
+                  self.currentQuestion?.id == questionID,
+                  self.isAwaitingInitialAudio else { return }
+            self.isAwaitingInitialAudio = false
+            self.startTimer()
+        }
+        audioStartFallbackWorkItem = fallbackWork
+        DispatchQueue.main.asyncAfter(deadline: .now() + maxHoldDelay, execute: fallbackWork)
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self = self,
+                  !self.isGameOver,
+                  !self.isFeedbackShowing,
+                  self.currentQuestion?.id == questionID else { return }
+
+            AudioService.shared.playAudioPrompt(prompt) { [weak self] in
+                guard let self = self,
+                      !self.isGameOver,
+                      !self.isFeedbackShowing,
+                      self.currentQuestion?.id == questionID else { return }
+                self.cancelAudioStartCoordinator()
+                if self.isAwaitingInitialAudio {
+                    self.isAwaitingInitialAudio = false
+                    self.startTimer()
+                }
+            }
+        }
+    }
+
+    private func cancelAudioStartCoordinator() {
+        audioStartFallbackWorkItem?.cancel()
+        audioStartFallbackWorkItem = nil
+    }
+
+    func replayAudioPrompt() {
+        guard !isGameOver, !isFeedbackShowing, let prompt = currentQuestion?.audioPrompt else { return }
+        if !AudioService.shared.isSoundEnabled {
+            AudioService.shared.isSoundEnabled = true
+        }
+        audioReplayCount += 1
+        AudioService.shared.playAudioPrompt(prompt)
     }
 
     private func startMemoryStepsPhase(stepsCount: Int) {
@@ -170,7 +248,7 @@ class GameViewModel: ObservableObject {
         timerSubscription = Timer.publish(every: 0.05, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
-                guard let self = self, !self.isFeedbackShowing, !self.isGameOver, !self.isMemoryPhase else { return }
+                guard let self = self, !self.isFeedbackShowing, !self.isGameOver, !self.isMemoryPhase, !self.isPaused else { return }
                 
                 if self.timeRemaining > 0.05 {
                     self.timeRemaining -= 0.05
@@ -191,7 +269,30 @@ class GameViewModel: ObservableObject {
     func selectAnswer(index: Int) {
         guard !isGameOver, !isMemoryPhase, !isFeedbackShowing, selectedAnswerIndex == nil, let question = currentQuestion else { return }
 
+        if case .multiSelect = question.interactionMode {
+            if selectedMultiIndices.contains(index) {
+                selectedMultiIndices.remove(index)
+            } else {
+                selectedMultiIndices.insert(index)
+            }
+            HapticService.shared.playSelection()
+            return
+        }
+
+        if case .tapToOrder = question.interactionMode {
+            if let existingPos = selectedOrderIndices.firstIndex(of: index) {
+                selectedOrderIndices.remove(at: existingPos)
+            } else {
+                selectedOrderIndices.append(index)
+            }
+            HapticService.shared.playSelection()
+            return
+        }
+
         stopTimer()
+        cancelAudioStartCoordinator()
+        isAwaitingInitialAudio = false
+        AudioService.shared.stopAudioPrompt()
         selectedAnswerIndex = index
         isFeedbackShowing = true
 
@@ -216,9 +317,82 @@ class GameViewModel: ObservableObject {
         }
     }
 
+    func submitMultiSelectAnswer() {
+        guard !isGameOver, !isMemoryPhase, !isFeedbackShowing,
+              let question = currentQuestion,
+              case .multiSelect(let correctIndices) = question.interactionMode,
+              !selectedMultiIndices.isEmpty else { return }
+
+        stopTimer()
+        cancelAudioStartCoordinator()
+        isAwaitingInitialAudio = false
+        AudioService.shared.stopAudioPrompt()
+        isFeedbackShowing = true
+
+        let isCorrect = (selectedMultiIndices == correctIndices)
+        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: ScoreStorage.shared.activePlayerID)
+
+        if isCorrect {
+            correctCount += 1
+            gameScore += questionScore
+            AudioService.shared.playGoodSound()
+            HapticService.shared.playSuccess()
+        } else {
+            wrongCount += 1
+            AudioService.shared.playBadSound()
+            HapticService.shared.playError()
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self = self, !self.isGameOver else { return }
+            self.loadNextQuestion()
+        }
+    }
+
+    func resetOrderSelection() {
+        guard !isGameOver, !isMemoryPhase, !isFeedbackShowing, !selectedOrderIndices.isEmpty else { return }
+        selectedOrderIndices = []
+        HapticService.shared.playSelection()
+    }
+
+    func submitTapToOrderAnswer() {
+        guard !isGameOver, !isMemoryPhase, !isFeedbackShowing,
+              let question = currentQuestion,
+              case .tapToOrder(let correctOrder) = question.interactionMode,
+              selectedOrderIndices.count == correctOrder.count else { return }
+
+        stopTimer()
+        cancelAudioStartCoordinator()
+        isAwaitingInitialAudio = false
+        AudioService.shared.stopAudioPrompt()
+        isFeedbackShowing = true
+
+        let isCorrect = (selectedOrderIndices == correctOrder)
+        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: ScoreStorage.shared.activePlayerID)
+
+        if isCorrect {
+            correctCount += 1
+            gameScore += questionScore
+            AudioService.shared.playGoodSound()
+            HapticService.shared.playSuccess()
+        } else {
+            wrongCount += 1
+            AudioService.shared.playBadSound()
+            HapticService.shared.playError()
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { [weak self] in
+            guard let self = self, !self.isGameOver else { return }
+            self.loadNextQuestion()
+        }
+    }
+
     private func handleTimeExpired() {
         guard !isGameOver else { return }
         stopTimer()
+        cancelAudioStartCoordinator()
+        isAwaitingInitialAudio = false
+        AudioService.shared.stopAudioPrompt()
         if let question = currentQuestion {
             ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: false, playerID: ScoreStorage.shared.activePlayerID)
         }
@@ -238,6 +412,8 @@ class GameViewModel: ObservableObject {
         isGameOver = true
         stopTimer()
         stopMemoryTimer()
+        cancelAudioStartCoordinator()
+        AudioService.shared.stopAudioPrompt()
         
         let accuracy = Double(correctCount) / Double(max(1, totalQuestions))
         if accuracy >= 1.0 {
@@ -311,12 +487,16 @@ class GameViewModel: ObservableObject {
         isGameOver = true
         stopTimer()
         stopMemoryTimer()
+        cancelAudioStartCoordinator()
+        AudioService.shared.stopAudioPrompt()
         AudioService.shared.stopMusic()
     }
 
     deinit {
         stopTimer()
         stopMemoryTimer()
+        cancelAudioStartCoordinator()
+        AudioService.shared.stopAudioPrompt()
         AudioService.shared.stopMusic()
     }
     static func mock(
