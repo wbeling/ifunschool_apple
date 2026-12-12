@@ -74,12 +74,13 @@ struct ProgressDetailItem: Identifiable {
     let symbolColor: Color?
     let swatchHex: String?
     let audioPrompt: AudioPrompt?
+    var detailItems: [String]? = nil
 }
 
-struct ProgressGridView: View {
-    @Environment(\.presentationMode) private var presentationMode
-    @State private var selectedCategory: ProgressCategory
-    @State private var selectedFilter: ProgressFilter = .all
+struct ProgressGridView<TopHeader: View>: View {
+    @Binding var selectedCategory: ProgressCategory
+    @Binding var selectedFilter: ProgressFilter
+    let topHeader: TopHeader
     @State private var refreshTrigger: Bool = false
     @State private var selectedDetailItem: ProgressDetailItem? = nil
 
@@ -91,96 +92,120 @@ struct ProgressGridView: View {
     private let columns = [GridItem(.adaptive(minimum: 120, maximum: 160), spacing: 14)]
     #endif
 
-    init(initialCategory: ProgressCategory = .addition) {
-        let safeCategory = initialCategory.isAvailableOnCurrentOS ? initialCategory : .addition
-        _selectedCategory = State(initialValue: safeCategory)
+    init(
+        selectedCategory: Binding<ProgressCategory>,
+        selectedFilter: Binding<ProgressFilter> = .constant(.all),
+        @ViewBuilder topHeader: () -> TopHeader
+    ) {
+        self._selectedCategory = selectedCategory
+        self._selectedFilter = selectedFilter
+        self.topHeader = topHeader()
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Header Bar
-            HStack {
-                Text(LocalizedStringKey("nav_progress"))
-                    .font(.title2.bold())
-                Spacer()
-                Button(action: {
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    Text(LocalizedStringKey("nav_done"))
-                        .font(.headline)
-                        #if os(tvOS)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        #endif
-                }
-                .buttonStyle(FunActionButtonStyle())
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
-
-            Divider()
-
-            // Category & Filter Selectors
-            VStack(spacing: 12) {
-                categoryChipsBar
-
-                Picker("Filtr", selection: $selectedFilter) {
-                    ForEach(ProgressFilter.allCases) { filter in
-                        Text(filter.title).tag(filter)
-                    }
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 24)
-            }
-            .padding(.vertical, 12)
-
-            // Summary Card
-            summaryHeaderCard
-                .padding(.horizontal, 24)
-
-            // Main Content Grid
+        Group {
+            #if os(tvOS)
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 14) {
-                    if selectedCategory == .flags {
-                        ForEach(filteredFlagsItems, id: \.country) { item in
-                            flagGridCell(item: item)
+                VStack(spacing: 0) {
+                    topHeader
+
+                    VStack(spacing: 12) {
+                        categoryChipsBar
+                            .focusSection()
+
+                        Picker("Filtr", selection: $selectedFilter) {
+                            ForEach(ProgressFilter.allCases) { filter in
+                                Text(filter.title).tag(filter)
+                            }
                         }
-                    } else if selectedCategory == .capitals {
-                        ForEach(filteredCapitalsItems, id: \.country) { item in
-                            capitalGridCell(item: item)
-                        }
-                    } else if selectedCategory == .elements {
-                        ForEach(filteredElementsItems, id: \.element.symbol) { item in
-                            elementGridCell(item: item)
-                        }
-                    } else if selectedCategory == .compounds {
-                        ForEach(filteredCompoundsItems, id: \.compound.formula) { item in
-                            compoundGridCell(item: item)
-                        }
-                    } else {
-                        ForEach(filteredMathItems, id: \.key) { item in
-                            mathGridCell(item: item)
+                        .pickerStyle(SegmentedPickerStyle())
+                        .padding(.horizontal, 24)
+                        .focusSection()
+                    }
+                    .padding(.top, 14)
+                    .padding(.bottom, 12)
+
+                    VStack(spacing: 16) {
+                        summaryHeaderCard
+
+                        progressItemsGrid
+                            .id("\(selectedCategory.id)_\(selectedFilter.id)")
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 32)
+                }
+            }
+            #else
+            VStack(spacing: 0) {
+                // Category & Filter Selectors
+                VStack(spacing: 12) {
+                    categoryChipsBar
+
+                    Picker("Filtr", selection: $selectedFilter) {
+                        ForEach(ProgressFilter.allCases) { filter in
+                            Text(filter.title).tag(filter)
                         }
                     }
+                    .pickerStyle(SegmentedPickerStyle())
+                    .padding(.horizontal, 24)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
-                .padding(.bottom, 32)
+                .padding(.top, 14)
+                .padding(.bottom, 12)
+
+                // Main Content Grid
+                ScrollView {
+                    VStack(spacing: 16) {
+                        summaryHeaderCard
+
+                        progressItemsGrid
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 32)
+                }
+                .id("\(selectedCategory.id)_\(selectedFilter.id)")
             }
-            .id("\(selectedCategory.id)_\(selectedFilter.id)")
+            #endif
         }
         .background(FunColors.bgColor.ignoresSafeArea())
+        .onAppear {
+            if !selectedCategory.isAvailableOnCurrentOS {
+                selectedCategory = .addition
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("iFunSchoolItemProgressUpdated"))) { _ in
             refreshTrigger.toggle()
         }
         .sheet(item: $selectedDetailItem) { detail in
             ProgressDetailSheetView(item: detail)
         }
-        #if os(macOS)
-        .frame(minWidth: 800, idealWidth: 950, minHeight: 650, idealHeight: 750)
-        #elseif os(tvOS)
-        .frame(minWidth: 1200, idealWidth: 1400, minHeight: 800, idealHeight: 900)
-        #endif
+    }
+
+    private var progressItemsGrid: some View {
+        LazyVGrid(columns: columns, spacing: 14) {
+            if selectedCategory == .flags {
+                ForEach(filteredFlagsItems, id: \.country) { item in
+                    flagGridCell(item: item)
+                }
+            } else if selectedCategory == .capitals {
+                ForEach(filteredCapitalsItems, id: \.country) { item in
+                    capitalGridCell(item: item)
+                }
+            } else if selectedCategory == .elements {
+                ForEach(filteredElementsItems, id: \.element.symbol) { item in
+                    elementGridCell(item: item)
+                }
+            } else if selectedCategory == .compounds {
+                ForEach(filteredCompoundsItems, id: \.compound.formula) { item in
+                    compoundGridCell(item: item)
+                }
+            } else {
+                ForEach(filteredMathItems, id: \.key) { item in
+                    mathGridCell(item: item)
+                }
+            }
+        }
     }
 
     // MARK: - Category Chips Bar
@@ -218,6 +243,11 @@ struct ProgressGridView: View {
                 scrollProxy.scrollTo(selectedCategory, anchor: .center)
                 DispatchQueue.main.async {
                     scrollProxy.scrollTo(selectedCategory, anchor: .center)
+                }
+            }
+            .onChange(of: selectedCategory) { newCategory in
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    scrollProxy.scrollTo(newCategory, anchor: .center)
                 }
             }
         }
@@ -302,6 +332,7 @@ struct ProgressGridView: View {
         var swatchHex: String? = nil
         var hideEqualsPrefix: Bool = false
         var audioPrompt: AudioPrompt? = nil
+        var detailItems: [String]? = nil
     }
 
     private var allFlagsItems: [FlagProgressItem] {
@@ -515,12 +546,18 @@ struct ProgressGridView: View {
         } else if selectedCategory == .countryBorders {
             return generator.allCountryBorderItems.map { item in
                 let status = dict[item.key]?.status ?? .notAsked
-                let borderSummary = item.neighbors.prefix(2).map { generator.localizedCountryName(for: $0) }.joined(separator: ", ")
+                let localizedNeighbors = item.neighbors.map { generator.localizedCountryName(for: $0) }
+                let preview = localizedNeighbors.prefix(2).joined(separator: ", ")
+                let borderSummary = localizedNeighbors.count > 2
+                    ? "\(preview) +\(localizedNeighbors.count - 2)"
+                    : preview
                 return MathProgressItem(
                     key: item.key,
                     expression: generator.localizedCountryName(for: item.country),
                     resultStr: borderSummary,
-                    status: status
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: localizedNeighbors
                 )
             }
         } else if selectedCategory == .primeSieve {
@@ -566,23 +603,43 @@ struct ProgressGridView: View {
                 )
             }
         } else if selectedCategory == .scienceSequences {
+            let lang = generator.currentPreferredLanguageCode()
             return generator.allScienceSequenceItems.map { item in
                 let status = dict[item.key]?.status ?? .notAsked
+                let title = item.titles[lang] ?? item.titles["en"] ?? item.expression
+                let localizedSteps = item.steps.map { $0[lang] ?? $0["en"] ?? "" }
+                let summary = localizedSteps.count >= 2 ? "\(localizedSteps.first!) → \(localizedSteps.last!)" : item.summaryAnswer
+                let numberedSteps = localizedSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }
                 return MathProgressItem(
                     key: item.key,
-                    expression: item.expression,
-                    resultStr: item.summaryAnswer,
-                    status: status
+                    expression: title,
+                    resultStr: summary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: numberedSteps
                 )
             }
         } else if selectedCategory == .historicalTimelines {
+            let lang = generator.currentPreferredLanguageCode()
             return generator.allHistoricalTimelineItems.map { item in
                 let status = dict[item.key]?.status ?? .notAsked
+                let title = item.titles[lang] ?? item.titles["en"] ?? item.expression
+                let summary: String
+                if let firstEvent = item.events.first, let lastEvent = item.events.last {
+                    summary = "\(formatEraYear(firstEvent.year, lang: lang)) → \(formatEraYear(lastEvent.year, lang: lang))"
+                } else {
+                    summary = item.summaryAnswer
+                }
+                let numberedEvents = item.events.enumerated().map { idx, ev in
+                    "\(idx + 1). \(formatEraYear(ev.year, lang: lang)) — \(ev.titles[lang] ?? ev.titles["en"] ?? "")"
+                }
                 return MathProgressItem(
                     key: item.key,
-                    expression: item.expression,
-                    resultStr: item.summaryAnswer,
-                    status: status
+                    expression: title,
+                    resultStr: summary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: numberedEvents
                 )
             }
         } else if selectedCategory == .earTraining {
@@ -950,19 +1007,22 @@ struct ProgressGridView: View {
             let cleanResult = (item.imageAssetName != nil || item.swatchHex != nil || item.hideEqualsPrefix)
                 ? item.resultStr
                 : "= \(item.resultStr)"
+            let hasDetailItems = !(item.detailItems?.isEmpty ?? true)
+            let isVisualAssetOnly = (item.imageAssetName != nil && selectedCategory != .analogClock && selectedCategory != .countrySilhouettes)
             selectedDetailItem = ProgressDetailItem(
                 id: item.key,
                 categoryTitle: selectedCategory.title,
                 status: item.status,
-                primaryText: (item.imageAssetName != nil && selectedCategory != .analogClock && selectedCategory != .countrySilhouettes) ? item.resultStr : item.expression,
-                secondaryText: (item.imageAssetName != nil && selectedCategory != .analogClock && selectedCategory != .countrySilhouettes) ? "" : cleanResult,
+                primaryText: isVisualAssetOnly ? item.resultStr : item.expression,
+                secondaryText: (isVisualAssetOnly || hasDetailItems) ? "" : cleanResult,
                 badgeText: item.swatchHex,
                 imageAssetName: item.imageAssetName,
                 imageIsTemplate: item.imageIsTemplate,
                 symbolName: item.symbolName,
                 symbolColor: item.symbolColor,
                 swatchHex: item.swatchHex,
-                audioPrompt: item.audioPrompt
+                audioPrompt: item.audioPrompt,
+                detailItems: item.detailItems
             )
         }) {
             VStack(spacing: 4) {
@@ -1022,6 +1082,19 @@ struct ProgressGridView: View {
             .cornerRadius(12)
         }
         .buttonStyle(ProgressGridCellButtonStyle(status: item.status))
+    }
+
+    private func formatEraYear(_ year: Int, lang: String) -> String {
+        guard year < 0 else { return "\(year)" }
+        let absYear = -year
+        switch lang {
+        case "pl": return "\(absYear) p.n.e."
+        case "de": return "\(absYear) v. Chr."
+        case "es": return "\(absYear) a. C."
+        case "fr": return "\(absYear) av. J.-C."
+        case "he": return "\(absYear) לפנה״ס"
+        default: return "\(absYear) BCE"
+        }
     }
 
     private func progressColorFromHex(_ hex: String) -> Color {
@@ -1180,6 +1253,35 @@ private struct ProgressDetailSheetView: View {
                     .padding(.horizontal, 12)
             }
 
+            if let detailItems = item.detailItems, !detailItems.isEmpty {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(detailItems.enumerated()), id: \.offset) { _, entry in
+                            let rowLabel = Text(entry)
+                                .font(.body.weight(.medium))
+                                .foregroundColor(.primary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Color.secondary.opacity(0.08))
+                                .cornerRadius(10)
+
+                            #if os(tvOS)
+                            Button(action: {}) {
+                                rowLabel
+                            }
+                            .buttonStyle(FunActionButtonStyle(cornerRadius: 10, scaleOnFocus: false))
+                            #else
+                            rowLabel
+                            #endif
+                        }
+                    }
+                    .padding(.horizontal, 4)
+                }
+                .frame(maxHeight: 280)
+            }
+
             if let prompt = item.audioPrompt {
                 Button(action: {
                     if !audioService.isSoundEnabled {
@@ -1266,6 +1368,19 @@ private struct ProgressDetailSheetView: View {
             red: Double((int >> 16) & 0xFF) / 255.0,
             green: Double((int >> 8) & 0xFF) / 255.0,
             blue: Double(int & 0xFF) / 255.0
+        )
+    }
+}
+
+extension ProgressGridView where TopHeader == EmptyView {
+    init(
+        selectedCategory: Binding<ProgressCategory>,
+        selectedFilter: Binding<ProgressFilter> = .constant(.all)
+    ) {
+        self.init(
+            selectedCategory: selectedCategory,
+            selectedFilter: selectedFilter,
+            topHeader: { EmptyView() }
         )
     }
 }

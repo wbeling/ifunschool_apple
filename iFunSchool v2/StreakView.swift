@@ -1,8 +1,7 @@
 import SwiftUI
 import Combine
 
-struct StreakView: View {
-    @Environment(\.presentationMode) private var presentationMode
+struct StreakView<TopHeader: View>: View {
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
@@ -10,11 +9,17 @@ struct StreakView: View {
     @StateObject private var streakTracker = StreakTracker.shared
     @StateObject private var storeKitService = StoreKitService.shared
 
+    let topHeader: TopHeader
+
     @State private var refreshTrigger: Bool = false
     @State private var isShowingStore: Bool = false
     @State private var nowDate: Date = StreakTracker.shared.currentTrustedDate
 
     private let countdownTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+
+    init(@ViewBuilder topHeader: () -> TopHeader) {
+        self.topHeader = topHeader()
+    }
 
     // MARK: - Derived Limit Metrics
     private var maxDays: Int { streakTracker.maxStreakDays }
@@ -40,11 +45,7 @@ struct StreakView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            headerBar
-
-            Divider()
-
+        Group {
             #if os(tvOS)
             tvOSContent
             #else
@@ -55,6 +56,7 @@ struct StreakView: View {
         .onAppear {
             streakTracker.refreshStreakData()
             nowDate = streakTracker.currentTrustedDate
+            refreshTrigger.toggle()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("iFunSchoolStreakUpdated"))) { _ in
             nowDate = streakTracker.currentTrustedDate
@@ -79,78 +81,61 @@ struct StreakView: View {
                 .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
                 #endif
         }
-        #if os(macOS)
-        .frame(minWidth: 750, idealWidth: 880, minHeight: 620, idealHeight: 720)
-        #elseif os(tvOS)
-        .frame(minWidth: 1100, idealWidth: 1360, maxWidth: 1560, minHeight: 760, idealHeight: 880, maxHeight: 980)
-        #endif
     }
 
-    // MARK: - Header Bar
-    private var headerBar: some View {
-        HStack {
-            HStack(spacing: 10) {
-                Image(systemName: "star.circle.fill")
-                    .font(.title2)
-                    .foregroundColor(.orange)
-                Text(LocalizedStringKey("nav_streak"))
-                    .font(.title2.bold())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
+    // MARK: - Scrollable Title Header
+    private var scrollableTitleHeader: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "star.circle.fill")
+                .font(.title2)
+                .foregroundColor(.orange)
+            Text(LocalizedStringKey("nav_streak"))
+                .font(.title2.bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer()
-            Button(action: {
-                presentationMode.wrappedValue.dismiss()
-            }) {
-                Text(LocalizedStringKey("nav_done"))
-                    .font(.headline)
-                    #if os(tvOS)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    #endif
-            }
-            .buttonStyle(FunActionButtonStyle())
         }
-        #if os(tvOS)
-        .padding(.horizontal, 44)
-        .padding(.vertical, 20)
-        #else
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-        #endif
     }
 
     // MARK: - tvOS Two-Column Layout
     #if os(tvOS)
     private var tvOSContent: some View {
         ScrollView {
-            HStack(alignment: .top, spacing: 36) {
-                // Left column: Calendar Page + Current Limit & Countdown (both focusable for smooth scrolling)
-                VStack(spacing: 24) {
-                    Button(action: {}) {
-                        calendarPageCard(compact: false)
-                    }
-                    .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 20))
-                    .padding(.bottom, 6)
+            VStack(spacing: 0) {
+                topHeader
 
-                    Button(action: {}) {
-                        limitSummaryCard
-                    }
-                    .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 18))
-                }
-                .frame(width: 480)
+                VStack(alignment: .leading, spacing: 24) {
+                    scrollableTitleHeader
 
-                // Right column: How It Works (each rule row focusable) + Store CTA (entire card focusable)
-                VStack(spacing: 24) {
-                    rulesInfoCard
-                    if !isUnlimited {
-                        storeCTACard
+                    HStack(alignment: .top, spacing: 36) {
+                        // Left column: Calendar Page + Current Limit & Countdown (both focusable for smooth scrolling)
+                        VStack(spacing: 24) {
+                            Button(action: {}) {
+                                calendarPageCard(compact: false)
+                            }
+                            .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 20))
+                            .padding(.bottom, 6)
+
+                            Button(action: {}) {
+                                limitSummaryCard
+                            }
+                            .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 18))
+                        }
+                        .frame(width: 480)
+
+                        // Right column: How It Works (each rule row focusable) + Store CTA (entire card focusable)
+                        VStack(spacing: 24) {
+                            rulesInfoCard
+                            if !isUnlimited {
+                                storeCTACard
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 48)
+                .padding(.vertical, 32)
             }
-            .padding(.horizontal, 48)
-            .padding(.vertical, 32)
         }
     }
     #endif
@@ -168,6 +153,8 @@ struct StreakView: View {
     private var standardContent: some View {
         ScrollView {
             VStack(spacing: 18) {
+                scrollableTitleHeader
+
                 if isRegularLayout {
                     HStack(alignment: .top, spacing: 18) {
                         calendarPageCard(compact: false)
@@ -650,6 +637,12 @@ struct StreakView: View {
         .padding(.horizontal, 18)
         .background(FunColors.chalkboardGreen)
         .cornerRadius(14)
+    }
+}
+
+extension StreakView where TopHeader == EmptyView {
+    init() {
+        self.init(topHeader: { EmptyView() })
     }
 }
 

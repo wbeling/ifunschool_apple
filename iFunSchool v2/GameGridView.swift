@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-struct GameGridView: View {
+struct GameGridView<Header: View>: View {
     let groups: [GameGroup]
     let expandedGameType: GameType?
     let totalGoldStars: Int
@@ -17,6 +17,29 @@ struct GameGridView: View {
     let onPlay: (GameItem) -> Void
     let onOpenStore: () -> Void
     let onShowProgressGrid: (ProgressCategory) -> Void
+    let header: Header
+
+    init(
+        groups: [GameGroup],
+        expandedGameType: GameType?,
+        totalGoldStars: Int,
+        scrollToGameType: Binding<GameType?>,
+        onToggleExpand: @escaping (GameType) -> Void,
+        onPlay: @escaping (GameItem) -> Void,
+        onOpenStore: @escaping () -> Void,
+        onShowProgressGrid: @escaping (ProgressCategory) -> Void,
+        @ViewBuilder header: () -> Header
+    ) {
+        self.groups = groups
+        self.expandedGameType = expandedGameType
+        self.totalGoldStars = totalGoldStars
+        self._scrollToGameType = scrollToGameType
+        self.onToggleExpand = onToggleExpand
+        self.onPlay = onPlay
+        self.onOpenStore = onOpenStore
+        self.onShowProgressGrid = onShowProgressGrid
+        self.header = header()
+    }
 
     #if os(tvOS)
     @FocusState private var focusedTileType: GameType?
@@ -56,7 +79,10 @@ struct GameGridView: View {
 
             ScrollViewReader { scrollProxy in
                 ScrollView {
-                    LazyVStack(spacing: rowSpacing) {
+                    VStack(spacing: 0) {
+                        header
+
+                        LazyVStack(spacing: rowSpacing) {
                         ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, rowGroups in
                             VStack(spacing: 12) {
                                 HStack(alignment: .top, spacing: colSpacing) {
@@ -115,10 +141,11 @@ struct GameGridView: View {
                             }
                             .id("grid_row_\(rowIndex)")
                         }
+                        }
+                        .padding(.horizontal, horizontalPadding)
+                        .padding(.top, 12)
+                        .padding(.bottom, 24)
                     }
-                    .padding(.horizontal, horizontalPadding)
-                    .padding(.top, 12)
-                    .padding(.bottom, 24)
                 }
                 // we need to support iOS 16.7
                 .onChange(of: expandedGameType) { newType in
@@ -776,6 +803,31 @@ private struct CategoryIconBackground: View {
             RoundedRectangle(cornerRadius: cornerRadius)
                 .fill(color)
         }
+    }
+}
+
+extension GameGridView where Header == EmptyView {
+    init(
+        groups: [GameGroup],
+        expandedGameType: GameType?,
+        totalGoldStars: Int,
+        scrollToGameType: Binding<GameType?>,
+        onToggleExpand: @escaping (GameType) -> Void,
+        onPlay: @escaping (GameItem) -> Void,
+        onOpenStore: @escaping () -> Void,
+        onShowProgressGrid: @escaping (ProgressCategory) -> Void
+    ) {
+        self.init(
+            groups: groups,
+            expandedGameType: expandedGameType,
+            totalGoldStars: totalGoldStars,
+            scrollToGameType: scrollToGameType,
+            onToggleExpand: onToggleExpand,
+            onPlay: onPlay,
+            onOpenStore: onOpenStore,
+            onShowProgressGrid: onShowProgressGrid,
+            header: { EmptyView() }
+        )
     }
 }
 

@@ -83,14 +83,18 @@ struct SettingsQRCodeItem: Identifiable {
     let urlString: String
 }
 
-struct SettingsView: View {
+struct SettingsView<TopHeader: View>: View {
     @ObservedObject private var audioService = AudioService.shared
     @ObservedObject private var gcPresenter = GameCenterPresenter.shared
-    @Environment(\.presentationMode) private var presentationMode
     @Environment(\.openURL) private var openURL
+    let topHeader: TopHeader
     @State private var activeGameCenterSheet: GameCenterSheetType? = nil
     @State private var isShowingStore: Bool = false
     @State private var activeQRCodeItem: SettingsQRCodeItem? = nil
+
+    init(@ViewBuilder topHeader: () -> TopHeader) {
+        self.topHeader = topHeader()
+    }
 
     private let appStoreReviewURL = URL(string: "https://apps.apple.com/app/id422855012?action=write-review")!
     private let websiteURL = URL(string: "https://beling.pl")!
@@ -129,11 +133,6 @@ struct SettingsView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: activeQRCodeItem != nil)
         .background(FunColors.bgColor.ignoresSafeArea())
-        #if os(macOS)
-        .frame(minWidth: 640, idealWidth: 700, minHeight: 700, idealHeight: 780)
-        #elseif os(tvOS)
-        .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
-        #endif
         .sheet(isPresented: $isShowingStore) {
             StoreView()
                 #if os(macOS)
@@ -146,31 +145,14 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var settingsMainContent: some View {
-        VStack(spacing: 0) {
-            // Header Bar
-            HStack {
-                Text(LocalizedStringKey("nav_settings"))
-                    .font(.title2.bold())
-                Spacer()
-                Button(action: {
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    Text(LocalizedStringKey("nav_done"))
-                        .font(.headline)
-                        #if os(tvOS)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        #endif
-                }
-                .buttonStyle(FunActionButtonStyle())
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+        ScrollView {
+            VStack(spacing: 0) {
+                topHeader
 
-            Divider()
+                VStack(alignment: .leading, spacing: 24) {
+                    Text(LocalizedStringKey("nav_settings"))
+                        .font(.title2.bold())
 
-            ScrollView {
-                VStack(spacing: 24) {
                     // Section 1: Audio & Sound
                     SettingsCardSection(titleKey: "settings_header_audio", iconName: "speaker.wave.2.fill", iconColor: .blue, footerKey: "settings_footer_audio") {
                         HStack {
@@ -235,10 +217,6 @@ struct SettingsView: View {
                     // Section 3: Game Center Integration
                     SettingsCardSection(titleKey: "settings_header_gamecenter", iconName: "gamecontroller.fill", iconColor: .green, footerKey: "settings_footer_gamecenter") {
                         Button(action: {
-                            #if os(tvOS)
-                            print("[SettingsView][tvOS] Achievements button tapped! Dismissing Settings sheet and presenting Game Center...")
-                            presentationMode.wrappedValue.dismiss()
-                            #endif
                             GameCenterPresenter.shared.show(state: .achievements)
                         }) {
                             HStack {
@@ -263,10 +241,6 @@ struct SettingsView: View {
                         Divider().padding(.leading, 50)
 
                         Button(action: {
-                            #if os(tvOS)
-                            print("[SettingsView][tvOS] Leaderboards button tapped! Dismissing Settings sheet and presenting Game Center...")
-                            presentationMode.wrappedValue.dismiss()
-                            #endif
                             GameCenterPresenter.shared.show(state: .leaderboards)
                         }) {
                             HStack {
@@ -473,14 +447,21 @@ struct SettingsView: View {
                 #endif
                 .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     #else
     private var iOSBody: some View {
-        NavigationView {
-            Form {
-                // Section 1: Audio & Sound
+        Form {
+            // Scrollable Title Header
+            Section {
+                Text(LocalizedStringKey("nav_settings"))
+                    .font(.title2.bold())
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 0, trailing: 4))
+            }
+
+            // Section 1: Audio & Sound
                 Section(header: Text(LocalizedStringKey("settings_header_audio")), footer: Text(LocalizedStringKey("settings_footer_audio"))) {
                     Toggle(isOn: $audioService.isSoundEnabled) {
                         Label {
@@ -642,29 +623,20 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle(LocalizedStringKey("nav_settings"))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
-                        presentationMode.wrappedValue.dismiss()
-                    }) {
-                        Text(LocalizedStringKey("nav_done"))
-                            .font(.headline)
-                    }
-                }
-            }
-            .sheet(item: $activeGameCenterSheet) { sheetType in
-                GameCenterView(state: sheetType.gcState)
-            }
-            .sheet(isPresented: $isShowingStore) {
-                StoreView()
-            }
+        .sheet(item: $activeGameCenterSheet) { sheetType in
+            GameCenterView(state: sheetType.gcState)
+        }
+        .sheet(isPresented: $isShowingStore) {
+            StoreView()
         }
     }
     #endif
+}
+
+extension SettingsView where TopHeader == EmptyView {
+    init() {
+        self.init(topHeader: { EmptyView() })
+    }
 }
 
 // MARK: - GameCenter Representable Wrapper (iOS/tvOS/macOS)

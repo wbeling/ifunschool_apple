@@ -428,4 +428,80 @@ private struct FunGridTileButtonBody: View {
     }
 }
 
+// MARK: - Bottom Tab Bar Button Style
+struct FunTabButtonStyle: ButtonStyle {
+    var isSelected: Bool = false
+    var accentColor: Color = .blue
+
+    func makeBody(configuration: Configuration) -> some View {
+        FunTabButtonBody(
+            configuration: configuration,
+            isSelected: isSelected,
+            accentColor: accentColor
+        )
+    }
+}
+
+private struct FunTabButtonBody: View {
+    let configuration: ButtonStyle.Configuration
+    let isSelected: Bool
+    let accentColor: Color
+
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        #if os(tvOS)
+        let bgColor: Color = {
+            if isFocused {
+                return colorScheme == .light ? Color(red: 24/255, green: 24/255, blue: 28/255) : Color.white
+            } else if isSelected {
+                return accentColor.opacity(0.18)
+            } else {
+                return Color.clear
+            }
+        }()
+
+        let fgColor: Color = {
+            if isFocused {
+                return colorScheme == .light ? .white : .black
+            } else if isSelected {
+                return accentColor
+            } else {
+                return .secondary
+            }
+        }()
+
+        configuration.label
+            .foregroundColor(fgColor)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(bgColor)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(isSelected && !isFocused ? accentColor.opacity(0.45) : Color.clear, lineWidth: 1.5)
+            )
+            .scaleEffect(isFocused ? (configuration.isPressed ? 0.98 : 1.06) : (configuration.isPressed ? 0.95 : 1.0))
+            .shadow(
+                color: isFocused ? (colorScheme == .light ? Color.black.opacity(0.32) : Color.white.opacity(0.22)) : Color.clear,
+                radius: isFocused ? 10 : 0,
+                y: isFocused ? 4 : 0
+            )
+            .animation(.easeInOut(duration: 0.15), value: isFocused)
+            .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+        #else
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isSelected ? accentColor.opacity(0.14) : (isFocused ? FunColors.fillColor : Color.clear))
+            )
+            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
+            .animation(.easeInOut(duration: 0.15), value: isSelected)
+            .animation(.easeInOut(duration: 0.15), value: isFocused)
+            .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+        #endif
+    }
+}
+
 

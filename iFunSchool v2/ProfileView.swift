@@ -1,41 +1,50 @@
 import SwiftUI
 import GameKit
 
-struct ProfileView: View {
-    @Environment(\.presentationMode) private var presentationMode
+struct ProfileView<TopHeader: View>: View {
     @StateObject private var profileManager = ProfileManager.shared
     @ObservedObject private var gcPresenter = GameCenterPresenter.shared
     private let scoreStorage = ScoreStorage.shared
 
+    let topHeader: TopHeader
+
     @State private var selectedLeaderboardID: String? = nil
     @State private var isShowingLeaderboard: Bool = false
+    @State private var refreshTrigger: Bool = false
+
+    init(@ViewBuilder topHeader: () -> TopHeader) {
+        self.topHeader = topHeader()
+    }
+
+    private var currentGoldStars: Int {
+        _ = refreshTrigger
+        return scoreStorage.totalGoldStars
+    }
+
+    private var currentSilverStars: Int {
+        _ = refreshTrigger
+        return scoreStorage.totalSilverStars
+    }
+
+    private var currentTotalScore: Int {
+        _ = refreshTrigger
+        return Int(scoreStorage.totalScore)
+    }
+
+    private func currentScore(for level: GameLevel) -> Int {
+        _ = refreshTrigger
+        return Int(scoreStorage.totalScore(for: level))
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Header Bar
-            HStack {
-                Text(LocalizedStringKey("nav_profile"))
-                    .font(.title2.bold())
-                Spacer()
-                Button(action: {
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    Text(LocalizedStringKey("nav_done"))
-                        .font(.headline)
-                        #if os(tvOS)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        #endif
-                }
-                .buttonStyle(FunActionButtonStyle())
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+        ScrollView {
+            VStack(spacing: 0) {
+                topHeader
 
-            Divider()
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(LocalizedStringKey("nav_profile"))
+                        .font(.title2.bold())
 
-            ScrollView {
-                VStack(spacing: 20) {
                     // Active Profile Card
                     activeProfileCard
 
@@ -56,10 +65,11 @@ struct ProfileView: View {
                         Image(systemName: "info.circle.fill")
                             .foregroundColor(.blue)
                         Text(LocalizedStringKey("profile_switch_notice"))
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundColor(.secondary)
                     }
                     .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.blue.opacity(0.08))
                     .cornerRadius(10)
                 }
@@ -67,15 +77,16 @@ struct ProfileView: View {
             }
         }
         .background(FunColors.bgColor.ignoresSafeArea())
+        .onAppear {
+            refreshTrigger.toggle()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("iFunSchoolScoreUpdated"))) { _ in
+            refreshTrigger.toggle()
+        }
         #if !os(macOS) && !os(tvOS)
         .sheet(isPresented: $isShowingLeaderboard) {
             GameCenterView(state: .leaderboards, leaderboardID: selectedLeaderboardID)
         }
-        #endif
-        #if os(macOS)
-        .frame(minWidth: 500, idealWidth: 600, minHeight: 450, idealHeight: 550)
-        #elseif os(tvOS)
-        .frame(minWidth: 900, idealWidth: 1000, minHeight: 650, idealHeight: 750)
         #endif
         .alert(isPresented: $gcPresenter.showAuthenticationAlert) {
             Alert(
@@ -101,26 +112,28 @@ struct ProfileView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(LocalizedStringKey("profile_active_label"))
-                        .font(.caption.bold())
+                        .font(.subheadline.weight(.semibold))
                         .foregroundColor(.secondary)
 
                     Text(profileManager.activeProfile.displayName)
-                        .font(.title3.bold())
+                        .font(.title2.bold())
                         .foregroundColor(.primary)
 
-                    HStack(spacing: 12) {
-                        HStack(spacing: 4) {
+                    HStack(spacing: 14) {
+                        HStack(spacing: 5) {
                             Image(systemName: "star.circle.fill")
+                                .font(.headline)
                                 .foregroundColor(.yellow)
-                            Text("\(scoreStorage.totalGoldStars)")
-                                .font(.subheadline.bold())
+                            Text("\(currentGoldStars)")
+                                .font(.headline)
                         }
 
-                        HStack(spacing: 4) {
+                        HStack(spacing: 5) {
                             Image(systemName: "star.fill")
+                                .font(.headline)
                                 .foregroundColor(.gray)
-                            Text("\(scoreStorage.totalSilverStars)")
-                                .font(.subheadline.bold())
+                            Text("\(currentSilverStars)")
+                                .font(.headline)
                         }
                     }
                 }
@@ -130,32 +143,51 @@ struct ProfileView: View {
 
             Divider()
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text(LocalizedStringKey("profile_scores_by_level"))
-                    .font(.caption.bold())
+            // Total Points Summary
+            HStack(spacing: 10) {
+                Image(systemName: "trophy.fill")
+                    .font(.title3)
+                    .foregroundColor(.blue)
+
+                Text(LocalizedStringKey("footer_total_score"))
+                    .font(.headline)
                     .foregroundColor(.secondary)
 
-                VStack(spacing: 6) {
+                Spacer()
+
+                Text("\(currentTotalScore) pts")
+                    .font(.title2.bold())
+                    .foregroundColor(.blue)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color.blue.opacity(0.08))
+            .cornerRadius(10)
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text(LocalizedStringKey("profile_scores_by_level"))
+                    .font(.subheadline.bold())
+                    .foregroundColor(.secondary)
+
+                VStack(spacing: 10) {
                     ForEach(GameLevel.allCases) { level in
-                        let pts = Int(scoreStorage.totalScore(for: level))
+                        let pts = currentScore(for: level)
                         let leaderID = "pl.beling.ifunschool.totalLvl\(level.rawValue)"
 
                         HStack {
                             Text(level.title)
-                                .font(.caption.bold())
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
+                                .font(.body.bold())
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
                                 .background(level == .godlike ? Color.black : level.badgeColor.opacity(0.15))
                                 .foregroundColor(level == .godlike ? Color.white : level.badgeColor)
-                                .cornerRadius(6)
+                                .cornerRadius(8)
 
                             Spacer()
 
                             Button(action: {
-                                #if os(tvOS)
-                                print("[ProfileView][tvOS] Leaderboard button tapped for level=\(level.rawValue), leaderID=\(leaderID). Dismissing Profile sheet and presenting Game Center...")
-                                presentationMode.wrappedValue.dismiss()
-                                #endif
                                 #if os(macOS) || os(tvOS)
                                 GameCenterPresenter.shared.show(state: .leaderboards, leaderboardID: leaderID)
                                 #else
@@ -167,17 +199,17 @@ struct ProfileView: View {
                                 }
                                 #endif
                             }) {
-                                HStack(spacing: 4) {
+                                HStack(spacing: 6) {
                                     Text("\(pts) pts")
-                                        .font(.subheadline.bold())
+                                        .font(.body.bold())
                                         .foregroundColor(.primary)
 
                                     Image(systemName: "list.number")
-                                        .font(.caption)
+                                        .font(.subheadline)
                                         .foregroundColor(.blue)
                                 }
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
                                 .background(Color.blue.opacity(0.08))
                                 .cornerRadius(8)
                             }
@@ -212,7 +244,7 @@ struct ProfileView: View {
                         .foregroundColor(.primary)
 
                     Text(profile.isGameCenter ? LocalizedStringKey("profile_gc_signed_in") : LocalizedStringKey("profile_local_user"))
-                        .font(.caption)
+                        .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
 
@@ -233,5 +265,11 @@ struct ProfileView: View {
             )
         }
         .buttonStyle(FunActionButtonStyle(scaleOnFocus: false)) //  
+    }
+}
+
+extension ProfileView where TopHeader == EmptyView {
+    init() {
+        self.init(topHeader: { EmptyView() })
     }
 }
