@@ -44,7 +44,7 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
 
     var isAvailableOnCurrentOS: Bool {
         if requiresIOS16 {
-            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
                 return true
             }
             return false
@@ -160,12 +160,19 @@ enum GameType: Int, CaseIterable, Identifiable {
 
     var isAvailableOnCurrentOS: Bool {
         if requiresIOS16 {
-            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
                 return true
             }
             return false
         }
         return true
+    }
+
+    static let watchOSMathGames: [GameType] = [.addition, .subtraction, .multiplication, .division]
+    static let watchOSFlagGames: [GameType] = [.flags]
+    static let watchOSMemoryGames: [GameType] = [.memoryAdd, .memoryAddSub, .memoryAddSubMult]
+    static var watchOSCases: [GameType] {
+        watchOSMathGames + watchOSFlagGames + watchOSMemoryGames
     }
 
     static var availableCases: [GameType] {
@@ -376,6 +383,8 @@ enum GameLevel: Int, CaseIterable, Identifiable, Comparable {
     static func < (lhs: GameLevel, rhs: GameLevel) -> Bool {
         lhs.rawValue < rhs.rawValue
     }
+
+    static let watchOSLevels: [GameLevel] = [.beginner, .easy, .medium]
 }
 
 enum GameStatus {

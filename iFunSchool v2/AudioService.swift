@@ -62,7 +62,7 @@ class AudioService: ObservableObject {
         do {
             try session.setCategory(.ambient, mode: .default)
             #if compiler(>=6.4)
-            if #available(iOS 27.0, tvOS 27.0, *) {
+            if #available(iOS 27.0, tvOS 27.0, visionOS 27.0, *) {
                 Task {
                     do {
                         _ = try await AVAudioSession.sharedInstance().activate()

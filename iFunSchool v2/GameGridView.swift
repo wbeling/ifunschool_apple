@@ -501,9 +501,15 @@ struct GameGridExpandedDetailView: View {
 
             Divider()
 
-            // Sublist of all 6 Difficulties
+            // Sublist of Difficulties
+            let subscriptionLockedItems = group.levels.filter { !$0.isUnlocked && $0.lockReason == .requiresSubscription }
+            let shouldCollapseSubscriptionLocked = subscriptionLockedItems.count > 1
+            let regularItems = shouldCollapseSubscriptionLocked
+                ? group.levels.filter { !(!$0.isUnlocked && $0.lockReason == .requiresSubscription) }
+                : group.levels
+
             VStack(spacing: 8) {
-                ForEach(group.levels) { item in
+                ForEach(regularItems) { item in
                     GameGridDifficultyRow(
                         item: item,
                         totalGoldStars: totalGoldStars,
@@ -511,6 +517,13 @@ struct GameGridExpandedDetailView: View {
                         focusedExpandedItemId: focusedExpandedItemId,
                         onPlay: { onPlay(item) },
                         onOpenStore: onOpenStore
+                    )
+                }
+
+                if shouldCollapseSubscriptionLocked {
+                    GameGridSubscriptionLockedRow(
+                        levels: subscriptionLockedItems.map(\.level),
+                        isCompactLayout: isCompactRowLayout
                     )
                 }
             }
@@ -732,7 +745,7 @@ private struct GameGridDifficultyRow: View {
                 HStack(spacing: 5) {
                     Image(systemName: "cart.fill")
                         .font(.caption)
-                    Text(LocalizedStringKey("btn_buy"))
+                    Text(LocalizedStringKey("btn_subscribe"))
                         .font(.caption.bold())
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
@@ -788,6 +801,93 @@ private struct GameGridDifficultyRow: View {
         } else {
             return NSLocalizedString("lock_reason_not_enough_stars", comment: "Collect more stars")
         }
+    }
+}
+
+// MARK: - Collapsed Subscription-Locked Row (No Button / No Link)
+private struct GameGridSubscriptionLockedRow: View {
+    let levels: [GameLevel]
+    let isCompactLayout: Bool
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Group {
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+                ViewThatFits(in: .horizontal) {
+                    wideContent
+                    compactContent
+                }
+            } else {
+                if isCompactLayout {
+                    compactContent
+                } else {
+                    wideContent
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(Color.secondary.opacity(0.06))
+        .cornerRadius(12)
+    }
+
+    private var wideContent: some View {
+        HStack(spacing: 8) {
+            badgesRow
+            Spacer(minLength: 8)
+            lockLabel
+        }
+    }
+
+    private var compactContent: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            badgesRow
+            lockLabel
+        }
+    }
+
+    private var badgesRow: some View {
+        HStack(spacing: 6) {
+            ForEach(levels) { level in
+                Text(level.title)
+                    .font(.caption.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(levelBadgeBackground(for: level))
+                    .foregroundColor(level == .godlike ? .white : level.badgeColor)
+                    .cornerRadius(8)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(level == .godlike && colorScheme == .dark ? Color.yellow.opacity(0.5) : Color.clear, lineWidth: 1)
+                    )
+            }
+        }
+    }
+
+    private var lockLabel: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "lock.fill")
+                .font(.caption)
+                .foregroundColor(.red)
+
+            Text(LocalizedStringKey("lock_reason_godlike_title"))
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func levelBadgeBackground(for level: GameLevel) -> Color {
+        if level == .godlike {
+            return colorScheme == .dark ? Color(white: 0.18) : Color.black
+        }
+        return level.badgeColor.opacity(0.16)
     }
 }
 

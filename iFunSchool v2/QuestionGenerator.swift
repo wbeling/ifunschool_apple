@@ -306,7 +306,7 @@ class QuestionGenerator {
     func currentPreferredLanguageCode() -> String {
         if let bundleLang = Bundle.main.preferredLocalizations.first?.split(separator: "-").first.map(String.init)?.lowercased() {
             return bundleLang
-        } else if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+        } else if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
             return Locale.current.language.languageCode?.identifier.lowercased() ?? "en"
         } else {
             return Locale.current.languageCode?.lowercased() ?? "en"
@@ -2130,6 +2130,9 @@ class QuestionGenerator {
         }
 
         let countryIndex: Int
+        #if os(watchOS)
+        countryIndex = Int.random(in: 0..<min(25, totalCount))
+        #else
         switch level {
         case .beginner:
             countryIndex = Int.random(in: 0..<min(25, totalCount))
@@ -2144,6 +2147,7 @@ class QuestionGenerator {
         case .godlike:
             countryIndex = Int.random(in: min(100, totalCount - 1)..<totalCount)
         }
+        #endif
 
         let rawTargetCountry = allCountries[countryIndex]
         let flagAssetName = rawTargetCountry.replacingOccurrences(of: " ", with: "_")
@@ -3912,6 +3916,9 @@ class QuestionGenerator {
         guard totalCount > 0 else { return [] }
 
         let availableIndices: [Int]
+        #if os(watchOS)
+        availableIndices = Array(0..<min(25, totalCount))
+        #else
         switch level {
         case .beginner: availableIndices = Array(0..<min(25, totalCount))
         case .easy: availableIndices = Array(0..<min(55, totalCount))
@@ -3920,6 +3927,7 @@ class QuestionGenerator {
         case .ultimate: availableIndices = Array(min(80, totalCount - 1)..<min(160, totalCount))
         case .godlike: availableIndices = Array(min(100, totalCount - 1)..<totalCount)
         }
+        #endif
 
         var priority1: [Int] = []
         var priority2: [Int] = []

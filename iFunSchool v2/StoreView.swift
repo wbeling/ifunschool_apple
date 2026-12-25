@@ -157,7 +157,7 @@ struct StoreView: View {
                 .padding(.horizontal, 16)
             }
             .background(FunColors.bgColor.ignoresSafeArea())
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .onAppear {
@@ -260,7 +260,7 @@ struct StoreView: View {
     }
 
     private func manageSubscription() {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
             Task {
                 do {

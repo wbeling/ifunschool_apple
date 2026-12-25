@@ -29,7 +29,7 @@ struct GameView: View {
             }
         }
         .background(FunColors.bgColor.ignoresSafeArea())
-        #if os(iOS) || os(tvOS)
+        #if os(iOS) || os(tvOS) || os(visionOS)
         .navigationBarHidden(true)
         #endif
         .onAppear {
@@ -1729,6 +1729,8 @@ struct GameView: View {
     private var isIPad: Bool {
         #if os(iOS)
         return UIDevice.current.userInterfaceIdiom == .pad
+        #elseif os(visionOS)
+        return true
         #else
         return false
         #endif
@@ -1899,7 +1901,7 @@ struct GameView: View {
 
 // MARK: - Animated Game Over Stars View
 
-private struct GameOverStarsView: View {
+struct GameOverStarsView: View {
     let earnedStars: Int
     let starSize: CGFloat
     let goldStarSize: CGFloat

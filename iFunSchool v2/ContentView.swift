@@ -23,6 +23,11 @@ struct ContentView: View {
     #if os(tvOS)
     @FocusState private var isToggleViewModeFocused: Bool
     #endif
+    #if os(visionOS)
+    @EnvironmentObject private var spatialCoordinator: SpatialGameCoordinator
+    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
+    @Environment(\.dismissWindow) private var dismissWindow
+    #endif
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -61,9 +66,12 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             mainMenuContentView
+                #if !os(visionOS)
                 .disabled(activeGameItem != nil)
                 .accessibilityHidden(activeGameItem != nil)
+                #endif
 
+            #if !os(visionOS)
             if let game = activeGameItem {
                 GameView(
                     gameType: game.gameType,
@@ -98,11 +106,76 @@ struct ContentView: View {
                 .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .trailing)))
                 .zIndex(1)
             }
+            #endif
         }
         .onAppear {
             handleUITestLaunchArguments()
+            #if os(visionOS)
+            if let game = activeGameItem {
+                startSpatialSession(for: game)
+            } else if let played = spatialCoordinator.lastPlayedGame {
+                viewModel.loadUserScores()
+                scrollBackToPlayedGame(played)
+                spatialCoordinator.lastPlayedGame = nil
+            }
+            #endif
+        }
+        #if os(visionOS)
+        .onChange(of: activeGameItem?.id) { newId in
+            if let game = activeGameItem, newId != nil {
+                startSpatialSession(for: game)
+            }
+        }
+        #endif
+    }
+
+    #if os(visionOS)
+    private func startSpatialSession(for game: GameItem) {
+        guard !spatialCoordinator.isTransitioningSpace else { return }
+        spatialCoordinator.isTransitioningSpace = true
+        spatialCoordinator.startGame(game)
+
+        Task {
+            defer { spatialCoordinator.isTransitioningSpace = false }
+            if spatialCoordinator.isImmersiveSpaceOpen {
+                activeGameItem = nil
+                dismissWindow(id: SpatialGameCoordinator.mainWindowID)
+                return
+            }
+
+            let result = await openImmersiveSpace(id: SpatialGameCoordinator.immersiveSpaceID)
+            switch result {
+            case .opened:
+                spatialCoordinator.isImmersiveSpaceOpen = true
+                activeGameItem = nil
+                dismissWindow(id: SpatialGameCoordinator.mainWindowID)
+            case .userCancelled, .error:
+                spatialCoordinator.endGame()
+                activeGameItem = nil
+            @unknown default:
+                spatialCoordinator.endGame()
+                activeGameItem = nil
+            }
         }
     }
+
+    private func scrollBackToPlayedGame(_ playedGame: GameItem) {
+        if displayMode == .grid {
+            viewModel.expandedGameType = playedGame.gameType
+            DispatchQueue.main.async {
+                scrollToGameType = playedGame.gameType
+            }
+        } else {
+            if let selLevel = viewModel.selectedLevel, selLevel != playedGame.level {
+                viewModel.selectedLevel = playedGame.level
+            }
+            viewModel.expandedGameId = playedGame.id
+            DispatchQueue.main.async {
+                scrollToGameId = playedGame.id
+            }
+        }
+    }
+    #endif
 
     private func handleUITestLaunchArguments() {
         let args = ProcessInfo.processInfo.arguments

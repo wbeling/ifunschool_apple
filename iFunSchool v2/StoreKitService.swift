@@ -1,6 +1,9 @@
 import Foundation
 import StoreKit
 import Combine
+#if os(visionOS)
+import UIKit
+#endif
 
 @MainActor
 class StoreKitService: ObservableObject {
@@ -174,14 +177,38 @@ class StoreKitService: ObservableObject {
         purchaseError = nil
         do {
             let result: Product.PurchaseResult
+            #if os(visionOS)
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
+                isLoading = false
+                return false
+            }
             if withCommitment {
-                if #available(iOS 26.4, macOS 26.4, tvOS 26.4, watchOS 26.4, visionOS 26.4, *) {
+                if #available(visionOS 26.4, *) {
+                    result = try await product.purchase(confirmIn: scene, options: [.billingPlanType(.monthly)])
+                } else {
+                    result = try await product.purchase(confirmIn: scene)
+                }
+            } else {
+                if #available(visionOS 26.4, *) {
+                    if product.subscription?.pricingTerms.contains(where: { $0.billingPlanType == .upFront }) == true {
+                        result = try await product.purchase(confirmIn: scene, options: [.billingPlanType(.upFront)])
+                    } else {
+                        result = try await product.purchase(confirmIn: scene)
+                    }
+                } else {
+                    result = try await product.purchase(confirmIn: scene)
+                }
+            }
+            #else
+            if withCommitment {
+                if #available(iOS 26.4, macOS 26.4, tvOS 26.4, watchOS 26.4, *) {
                     result = try await product.purchase(options: [.billingPlanType(.monthly)])
                 } else {
                     result = try await product.purchase()
                 }
             } else {
-                if #available(iOS 26.4, macOS 26.4, tvOS 26.4, watchOS 26.4, visionOS 26.4, *) {
+                if #available(iOS 26.4, macOS 26.4, tvOS 26.4, watchOS 26.4, *) {
                     if product.subscription?.pricingTerms.contains(where: { $0.billingPlanType == .upFront }) == true {
                         result = try await product.purchase(options: [.billingPlanType(.upFront)])
                     } else {
@@ -191,6 +218,7 @@ class StoreKitService: ObservableObject {
                     result = try await product.purchase()
                 }
             }
+            #endif
             switch result {
             case .success(let verification):
                 let transaction = try checkVerified(verification)

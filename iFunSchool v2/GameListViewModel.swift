@@ -75,6 +75,7 @@ class GameListViewModel: ObservableObject {
         let silverCount = ScoreStorage.shared.totalSilverStars
         let scoreSum = ScoreStorage.shared.totalScore
 
+        let isSubscriptionActive = StoreKitService.shared.isSubscriptionActive
         let isGodlikeUnlocked = StoreKitService.shared.isGodlikeUnlocked
         let isStarLimitUnlocked = StoreKitService.shared.isStarLimitUnlocked
         let streakCount = StreakTracker.shared.streakCount
@@ -99,20 +100,38 @@ class GameListViewModel: ObservableObject {
             let typeIndex = games[i].gameType.availableOrdinal
             let reqGold = games[i].requiredGoldStars
 
-            let isTierAllowed: Bool
-            switch level {
-            case .beginner, .easy:
-                isTierAllowed = true
-            case .medium:
-                isTierAllowed = isStarLimitUnlocked || (streakCount >= typeIndex)
-            case .hard, .ultimate:
-                isTierAllowed = isStarLimitUnlocked
-            case .godlike:
-                isTierAllowed = isGodlikeUnlocked
-            }
+            let isUnlockedForUser: Bool
+            let lockReasonForUser: LockReason?
 
-            let hasEnoughStars = (level == .godlike) || (rawGoldCount >= reqGold)
-            let isUnlockedForUser = isTierAllowed && hasEnoughStars
+            if isSubscriptionActive {
+                isUnlockedForUser = true
+                lockReasonForUser = nil
+            } else {
+                let isTierAllowed: Bool
+                switch level {
+                case .beginner, .easy:
+                    isTierAllowed = true
+                case .medium:
+                    isTierAllowed = isStarLimitUnlocked || (streakCount >= typeIndex)
+                case .hard, .ultimate:
+                    isTierAllowed = isStarLimitUnlocked
+                case .godlike:
+                    isTierAllowed = isGodlikeUnlocked
+                }
+
+                let hasEnoughStars = (level == .godlike) || (rawGoldCount >= reqGold)
+                isUnlockedForUser = isTierAllowed && hasEnoughStars
+
+                if isUnlockedForUser {
+                    lockReasonForUser = nil
+                } else if (level == .hard || level == .ultimate || level == .godlike) && !isTierAllowed {
+                    lockReasonForUser = .requiresSubscription
+                } else if !isTierAllowed && hasEnoughStars {
+                    lockReasonForUser = .requiresPurchase
+                } else {
+                    lockReasonForUser = .notEnoughStars
+                }
+            }
 
             if isUnlockedForUser {
                 games[i].lockReason = nil
@@ -136,7 +155,7 @@ class GameListViewModel: ObservableObject {
                 }
             } else {
                 games[i].gameStatus = .locked
-                games[i].lockReason = hasEnoughStars ? .requiresPurchase : .notEnoughStars
+                games[i].lockReason = lockReasonForUser
                 games[i].highScore = 0
                 games[i].perfectTime = 0
                 games[i].levelStars = 0

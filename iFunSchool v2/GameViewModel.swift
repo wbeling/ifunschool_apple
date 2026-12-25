@@ -2,9 +2,32 @@ import Foundation
 import Combine
 import SwiftUI
 
+enum GameSessionMode {
+    case timedScored
+    case untimedCasual
+}
+
 class GameViewModel: ObservableObject {
     let gameType: GameType
     let level: GameLevel
+    let sessionMode: GameSessionMode
+    private let requestedQuestionCount: Int
+
+    private var activePlayerID: String {
+        #if os(watchOS)
+        return "watch_local"
+        #else
+        return ScoreStorage.shared.activePlayerID
+        #endif
+    }
+
+    private static var defaultSessionMode: GameSessionMode {
+        #if os(watchOS)
+        return .untimedCasual
+        #else
+        return .timedScored
+        #endif
+    }
 
     @Published var currentQuestionIndex: Int = 0
     @Published var totalQuestions: Int = 15
@@ -52,11 +75,15 @@ class GameViewModel: ObservableObject {
         currentQuestionIndex: Int = 1,
         timeRemaining: Double = 15.0,
         gameScore: Double = 0.0,
-        autoStart: Bool = false
+        autoStart: Bool = false,
+        sessionMode: GameSessionMode = GameViewModel.defaultSessionMode
     ) {
         self.gameType = gameType
         self.level = level
-        self.totalQuestions = totalQuestions ?? QuestionGenerator.shared.TotalQuestions(for: level)
+        self.sessionMode = sessionMode
+        let resolvedCount = totalQuestions ?? QuestionGenerator.shared.TotalQuestions(for: level)
+        self.requestedQuestionCount = resolvedCount
+        self.totalQuestions = resolvedCount
         self.maxQuestionTime = QuestionGenerator.shared.getMaxTime(for: level)
         self.currentQuestion = currentQuestion
         self.currentQuestionIndex = currentQuestionIndex
@@ -83,15 +110,19 @@ class GameViewModel: ObservableObject {
         self.pregeneratedQuestions = QuestionGenerator.shared.generateGameQuestions(
             gameType: gameType,
             level: level,
-            playerID: ScoreStorage.shared.activePlayerID,
-            count: 15
+            playerID: activePlayerID,
+            count: requestedQuestionCount
         )
         self.totalQuestions = pregeneratedQuestions.count
-        if gameType.suppressesBackgroundMusic {
-            AudioService.shared.stopMusic()
-        } else {
-            AudioService.shared.startMusic()
+        #if !os(watchOS)
+        if sessionMode == .timedScored {
+            if gameType.suppressesBackgroundMusic {
+                AudioService.shared.stopMusic()
+            } else {
+                AudioService.shared.startMusic()
+            }
         }
+        #endif
         loadNextQuestion()
     }
 
@@ -100,7 +131,9 @@ class GameViewModel: ObservableObject {
         stopTimer()
         stopMemoryTimer()
         cancelAudioStartCoordinator()
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
+        #endif
         selectedAnswerIndex = nil
         selectedMultiIndices = []
         selectedOrderIndices = []
@@ -139,6 +172,11 @@ class GameViewModel: ObservableObject {
     }
 
     private func startInitialAudioCoordination(prompt: AudioPrompt, questionID: UUID) {
+        #if os(watchOS)
+        isAwaitingInitialAudio = false
+        startTimer()
+        return
+        #else
         guard AudioService.shared.isSoundEnabled else {
             isAwaitingInitialAudio = false
             startTimer()
@@ -177,6 +215,7 @@ class GameViewModel: ObservableObject {
                 }
             }
         }
+        #endif
     }
 
     private func cancelAudioStartCoordinator() {
@@ -185,12 +224,14 @@ class GameViewModel: ObservableObject {
     }
 
     func replayAudioPrompt() {
+        #if !os(watchOS)
         guard !isGameOver, !isFeedbackShowing, let prompt = currentQuestion?.audioPrompt else { return }
         if !AudioService.shared.isSoundEnabled {
             AudioService.shared.isSoundEnabled = true
         }
         audioReplayCount += 1
         AudioService.shared.playAudioPrompt(prompt)
+        #endif
     }
 
     private func startMemoryStepsPhase(stepsCount: Int) {
@@ -244,7 +285,7 @@ class GameViewModel: ObservableObject {
 
     private func startTimer() {
         stopTimer()
-        guard !isGameOver else { return }
+        guard sessionMode == .timedScored, !isGameOver else { return }
         timerSubscription = Timer.publish(every: 0.05, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
@@ -292,26 +333,35 @@ class GameViewModel: ObservableObject {
         stopTimer()
         cancelAudioStartCoordinator()
         isAwaitingInitialAudio = false
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
+        #endif
         selectedAnswerIndex = index
         isFeedbackShowing = true
 
         let isCorrect = (index == question.correctIndex)
-        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: ScoreStorage.shared.activePlayerID)
+        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: activePlayerID)
 
         if isCorrect {
             correctCount += 1
-            gameScore += questionScore
+            if sessionMode == .timedScored {
+                gameScore += questionScore
+            }
+            #if !os(watchOS)
             AudioService.shared.playGoodSound()
+            #endif
             HapticService.shared.playSuccess()
         } else {
             wrongCount += 1
+            #if !os(watchOS)
             AudioService.shared.playBadSound()
+            #endif
             HapticService.shared.playError()
         }
 
-        // Transition to next question after 1 second feedback delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+        // Transition to next question after feedback delay
+        let delay: Double = sessionMode == .untimedCasual ? 0.9 : 1.0
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self = self, !self.isGameOver else { return }
             self.loadNextQuestion()
         }
@@ -326,20 +376,28 @@ class GameViewModel: ObservableObject {
         stopTimer()
         cancelAudioStartCoordinator()
         isAwaitingInitialAudio = false
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
+        #endif
         isFeedbackShowing = true
 
         let isCorrect = (selectedMultiIndices == correctIndices)
-        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: ScoreStorage.shared.activePlayerID)
+        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: activePlayerID)
 
         if isCorrect {
             correctCount += 1
-            gameScore += questionScore
+            if sessionMode == .timedScored {
+                gameScore += questionScore
+            }
+            #if !os(watchOS)
             AudioService.shared.playGoodSound()
+            #endif
             HapticService.shared.playSuccess()
         } else {
             wrongCount += 1
+            #if !os(watchOS)
             AudioService.shared.playBadSound()
+            #endif
             HapticService.shared.playError()
         }
 
@@ -364,20 +422,28 @@ class GameViewModel: ObservableObject {
         stopTimer()
         cancelAudioStartCoordinator()
         isAwaitingInitialAudio = false
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
+        #endif
         isFeedbackShowing = true
 
         let isCorrect = (selectedOrderIndices == correctOrder)
-        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: ScoreStorage.shared.activePlayerID)
+        ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: isCorrect, playerID: activePlayerID)
 
         if isCorrect {
             correctCount += 1
-            gameScore += questionScore
+            if sessionMode == .timedScored {
+                gameScore += questionScore
+            }
+            #if !os(watchOS)
             AudioService.shared.playGoodSound()
+            #endif
             HapticService.shared.playSuccess()
         } else {
             wrongCount += 1
+            #if !os(watchOS)
             AudioService.shared.playBadSound()
+            #endif
             HapticService.shared.playError()
         }
 
@@ -388,18 +454,22 @@ class GameViewModel: ObservableObject {
     }
 
     private func handleTimeExpired() {
-        guard !isGameOver else { return }
+        guard sessionMode == .timedScored, !isGameOver else { return }
         stopTimer()
         cancelAudioStartCoordinator()
         isAwaitingInitialAudio = false
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
+        #endif
         if let question = currentQuestion {
-            ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: false, playerID: ScoreStorage.shared.activePlayerID)
+            ItemProgressTracker.shared.updateStatus(itemKey: question.itemKey, isCorrect: false, playerID: activePlayerID)
         }
         wrongCount += 1
         isFeedbackShowing = true
         selectedAnswerIndex = -1 // No answer selected in time
+        #if !os(watchOS)
         AudioService.shared.playBadSound()
+        #endif
         HapticService.shared.playError()
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
@@ -413,8 +483,15 @@ class GameViewModel: ObservableObject {
         stopTimer()
         stopMemoryTimer()
         cancelAudioStartCoordinator()
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
-        
+        #endif
+
+        guard sessionMode == .timedScored else {
+            return
+        }
+
+        #if !os(watchOS)
         let accuracy = Double(correctCount) / Double(max(1, totalQuestions))
         if accuracy >= 1.0 {
             earnedStars = 5 // Gold star!
@@ -481,6 +558,7 @@ class GameViewModel: ObservableObject {
 
         // 3. Record Game Completed and check App Store Review Prompt metrics
         ReviewPromptService.shared.recordGameCompletedAndCheckReview()
+        #endif
     }
 
     func abortGame() {
@@ -488,16 +566,20 @@ class GameViewModel: ObservableObject {
         stopTimer()
         stopMemoryTimer()
         cancelAudioStartCoordinator()
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
         AudioService.shared.stopMusic()
+        #endif
     }
 
     deinit {
         stopTimer()
         stopMemoryTimer()
         cancelAudioStartCoordinator()
+        #if !os(watchOS)
         AudioService.shared.stopAudioPrompt()
         AudioService.shared.stopMusic()
+        #endif
     }
     static func mock(
         gameType: GameType = .addition,
@@ -540,10 +622,17 @@ class GameViewModel: ObservableObject {
     }
 
     static func mockMemoryMath(step: String = "+5") -> GameViewModel {
+        let playerID: String = {
+            #if os(watchOS)
+            return "watch_local"
+            #else
+            return ScoreStorage.shared.activePlayerID
+            #endif
+        }()
         let baseQuestion = QuestionGenerator.shared.generateGameQuestions(
             gameType: .memoryAdd,
             level: .easy,
-            playerID: ScoreStorage.shared.activePlayerID,
+            playerID: playerID,
             count: 1
         ).first
 
@@ -575,10 +664,17 @@ class GameViewModel: ObservableObject {
     }
 
     static func mockMemoryShapes() -> GameViewModel {
+        let playerID: String = {
+            #if os(watchOS)
+            return "watch_local"
+            #else
+            return ScoreStorage.shared.activePlayerID
+            #endif
+        }()
         let generatedQuestion = QuestionGenerator.shared.generateGameQuestions(
             gameType: .memoryShapes,
             level: .easy,
-            playerID: ScoreStorage.shared.activePlayerID,
+            playerID: playerID,
             count: 1
         ).first ?? Question(
             text: "How many circles?",

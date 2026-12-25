@@ -1004,6 +1004,47 @@
         }
       }
     },
+    "btn_subscribe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscribirse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'abonner"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הירשם כמנוי"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subskrybuj"
+          }
+        }
+      }
+    },
     "btn_unlock" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45459,37 +45500,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hol dir ein Abo im Premium-Shop, um das Goldstern-Limit sofort aufzuheben und alle höheren Schwierigkeitsgrade freizuschalten."
+            "value" : "Hol dir ein Abo im Premium-Shop, um sofort alle Spiele und Schwierigkeitsgrade freizuschalten – ganz ohne Goldsterne."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get a subscription in the Premium Store to instantly remove the gold star limit and unlock all higher difficulties."
+            "value" : "Get a subscription in the Premium Store to instantly unlock all games and difficulty levels — no gold stars required."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consigue una suscripción en la Tienda Premium para eliminar al instante el límite de estrellas doradas y desbloquear todas las dificultades."
+            "value" : "Consigue una suscripción en la Tienda Premium para desbloquear al instante todos los juegos y niveles de dificultad, sin necesidad de estrellas doradas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez un abonnement dans la Boutique Premium pour supprimer instantanément la limite d'étoiles d'or et débloquer toutes les difficultés."
+            "value" : "Prenez un abonnement dans la Boutique Premium pour débloquer immédiatement tous les jeux et niveaux de difficulté, sans étoiles d'or requises."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "רכוש מנוי בחנות הפרימיום כדי להסיר מיד את מגבלת כוכבי הזהב ולפתוח את כל רמות הקושי."
+            "value" : "רכוש מנוי בחנות הפרימיום כדי לפתוח מיד את כל המשחקים ורמות הקושי — ללא צורך בכוכבי זהב."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kup subskrypcję w Sklepie Premium, aby natychmiast usunąć limit złotych gwiazdek i odblokować wszystkie poziomy trudności."
+            "value" : "Kup subskrypcję w Sklepie Premium, aby natychmiast odblokować wszystkie gry i poziomy trudności — bez wymaganych złotych gwiazdek."
           }
         }
       }
@@ -47263,37 +47304,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Abonnement schaltet alles frei: Göttlicher Schwierigkeitsgrad in allen Spielen und kein Goldsterne-Limit."
+            "value" : "Ein Abonnement schaltet sofort alle Spiele und Schwierigkeitsgrade frei – ganz ohne Goldsterne."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One subscription unlocks everything: Godlike difficulty in all games and no gold star limit."
+            "value" : "One subscription unlocks every game and difficulty level immediately — no gold stars required."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una suscripción desbloquea todo: dificultad Divina en todos los juegos y sin límite de estrellas doradas."
+            "value" : "Una suscripción desbloquea todos los juegos y niveles de dificultad al instante, sin necesidad de estrellas doradas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un seul abonnement débloque tout : difficulté Divine dans tous les jeux et aucune limite d'étoiles dorées."
+            "value" : "Un seul abonnement débloque immédiatement tous les jeux et niveaux de difficulté, sans étoiles d'or requises."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מנוי אחד פותח הכל: רמת קושי עילאי בכל המשחקים וללא הגבלת כוכבי זהב."
+            "value" : "מנוי אחד פותח מיד את כל המשחקים ורמות הקושי — ללא צורך בכוכבי זהב."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedna subskrypcja odblokowuje wszystko: poziom Boski we wszystkich grach oraz brak limitu złotych gwiazdek."
+            "value" : "Jedna subskrypcja natychmiast odblokowuje wszystkie gry i poziomy trudności — bez wymaganych złotych gwiazdek."
           }
         }
       }
@@ -47540,6 +47581,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dzień zaliczony! Wróć i zagraj innego dnia."
+          }
+        }
+      }
+    },
+    "streak_subscriber_all_unlocked_desc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein aktives Abonnement schaltet alle Spiele und Schwierigkeitsgrade frei – ganz ohne Goldsterne."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your active subscription unlocks every game and difficulty level — no gold stars required."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu suscripción activa desbloquea todos los juegos y niveles de dificultad, sin necesidad de estrellas doradas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre abonnement actif débloque tous les jeux et niveaux de difficulté, sans étoiles d'or requises."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המנוי הפעיל שלך פותח את כל המשחקים ורמות הקושי — ללא צורך בכוכבי זהב."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja aktywna subskrypcja odblokowuje wszystkie gry i poziomy trudności — bez wymaganych złotych gwiazdek."
+          }
+        }
+      }
+    },
+    "streak_subscriber_all_unlocked_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Level freigeschaltet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Levels Unlocked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los niveles desbloqueados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les niveaux débloqués"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כל השלבים פתוחים"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie poziomy odblokowane"
           }
         }
       }

@@ -29,6 +29,7 @@ struct StreakView<TopHeader: View>: View {
     private var maxFreeLimit: Int { streakTracker.maxFreeGoldStarLimit }
     private var hasPlayedToday: Bool { streakTracker.hasPlayedToday }
     private var isMaxDaysReached: Bool { daysPlayed >= maxDays }
+    private var isSubscriber: Bool { storeKitService.isSubscriptionActive }
     private var isUnlimited: Bool { storeKitService.isStarLimitUnlocked }
 
     private var rawGoldStars: Int {
@@ -104,37 +105,50 @@ struct StreakView<TopHeader: View>: View {
             VStack(spacing: 0) {
                 topHeader
 
-                VStack(alignment: .leading, spacing: 24) {
-                    scrollableTitleHeader
-
-                    HStack(alignment: .top, spacing: 36) {
-                        // Left column: Calendar Page + Current Limit & Countdown (both focusable for smooth scrolling)
-                        VStack(spacing: 24) {
-                            Button(action: {}) {
-                                calendarPageCard(compact: false)
-                            }
-                            .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 20))
-                            .padding(.bottom, 6)
-
-                            Button(action: {}) {
-                                limitSummaryCard
-                            }
-                            .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 18))
+                if isSubscriber {
+                    VStack(spacing: 24) {
+                        Button(action: {}) {
+                            subscriberAllUnlockedCard
                         }
-                        .frame(width: 480)
-
-                        // Right column: How It Works (each rule row focusable) + Store CTA (entire card focusable)
-                        VStack(spacing: 24) {
-                            rulesInfoCard
-                            if !isUnlimited {
-                                storeCTACard
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
+                        .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 20))
+                        .frame(maxWidth: 760)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 48)
+                    .padding(.vertical, 64)
+                } else {
+                    VStack(alignment: .leading, spacing: 24) {
+                        scrollableTitleHeader
+
+                        HStack(alignment: .top, spacing: 36) {
+                            // Left column: Calendar Page + Current Limit & Countdown (both focusable for smooth scrolling)
+                            VStack(spacing: 24) {
+                                Button(action: {}) {
+                                    calendarPageCard(compact: false)
+                                }
+                                .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 20))
+                                .padding(.bottom, 6)
+
+                                Button(action: {}) {
+                                    limitSummaryCard
+                                }
+                                .buttonStyle(TVOSReadableCardButtonStyle(cornerRadius: 18))
+                            }
+                            .frame(width: 480)
+
+                            // Right column: How It Works (each rule row focusable) + Store CTA (entire card focusable)
+                            VStack(spacing: 24) {
+                                rulesInfoCard
+                                if !isUnlimited {
+                                    storeCTACard
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .padding(.horizontal, 48)
+                    .padding(.vertical, 32)
                 }
-                .padding(.horizontal, 48)
-                .padding(.vertical, 32)
             }
         }
     }
@@ -152,33 +166,89 @@ struct StreakView<TopHeader: View>: View {
 
     private var standardContent: some View {
         ScrollView {
-            VStack(spacing: 18) {
-                scrollableTitleHeader
+            if isSubscriber {
+                VStack(spacing: 20) {
+                    subscriberAllUnlockedCard
+                }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, isRegularLayout ? 24 : 16)
+                .padding(.top, 48)
+                .padding(.bottom, 32)
+            } else {
+                VStack(spacing: 18) {
+                    scrollableTitleHeader
 
-                if isRegularLayout {
-                    HStack(alignment: .top, spacing: 18) {
-                        calendarPageCard(compact: false)
-                            .frame(width: 240)
+                    if isRegularLayout {
+                        HStack(alignment: .top, spacing: 18) {
+                            calendarPageCard(compact: false)
+                                .frame(width: 240)
+                            limitSummaryCard
+                                .frame(maxWidth: .infinity)
+                        }
+                    } else {
+                        calendarPageCard(compact: true)
                         limitSummaryCard
-                            .frame(maxWidth: .infinity)
                     }
-                } else {
-                    calendarPageCard(compact: true)
-                    limitSummaryCard
-                }
 
-                rulesInfoCard
+                    rulesInfoCard
 
-                if !isUnlimited {
-                    storeCTACard
+                    if !isUnlimited {
+                        storeCTACard
+                    }
                 }
+                .padding(.horizontal, isRegularLayout ? 24 : 16)
+                .padding(.top, 18)
+                .padding(.bottom, 32)
             }
-            .padding(.horizontal, isRegularLayout ? 24 : 16)
-            .padding(.top, 18)
-            .padding(.bottom, 32)
         }
     }
     #endif
+
+    // MARK: - Subscriber All Levels Unlocked Card
+    private var subscriberAllUnlockedCard: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [FunColors.chalkboardGreen, .green],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 84, height: 84)
+
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 38))
+                    .foregroundColor(.yellow)
+            }
+
+            VStack(spacing: 8) {
+                Text(LocalizedStringKey("streak_subscriber_all_unlocked_title"))
+                    .font(.title2.bold())
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.center)
+
+                Text(LocalizedStringKey("streak_subscriber_all_unlocked_desc"))
+                    .font(.body)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 36)
+        .frame(maxWidth: .infinity)
+        .background(FunColors.bgColor2)
+        .cornerRadius(20)
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(Color.green.opacity(0.35), lineWidth: 1.5)
+        )
+        .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 4)
+        .accessibilityIdentifier("subscriber_all_unlocked_card")
+    }
 
     // MARK: - Tear-Off Calendar Page Card
     private func calendarPageCard(compact: Bool) -> some View {

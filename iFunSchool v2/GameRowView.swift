@@ -243,7 +243,7 @@ struct GameRowView: View {
                                     .font(.headline)
                                     .foregroundColor(.primary)
 
-                                if game.level != .godlike {
+                                if !game.isPurchaseGated && game.level != .godlike {
                                     HStack(spacing: 4) {
                                         Text(LocalizedStringKey("req_stars_prefix"))
                                         
@@ -263,7 +263,7 @@ struct GameRowView: View {
 
                             if game.isPurchaseGated {
                                 Button(action: onPlay) {
-                                    Text(LocalizedStringKey("btn_buy"))
+                                    Text(LocalizedStringKey("btn_subscribe"))
                                         .font(.subheadline.bold())
                                         .foregroundColor(.white)
                                         .padding(.horizontal, 16)
@@ -341,21 +341,6 @@ struct GameRowView: View {
             return NSLocalizedString("lock_reason_godlike_title", comment: "Purchase Required")
         }
         return NSLocalizedString("lock_stars_req_title", comment: "Stars Required")
-    }
-
-    private var lockReasonMessage: String {
-        if game.level == .godlike && (game.lockReason == .requiresPurchase || game.lockReason == .godlikeLocked) {
-            return NSLocalizedString("lock_reason_godlike", comment: "Unlock Master level in Shop")
-        } else if game.lockReason == .requiresPurchase || game.lockReason == .requiresSubscription {
-            return NSLocalizedString("lock_reason_requires_purchase_msg", comment: "Unlock in Shop to play this level")
-        }
-        
-        if game.requiredGoldStars > 0 {
-            let formatStr = NSLocalizedString("lock_stars_req_msg", comment: "Collect stars to unlock")
-            return String(format: formatStr, game.requiredGoldStars)
-        } else {
-            return ""
-        }
     }
 }
 // MARK: - Previews
