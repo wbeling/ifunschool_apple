@@ -51,7 +51,7 @@ struct TrafficSignPickerSheet: View {
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
 
-                Text(game.level.localizedName)
+                Text(game.level.title)
                     .font(.subheadline.weight(.medium))
                     .foregroundColor(.secondary)
             }
@@ -130,7 +130,7 @@ struct TrafficSignPickerSheet: View {
             .padding(14)
             .background(
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(isSelected ? Color.accentColor.opacity(0.12) : FunColors.cardBgColor)
+                    .fill(isSelected ? Color.accentColor.opacity(0.12) : FunColors.bgColor2)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
