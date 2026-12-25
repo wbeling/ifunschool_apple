@@ -715,7 +715,35 @@ struct GameView: View {
         .padding(.horizontal, isCompactLandscape ? 16 : 20)
         .background(FunColors.bgColor2)
         .cornerRadius(16)
+        .overlay(
+            Group {
+                if !viewModel.isMemoryPhase, let priorStatus = viewModel.currentQuestionPriorStatus {
+                    QuestionHistoryBadge(
+                        status: priorStatus,
+                        size: questionHistoryBadgeSize(isCompactLandscape: isCompactLandscape)
+                    )
+                    .padding(questionHistoryBadgeInset(isCompactLandscape: isCompactLandscape))
+                }
+            },
+            alignment: .topTrailing
+        )
         .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
+    }
+
+    private func questionHistoryBadgeSize(isCompactLandscape: Bool) -> QuestionHistoryBadge.Size {
+        #if os(tvOS)
+        return .large
+        #else
+        return isCompactLandscape ? .compact : .regular
+        #endif
+    }
+
+    private func questionHistoryBadgeInset(isCompactLandscape: Bool) -> CGFloat {
+        #if os(tvOS)
+        return 16
+        #else
+        return isCompactLandscape ? 8 : 10
+        #endif
     }
 
     @ViewBuilder
@@ -2290,6 +2318,7 @@ struct GameOverStarsView: View {
                 maxTime: 20.0,
                 flagImageName: "Poland"
             ),
+            currentQuestionPriorStatus: .incorrect,
             totalQuestions: 15,
             currentQuestionIndex: 5,
             timeRemaining: 18.0,

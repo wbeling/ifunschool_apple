@@ -249,6 +249,15 @@ struct SpatialGameBoardView: View {
         .padding(32)
         .background(Color.white.opacity(0.08))
         .cornerRadius(26)
+        .overlay(
+            Group {
+                if !viewModel.isMemoryPhase, let priorStatus = viewModel.currentQuestionPriorStatus {
+                    QuestionHistoryBadge(status: priorStatus, size: .large)
+                        .padding(18)
+                }
+            },
+            alignment: .topTrailing
+        )
     }
 
     private func memoryGridPreview(items: [MemoryGridItem]) -> some View {

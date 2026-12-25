@@ -11,6 +11,7 @@ class GameViewModel: ObservableObject {
     let gameType: GameType
     let level: GameLevel
     let sessionMode: GameSessionMode
+    let hasTrackedQuestionPool: Bool
     private let requestedQuestionCount: Int
 
     private var activePlayerID: String {
@@ -33,6 +34,7 @@ class GameViewModel: ObservableObject {
     @Published var totalQuestions: Int = 15
     private var pregeneratedQuestions: [Question] = []
     @Published var currentQuestion: Question? = nil
+    @Published var currentQuestionPriorStatus: ItemStatus? = nil
 
     @Published var timeRemaining: Double = 0.0
     @Published var maxQuestionTime: Double = 20.0
@@ -71,6 +73,7 @@ class GameViewModel: ObservableObject {
         gameType: GameType,
         level: GameLevel,
         currentQuestion: Question? = nil,
+        currentQuestionPriorStatus: ItemStatus? = nil,
         totalQuestions: Int? = nil,
         currentQuestionIndex: Int = 1,
         timeRemaining: Double = 15.0,
@@ -81,11 +84,13 @@ class GameViewModel: ObservableObject {
         self.gameType = gameType
         self.level = level
         self.sessionMode = sessionMode
+        self.hasTrackedQuestionPool = QuestionGenerator.shared.hasTrackedQuestionPool(gameType: gameType, level: level)
         let resolvedCount = totalQuestions ?? QuestionGenerator.shared.TotalQuestions(for: level)
         self.requestedQuestionCount = resolvedCount
         self.totalQuestions = resolvedCount
         self.maxQuestionTime = QuestionGenerator.shared.getMaxTime(for: level)
         self.currentQuestion = currentQuestion
+        self.currentQuestionPriorStatus = currentQuestionPriorStatus
         self.currentQuestionIndex = currentQuestionIndex
         self.timeRemaining = timeRemaining
         self.gameScore = gameScore
@@ -97,6 +102,7 @@ class GameViewModel: ObservableObject {
 
     func startNewGame() {
         currentQuestionIndex = 0
+        currentQuestionPriorStatus = nil
         gameScore = 0.0
         correctCount = 0
         wrongCount = 0
@@ -155,6 +161,14 @@ class GameViewModel: ObservableObject {
         }
         let question = pregeneratedQuestions[questionIndex]
         self.currentQuestion = question
+        if hasTrackedQuestionPool && !question.itemKey.isEmpty {
+            self.currentQuestionPriorStatus = ItemProgressTracker.shared.getStatus(
+                for: question.itemKey,
+                playerID: activePlayerID
+            )
+        } else {
+            self.currentQuestionPriorStatus = nil
+        }
         self.timeRemaining = question.maxTime
         self.questionScore = question.maxTime * QuestionGenerator.shared.scoreMultiplier(for: level)
 
@@ -585,6 +599,7 @@ class GameViewModel: ObservableObject {
         gameType: GameType = .addition,
         level: GameLevel = .easy,
         question: Question? = nil,
+        currentQuestionPriorStatus: ItemStatus? = nil,
         totalQuestions: Int = 15,
         currentQuestionIndex: Int = 1,
         timeRemaining: Double = 15.0,
@@ -603,6 +618,7 @@ class GameViewModel: ObservableObject {
             gameType: gameType,
             level: level,
             currentQuestion: question,
+            currentQuestionPriorStatus: currentQuestionPriorStatus,
             totalQuestions: totalQuestions,
             currentQuestionIndex: currentQuestionIndex,
             timeRemaining: timeRemaining,
@@ -706,5 +722,87 @@ class GameViewModel: ObservableObject {
             isMemoryPhase: true,
             memoryPreviewCountdown: countdown
         )
+    }
+}
+
+struct QuestionHistoryBadge: View {
+    enum Size {
+        case watch
+        case compact
+        case regular
+        case large
+
+        var iconSize: CGFloat {
+            switch self {
+            case .watch: return 13
+            case .compact: return 16
+            case .regular: return 18
+            case .large: return 28
+            }
+        }
+
+        var labelFontSize: CGFloat {
+            switch self {
+            case .watch: return 8.5
+            case .compact: return 9.5
+            case .regular: return 10.5
+            case .large: return 16
+            }
+        }
+
+        var pillHorizontalPadding: CGFloat {
+            switch self {
+            case .watch: return 4.5
+            case .compact: return 6
+            case .regular: return 7
+            case .large: return 12
+            }
+        }
+
+        var pillVerticalPadding: CGFloat {
+            switch self {
+            case .watch: return 1.5
+            case .compact: return 2
+            case .regular: return 2.5
+            case .large: return 5
+            }
+        }
+    }
+
+    let status: ItemStatus
+    var size: Size = .regular
+
+    var body: some View {
+        Group {
+            switch status {
+            case .correct:
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: size.iconSize, weight: .semibold))
+                    .foregroundColor(.green)
+                    .accessibilityLabel(NSLocalizedString("progress_filter_correct", comment: "Correct"))
+            case .incorrect:
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: size.iconSize, weight: .semibold))
+                    .foregroundColor(.red)
+                    .accessibilityLabel(NSLocalizedString("progress_filter_incorrect", comment: "Incorrect"))
+            case .notAsked:
+                Text(NSLocalizedString("question_badge_new", comment: "NEW"))
+                    .font(.system(size: size.labelFontSize, weight: .bold, design: .rounded))
+                    .foregroundColor(.blue)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, size.pillHorizontalPadding)
+                    .padding(.vertical, size.pillVerticalPadding)
+                    .background(Color.blue.opacity(0.15))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule()
+                            .stroke(Color.blue.opacity(0.3), lineWidth: 0.75)
+                    )
+                    .accessibilityLabel(NSLocalizedString("question_badge_new", comment: "New"))
+            }
+        }
+        .accessibilityIdentifier("question_history_badge_\(status.rawValue)")
+        .allowsHitTesting(false)
     }
 }

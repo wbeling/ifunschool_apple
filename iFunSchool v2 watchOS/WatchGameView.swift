@@ -129,6 +129,7 @@ struct WatchGameView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
+            .overlay(watchHistoryBadge, alignment: .topTrailing)
         } else {
             VStack(spacing: 2) {
                 if let subtext = question.subtext, !subtext.isEmpty {
@@ -151,6 +152,15 @@ struct WatchGameView: View {
             .padding(.horizontal, 6)
             .background(Color.white.opacity(0.08))
             .cornerRadius(10)
+            .overlay(watchHistoryBadge, alignment: .topTrailing)
+        }
+    }
+
+    @ViewBuilder
+    private var watchHistoryBadge: some View {
+        if !viewModel.isMemoryPhase, let priorStatus = viewModel.currentQuestionPriorStatus {
+            QuestionHistoryBadge(status: priorStatus, size: .watch)
+                .padding(4)
         }
     }
 

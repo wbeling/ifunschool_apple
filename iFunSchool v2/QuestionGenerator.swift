@@ -3714,6 +3714,10 @@ class QuestionGenerator {
         return []
     }
 
+    func hasTrackedQuestionPool(gameType: GameType, level: GameLevel) -> Bool {
+        !itemKeysForLevel(gameType: gameType, level: level).isEmpty
+    }
+
     func generateGameQuestions(gameType: GameType, level: GameLevel, playerID: String, count: Int = 15) -> [Question] {
         let maxTime = getMaxTime(for: level)
 
