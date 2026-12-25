@@ -601,9 +601,9 @@ struct GameView: View {
                                     .fill(Color.blue.opacity(0.1))
                                     .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
 
-                                Image(systemName: "flag.fill")
+                                Image(systemName: viewModel.gameType.usesTrafficSigns ? "signpost.right.fill" : "flag.fill")
                                     .font(.system(size: effectiveFlagMaxHeight * 0.35))
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(viewModel.gameType.usesTrafficSigns ? .red : .blue)
                             }
                         }
                         #elseif canImport(AppKit)
@@ -633,9 +633,9 @@ struct GameView: View {
                                     .fill(Color.blue.opacity(0.1))
                                     .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
 
-                                Image(systemName: "flag.fill")
+                                Image(systemName: viewModel.gameType.usesTrafficSigns ? "signpost.right.fill" : "flag.fill")
                                     .font(.system(size: effectiveFlagMaxHeight * 0.35))
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(viewModel.gameType.usesTrafficSigns ? .red : .blue)
                             }
                         }
                         #endif

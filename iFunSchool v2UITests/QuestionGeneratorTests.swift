@@ -764,19 +764,25 @@ final class QuestionGeneratorTests: XCTestCase {
     // MARK: - 25. Road & Traffic Signs (A11) Tests
     func testTrafficSignsAllLevelsAndProgress() throws {
         let gen = QuestionGenerator.shared
-        XCTAssertEqual(gen.allTrafficSignItems.count, 96)
-        XCTAssertEqual(Set(gen.allTrafficSignItems.map { $0.key }).count, 96)
-        verifyGeneratedAssetFiles(folder: "TrafficSigns", assetNames: gen.allTrafficSignItems.map { $0.assetName })
+        for region in TrafficSignRegion.allCases {
+            let items = gen.trafficSignItems(for: region)
+            XCTAssertEqual(items.count, 96, "Expected 96 signs for \(region)")
+            XCTAssertEqual(Set(items.map { $0.key }).count, 96, "Expected 96 unique keys for \(region)")
+            verifyGeneratedAssetFiles(folder: region.assetFolderName, assetNames: items.map { $0.assetName })
 
-        for level in GameLevel.allCases {
-            XCTAssertEqual(gen.itemKeysForLevel(gameType: .trafficSigns, level: level).count, 16)
-            for _ in 0..<25 {
-                let q = gen.generateQuestion(gameType: .trafficSigns, level: level)
-                XCTAssertNotNil(q.flagImageName)
-                XCTAssertEqual(q.options.count, 4)
-                XCTAssertEqual(Set(q.options).count, 4)
-                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+            for level in GameLevel.allCases {
+                let pool = gen.trafficSignPool(for: level, region: region)
+                XCTAssertEqual(pool.count, 16, "Expected 16 signs in \(region) \(level)")
+                for _ in 0..<15 {
+                    let q = gen.generateTrafficSigns(level: level, maxTime: 15, region: region)
+                    XCTAssertNotNil(q.flagImageName)
+                    XCTAssertEqual(q.options.count, 4)
+                    XCTAssertEqual(Set(q.options).count, 4)
+                    XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                }
             }
+        }
+        for level in GameLevel.allCases {
             let session = gen.generateGameQuestions(gameType: .trafficSigns, level: level, playerID: "test_signs", count: 15)
             XCTAssertEqual(session.count, 15)
             XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Session questions should be unique for Traffic Signs \(level)")

@@ -1,0 +1,866 @@
+{
+  "sign_us_stop": {
+    "wikimedia_file": "File:MUTCD R1-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R1-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/MUTCD_R1-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Stop"
+  },
+  "sign_us_yield": {
+    "wikimedia_file": "File:MUTCD R1-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R1-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/MUTCD_R1-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Yield"
+  },
+  "sign_us_do_not_enter": {
+    "wikimedia_file": "File:MUTCD R5-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R5-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/MUTCD_R5-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Do Not Enter"
+  },
+  "sign_us_wrong_way": {
+    "wikimedia_file": "File:MUTCD R5-1a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R5-1a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/MUTCD_R5-1a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Wrong Way"
+  },
+  "sign_us_speed_limit": {
+    "wikimedia_file": "File:MUTCD R2-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R2-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/MUTCD_R2-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Speed Limit 50 (mph)"
+  },
+  "sign_us_parking": {
+    "wikimedia_file": "File:MUTCD D4-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_D4-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/MUTCD_D4-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Parking Area"
+  },
+  "sign_us_pedestrian_crossing": {
+    "wikimedia_file": "File:MUTCD W11-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/98/MUTCD_W11-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Pedestrian Crossing"
+  },
+  "sign_us_one_way": {
+    "wikimedia_file": "File:MUTCD R6-1R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R6-1R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/MUTCD_R6-1R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "One Way"
+  },
+  "sign_us_straight_only": {
+    "wikimedia_file": "File:MUTCD R3-5a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-5a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/MUTCD_R3-5a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Straight Only"
+  },
+  "sign_us_right_turn_only": {
+    "wikimedia_file": "File:MUTCD R3-5R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-5R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/MUTCD_R3-5R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Right Turn Only"
+  },
+  "sign_us_left_turn_only": {
+    "wikimedia_file": "File:MUTCD R3-5L.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-5L.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/MUTCD_R3-5L.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Left Turn Only"
+  },
+  "sign_us_no_pedestrians": {
+    "wikimedia_file": "File:MUTCD R9-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R9-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/MUTCD_R9-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "No Pedestrians"
+  },
+  "sign_us_no_bicycles": {
+    "wikimedia_file": "File:MUTCD R5-6.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R5-6.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/MUTCD_R5-6.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "No Bicycles"
+  },
+  "sign_us_no_trucks": {
+    "wikimedia_file": "File:MUTCD R5-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R5-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/98/MUTCD_R5-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "No Trucks"
+  },
+  "sign_us_school_zone": {
+    "wikimedia_file": "File:MUTCD S1-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_S1-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/MUTCD_S1-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "School Zone"
+  },
+  "sign_us_road_closed": {
+    "wikimedia_file": "File:MUTCD R11-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R11-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/MUTCD_R11-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Road Closed"
+  },
+  "sign_us_curve_right": {
+    "wikimedia_file": "File:MUTCD W1-2R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-2R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/MUTCD_W1-2R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Curve Right"
+  },
+  "sign_us_curve_left": {
+    "wikimedia_file": "File:MUTCD W1-2L.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-2L.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/MUTCD_W1-2L.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Curve Left"
+  },
+  "sign_us_winding_road": {
+    "wikimedia_file": "File:MUTCD W1-5R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-5R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/MUTCD_W1-5R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Winding Road"
+  },
+  "sign_us_slippery": {
+    "wikimedia_file": "File:MUTCD W8-5.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W8-5.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/MUTCD_W8-5.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Slippery When Wet"
+  },
+  "sign_us_workers": {
+    "wikimedia_file": "File:MUTCD CW21-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_CW21-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/35/MUTCD_CW21-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Workers Ahead"
+  },
+  "sign_us_flagger": {
+    "wikimedia_file": "File:MUTCD CW20-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_CW20-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/MUTCD_CW20-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Flagger Ahead"
+  },
+  "sign_us_signal_ahead": {
+    "wikimedia_file": "File:MUTCD W3-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W3-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/MUTCD_W3-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Traffic Signal Ahead"
+  },
+  "sign_us_deer": {
+    "wikimedia_file": "File:MUTCD W11-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/MUTCD_W11-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Deer Crossing"
+  },
+  "sign_us_cattle": {
+    "wikimedia_file": "File:MUTCD W11-4.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-4.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/MUTCD_W11-4.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Cattle Crossing"
+  },
+  "sign_us_road_narrows": {
+    "wikimedia_file": "File:MUTCD W5-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W5-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/33/MUTCD_W5-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Road Narrows"
+  },
+  "sign_us_bump": {
+    "wikimedia_file": "File:MUTCD W8-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W8-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/MUTCD_W8-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Bump"
+  },
+  "sign_us_hill": {
+    "wikimedia_file": "File:MUTCD W7-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W7-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/MUTCD_W7-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Steep Grade / Hill"
+  },
+  "sign_us_two_way": {
+    "wikimedia_file": "File:MUTCD W6-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W6-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/MUTCD_W6-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Two-Way Traffic"
+  },
+  "sign_us_divided_begins": {
+    "wikimedia_file": "File:MUTCD W6-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W6-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/MUTCD_W6-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Divided Highway Begins"
+  },
+  "sign_us_divided_ends": {
+    "wikimedia_file": "File:MUTCD W6-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W6-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/MUTCD_W6-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Divided Highway Ends"
+  },
+  "sign_us_crossroad": {
+    "wikimedia_file": "File:MUTCD W2-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W2-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/MUTCD_W2-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Crossroad"
+  },
+  "sign_us_roundabout": {
+    "wikimedia_file": "File:MUTCD W2-6.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W2-6.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/MUTCD_W2-6.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Roundabout"
+  },
+  "sign_us_bicycle_crossing": {
+    "wikimedia_file": "File:MUTCD W11-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/MUTCD_W11-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Bicycle Crossing"
+  },
+  "sign_us_shared_path": {
+    "wikimedia_file": "File:MUTCD W11-15.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-15.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/MUTCD_W11-15.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Shared Bike & Pedestrian"
+  },
+  "sign_us_keep_right": {
+    "wikimedia_file": "File:MUTCD R4-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R4-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/MUTCD_R4-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Keep Right"
+  },
+  "sign_us_keep_left": {
+    "wikimedia_file": "File:MUTCD R4-8.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R4-8.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/MUTCD_R4-8.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Keep Left"
+  },
+  "sign_us_do_not_pass": {
+    "wikimedia_file": "File:MUTCD R4-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R4-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/MUTCD_R4-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Do Not Pass"
+  },
+  "sign_us_pass_with_care": {
+    "wikimedia_file": "File:MUTCD R4-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R4-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/MUTCD_R4-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Pass With Care"
+  },
+  "sign_us_no_u_turn": {
+    "wikimedia_file": "File:MUTCD R3-4.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-4.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/MUTCD_R3-4.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No U-Turn"
+  },
+  "sign_us_no_left_turn": {
+    "wikimedia_file": "File:MUTCD R3-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/11/MUTCD_R3-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Left Turn"
+  },
+  "sign_us_no_right_turn": {
+    "wikimedia_file": "File:MUTCD R3-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/MUTCD_R3-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Right Turn"
+  },
+  "sign_us_straight_or_left": {
+    "wikimedia_file": "File:MUTCD R3-6L.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-6L.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/MUTCD_R3-6L.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Ahead or Left Only"
+  },
+  "sign_us_straight_or_right": {
+    "wikimedia_file": "File:MUTCD R3-6R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-6R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/MUTCD_R3-6R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Ahead or Right Only"
+  },
+  "sign_us_left_or_right": {
+    "wikimedia_file": "File:MUTCD R3-8b.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-8b.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/94/MUTCD_R3-8b.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Left or Right Turn Only"
+  },
+  "sign_us_no_parking": {
+    "wikimedia_file": "File:MUTCD R8-3a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R8-3a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/MUTCD_R8-3a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Parking"
+  },
+  "sign_us_dead_end": {
+    "wikimedia_file": "File:MUTCD W14-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W14-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/MUTCD_W14-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Dead End"
+  },
+  "sign_us_no_outlet": {
+    "wikimedia_file": "File:MUTCD W14-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W14-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/MUTCD_W14-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Outlet"
+  },
+  "sign_us_merge_right": {
+    "wikimedia_file": "File:MUTCD W4-1R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W4-1R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/MUTCD_W4-1R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Merge from Right"
+  },
+  "sign_us_added_lane": {
+    "wikimedia_file": "File:MUTCD W4-3R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W4-3R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/MUTCD_W4-3R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Added Lane"
+  },
+  "sign_us_lane_ends": {
+    "wikimedia_file": "File:MUTCD W4-2R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W4-2R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/MUTCD_W4-2R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Right Lane Ends"
+  },
+  "sign_us_side_road_right": {
+    "wikimedia_file": "File:MUTCD W2-2R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W2-2R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/MUTCD_W2-2R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Side Road Right"
+  },
+  "sign_us_t_intersection": {
+    "wikimedia_file": "File:MUTCD W2-4.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W2-4.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/MUTCD_W2-4.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "T-Intersection"
+  },
+  "sign_us_y_intersection": {
+    "wikimedia_file": "File:MUTCD W2-5.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W2-5.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/MUTCD_W2-5.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Y-Intersection"
+  },
+  "sign_us_stop_ahead": {
+    "wikimedia_file": "File:MUTCD W3-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W3-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/MUTCD_W3-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Stop Ahead"
+  },
+  "sign_us_yield_ahead": {
+    "wikimedia_file": "File:MUTCD W3-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W3-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/MUTCD_W3-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Yield Ahead"
+  },
+  "sign_us_railroad_advance": {
+    "wikimedia_file": "File:MUTCD W10-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W10-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/MUTCD_W10-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Railroad Crossing Ahead"
+  },
+  "sign_us_railroad_crossbuck": {
+    "wikimedia_file": "File:MUTCD R15-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R15-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/MUTCD_R15-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Railroad Crossbuck"
+  },
+  "sign_us_light_rail": {
+    "wikimedia_file": "File:MUTCD W10-8.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W10-8.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/53/MUTCD_W10-8.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "High-Speed Train Crossing"
+  },
+  "sign_us_reverse_curve": {
+    "wikimedia_file": "File:MUTCD W1-4R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-4R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/MUTCD_W1-4R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Reverse Curve Right"
+  },
+  "sign_us_hairpin_curve": {
+    "wikimedia_file": "File:MUTCD W1-11R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-11R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/MUTCD_W1-11R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Hairpin Curve Right"
+  },
+  "sign_us_sharp_turn_right": {
+    "wikimedia_file": "File:MUTCD W1-1R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-1R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/MUTCD_W1-1R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Sharp Turn Right"
+  },
+  "sign_us_narrow_bridge": {
+    "wikimedia_file": "File:MUTCD W5-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W5-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/MUTCD_W5-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Narrow Bridge"
+  },
+  "sign_us_one_lane_bridge": {
+    "wikimedia_file": "File:MUTCD W5-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W5-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/MUTCD_W5-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "One Lane Bridge"
+  },
+  "sign_us_slower_keep_right": {
+    "wikimedia_file": "File:MUTCD R4-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R4-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/MUTCD_R4-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Slower Traffic Keep Right"
+  },
+  "sign_us_no_turn_on_red": {
+    "wikimedia_file": "File:MUTCD R10-11a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R10-11a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/MUTCD_R10-11a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "No Turn on Red"
+  },
+  "sign_us_left_turn_yield": {
+    "wikimedia_file": "File:MUTCD R10-12.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R10-12.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/36/MUTCD_R10-12.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Left Turn Yield on Green"
+  },
+  "sign_us_bike_lane": {
+    "wikimedia_file": "File:MUTCD R3-17.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R3-17.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/MUTCD_R3-17.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Bike Lane"
+  },
+  "sign_us_school_bus_stop": {
+    "wikimedia_file": "File:MUTCD S3-1 (new).svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_S3-1_(new).svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/MUTCD_S3-1_%28new%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "School Bus Stop Ahead"
+  },
+  "sign_us_playground": {
+    "wikimedia_file": "File:MUTCD W15-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W15-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/MUTCD_W15-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Playground"
+  },
+  "sign_us_dip": {
+    "wikimedia_file": "File:MUTCD W8-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W8-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/MUTCD_W8-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Dip"
+  },
+  "sign_us_loose_gravel": {
+    "wikimedia_file": "File:MUTCD W8-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W8-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/MUTCD_W8-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Loose Gravel"
+  },
+  "sign_us_shoulder_drop": {
+    "wikimedia_file": "File:MUTCD W8-17R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W8-17R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/MUTCD_W8-17R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Shoulder Drop-Off"
+  },
+  "sign_us_uneven_lanes": {
+    "wikimedia_file": "File:MUTCD W8-11.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W8-11.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/MUTCD_W8-11.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Uneven Lanes"
+  },
+  "sign_us_low_clearance": {
+    "wikimedia_file": "File:MUTCD W12-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W12-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/MUTCD_W12-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Low Clearance (12′ 6″)"
+  },
+  "sign_us_double_arrow": {
+    "wikimedia_file": "File:MUTCD W12-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W12-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/MUTCD_W12-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Double Arrow"
+  },
+  "sign_us_chevron": {
+    "wikimedia_file": "File:MUTCD W1-8R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-8R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/MUTCD_W1-8R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Chevron Alignment"
+  },
+  "sign_us_no_passing_pennant": {
+    "wikimedia_file": "File:MUTCD W14-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W14-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/MUTCD_W14-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "No Passing Zone"
+  },
+  "sign_us_emergency_stopping": {
+    "wikimedia_file": "File:MUTCD R8-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R8-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/MUTCD_R8-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Emergency Stopping Only"
+  },
+  "sign_us_speed_hump": {
+    "wikimedia_file": "File:MUTCD W17-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W17-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/MUTCD_W17-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Speed Hump"
+  },
+  "sign_us_weight_limit": {
+    "wikimedia_file": "File:MUTCD R12-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R12-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/95/MUTCD_R12-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Weight Limit 10 Tons"
+  },
+  "sign_us_truck_rollover": {
+    "wikimedia_file": "File:MUTCD W1-13R.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W1-13R.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/07/MUTCD_W1-13R.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Truck Rollover"
+  },
+  "sign_us_runaway_truck": {
+    "wikimedia_file": "File:MUTCD W7-4.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W7-4.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/MUTCD_W7-4.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Runaway Truck Ramp"
+  },
+  "sign_us_hazmat_prohibited": {
+    "wikimedia_file": "File:MUTCD R14-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R14-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/MUTCD_R14-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Hazardous Materials Prohibited"
+  },
+  "sign_us_hazmat_route": {
+    "wikimedia_file": "File:MUTCD R14-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_R14-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/MUTCD_R14-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Hazardous Materials Route"
+  },
+  "sign_us_farm_machinery": {
+    "wikimedia_file": "File:MUTCD W11-5.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-5.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/MUTCD_W11-5.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Farm Machinery"
+  },
+  "sign_us_horse_drawn": {
+    "wikimedia_file": "File:MUTCD W11-14.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-14.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/85/MUTCD_W11-14.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Horse-Drawn Vehicle"
+  },
+  "sign_us_equestrian": {
+    "wikimedia_file": "File:MUTCD W11-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/MUTCD_W11-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Equestrian Crossing"
+  },
+  "sign_us_snowmobile": {
+    "wikimedia_file": "File:MUTCD W11-6.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-6.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/MUTCD_W11-6.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Snowmobile Crossing"
+  },
+  "sign_us_fire_station": {
+    "wikimedia_file": "File:MUTCD W11-8.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W11-8.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/MUTCD_W11-8.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Fire Station"
+  },
+  "sign_us_hospital": {
+    "wikimedia_file": "File:MUTCD D9-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_D9-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/MUTCD_D9-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Hospital"
+  },
+  "sign_us_telephone": {
+    "wikimedia_file": "File:MUTCD D9-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_D9-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/MUTCD_D9-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Telephone"
+  },
+  "sign_us_gas": {
+    "wikimedia_file": "File:MUTCD D9-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_D9-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/MUTCD_D9-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Gas / Fuel"
+  },
+  "sign_us_camping": {
+    "wikimedia_file": "File:MUTCD D9-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_D9-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/MUTCD_D9-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Camping"
+  },
+  "sign_us_ems": {
+    "wikimedia_file": "File:MUTCD D9-13.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_D9-13.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/31/MUTCD_D9-13.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Emergency Medical Services"
+  },
+  "sign_us_falling_rocks": {
+    "wikimedia_file": "File:MUTCD W8-14.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MUTCD_W8-14.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/MUTCD_W8-14.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Falling Rocks"
+  }
+}

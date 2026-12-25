@@ -3687,7 +3687,7 @@ class QuestionGenerator {
         } else if gameType == .musicNotation {
             return musicNotationPool(for: level).map { $0.key }
         } else if gameType == .trafficSigns {
-            return trafficSignPool(for: level).map { $0.key }
+            return trafficSignPool(for: level, region: TrafficSignRegion.selectedRegion).map { $0.key }
         } else if gameType == .countrySilhouettes {
             return countrySilhouettePool(for: level).map { $0.key }
         } else if gameType == .countryBorders {
@@ -3788,8 +3788,9 @@ class QuestionGenerator {
             let selected = selectPrioritizedItems(musicNotationPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeMusicNotationQuestion(from: $0, maxTime: maxTime) }
         case .trafficSigns:
-            let selected = selectPrioritizedItems(trafficSignPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
-            return selected.map { makeTrafficSignQuestion(from: $0, maxTime: maxTime) }
+            let region = TrafficSignRegion.selectedRegion
+            let selected = selectPrioritizedItems(trafficSignPool(for: level, region: region), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeTrafficSignQuestion(from: $0, maxTime: maxTime, region: region) }
         case .countrySilhouettes:
             let selected = selectPrioritizedItems(countrySilhouettePool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeCountrySilhouetteQuestion(from: $0, level: level, maxTime: maxTime) }

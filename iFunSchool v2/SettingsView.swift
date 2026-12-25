@@ -86,11 +86,13 @@ struct SettingsQRCodeItem: Identifiable {
 struct SettingsView<TopHeader: View>: View {
     @ObservedObject private var audioService = AudioService.shared
     @ObservedObject private var gcPresenter = GameCenterPresenter.shared
+    @ObservedObject private var signPackManager = TrafficSignPackManager.shared
     @Environment(\.openURL) private var openURL
     let topHeader: TopHeader
     @State private var activeGameCenterSheet: GameCenterSheetType? = nil
     @State private var isShowingStore: Bool = false
     @State private var activeQRCodeItem: SettingsQRCodeItem? = nil
+    @State private var pendingRemoveRegion: TrafficSignRegion? = nil
 
     init(@ViewBuilder topHeader: () -> TopHeader) {
         self.topHeader = topHeader()
@@ -114,6 +116,27 @@ struct SettingsView<TopHeader: View>: View {
                 message: Text(LocalizedStringKey("gamecenter_not_authenticated_message")),
                 dismissButton: .default(Text(LocalizedStringKey("dialog_ok")))
             )
+        }
+        .alert(
+            NSLocalizedString("traffic_signs_remove_confirm_title", comment: "Remove road signs?"),
+            isPresented: Binding(
+                get: { pendingRemoveRegion != nil },
+                set: { if !$0 { pendingRemoveRegion = nil } }
+            ),
+            presenting: pendingRemoveRegion
+        ) { region in
+            Button(NSLocalizedString("traffic_signs_remove_action", comment: "Remove"), role: .destructive) {
+                signPackManager.remove(region: region)
+                pendingRemoveRegion = nil
+            }
+            Button(NSLocalizedString("common_cancel", comment: "Cancel"), role: .cancel) {
+                pendingRemoveRegion = nil
+            }
+        } message: { region in
+            Text(String(format: NSLocalizedString("traffic_signs_remove_confirm_message", comment: "Remove pack message"), region.title))
+        }
+        .onAppear {
+            signPackManager.refreshStatuses()
         }
     }
 
@@ -186,6 +209,30 @@ struct SettingsView<TopHeader: View>: View {
                         }
                         .padding(.horizontal, 18)
                         .padding(.vertical, 14)
+                    }
+
+                    // Section 1.5: Road Sign Packs
+                    SettingsCardSection(
+                        titleKey: "settings_header_traffic_signs",
+                        iconName: "signpost.right.fill",
+                        iconColor: .red,
+                        footerKey: signPackManager.supportsOnDemandDownloads
+                            ? "settings_footer_traffic_signs_odr"
+                            : "settings_footer_traffic_signs_bundled"
+                    ) {
+                        ForEach(Array(TrafficSignRegion.allCases.enumerated()), id: \.element.id) { index, region in
+                            if index > 0 {
+                                Divider().padding(.leading, 54)
+                            }
+                            trafficSignCardRow(for: region)
+                        }
+                        if let errorMessage = signPackManager.errorMessage {
+                            Text(errorMessage)
+                                .font(.caption)
+                                .foregroundColor(.orange)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 8)
+                        }
                     }
 
                     // Section 2: Store & Premium
@@ -494,6 +541,25 @@ struct SettingsView<TopHeader: View>: View {
                     }
                 }
 
+                // Section 1.5: Road Sign Packs
+                Section(
+                    header: Text(LocalizedStringKey("settings_header_traffic_signs")),
+                    footer: Text(LocalizedStringKey(
+                        signPackManager.supportsOnDemandDownloads
+                            ? "settings_footer_traffic_signs_odr"
+                            : "settings_footer_traffic_signs_bundled"
+                    ))
+                ) {
+                    ForEach(TrafficSignRegion.allCases) { region in
+                        trafficSignListRow(for: region)
+                    }
+                    if let errorMessage = signPackManager.errorMessage {
+                        Text(errorMessage)
+                            .font(.caption)
+                            .foregroundColor(.orange)
+                    }
+                }
+
                 // Section 2: Store & Premium
                 Section(header: Text(LocalizedStringKey("settings_header_store"))) {
                     Button(action: {
@@ -631,6 +697,133 @@ struct SettingsView<TopHeader: View>: View {
         }
     }
     #endif
+
+    // MARK: - Road Sign Pack Rows
+    private func trafficSignCardRow(for region: TrafficSignRegion) -> some View {
+        let status = signPackManager.status(for: region)
+        let isSelected = signPackManager.selectedRegion == region
+
+        return HStack(spacing: 12) {
+            Button(action: {
+                signPackManager.selectedRegion = region
+            }) {
+                HStack(spacing: 12) {
+                    Text(region.flagEmoji)
+                        .font(.title2)
+                        .frame(width: 28)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(region.title)
+                                .font(.body.weight(.medium))
+                                .foregroundColor(.primary)
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.accentColor)
+                            }
+                        }
+                        Text(region.subtitle)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if signPackManager.supportsOnDemandDownloads {
+                trafficSignPackActionControl(for: region, status: status)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+    }
+
+    private func trafficSignListRow(for region: TrafficSignRegion) -> some View {
+        let status = signPackManager.status(for: region)
+        let isSelected = signPackManager.selectedRegion == region
+
+        return HStack(spacing: 10) {
+            Button(action: {
+                signPackManager.selectedRegion = region
+            }) {
+                HStack(spacing: 10) {
+                    Text(region.flagEmoji)
+                        .font(.title3)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(region.title)
+                                .font(.body)
+                                .foregroundColor(.primary)
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.accentColor)
+                            }
+                        }
+                        Text(region.subtitle)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if signPackManager.supportsOnDemandDownloads {
+                trafficSignPackActionControl(for: region, status: status)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func trafficSignPackActionControl(for region: TrafficSignRegion, status: TrafficSignPackManager.PackStatus) -> some View {
+        switch status {
+        case .notDownloaded:
+            Button(action: {
+                Task {
+                    _ = await signPackManager.download(region: region)
+                }
+            }) {
+                Label(NSLocalizedString("traffic_signs_download_action", comment: "Download"), systemImage: "icloud.and.arrow.down")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(.blue)
+
+        case .downloading(let progress):
+            HStack(spacing: 6) {
+                ProgressView(value: progress)
+                    .frame(width: 56)
+                Button(action: {
+                    signPackManager.cancelDownload(region: region)
+                }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+        case .downloaded:
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundColor(.green)
+                    .font(.caption)
+                Button(role: .destructive, action: {
+                    pendingRemoveRegion = region
+                }) {
+                    Image(systemName: "trash")
+                        .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .tint(.red)
+                .accessibilityLabel(LocalizedStringKey("traffic_signs_remove_action"))
+            }
+        }
+    }
 }
 
 extension SettingsView where TopHeader == EmptyView {

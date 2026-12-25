@@ -1,6 +1,89 @@
 import Foundation
 import SwiftUI
 
+enum TrafficSignRegion: String, CaseIterable, Identifiable, Codable {
+    case european = "eu"
+    case polish = "pl"
+    case us = "us"
+
+    var id: String { rawValue }
+
+    private static let defaultsKey = "selectedTrafficSignRegion"
+
+    var odrTag: String {
+        switch self {
+        case .european: return "traffic_signs_eu"
+        case .polish: return "traffic_signs_pl"
+        case .us: return "traffic_signs_us"
+        }
+    }
+
+    var assetFolderName: String {
+        switch self {
+        case .european: return "TrafficSigns"
+        case .polish: return "TrafficSignsPL"
+        case .us: return "TrafficSignsUS"
+        }
+    }
+
+    var flagEmoji: String {
+        switch self {
+        case .european: return "🇪🇺"
+        case .polish: return "🇵🇱"
+        case .us: return "🇺🇸"
+        }
+    }
+
+    var titleKey: String {
+        switch self {
+        case .european: return "traffic_signs_region_eu"
+        case .polish: return "traffic_signs_region_pl"
+        case .us: return "traffic_signs_region_us"
+        }
+    }
+
+    var subtitleKey: String {
+        switch self {
+        case .european: return "traffic_signs_region_eu_desc"
+        case .polish: return "traffic_signs_region_pl_desc"
+        case .us: return "traffic_signs_region_us_desc"
+        }
+    }
+
+    var title: String {
+        NSLocalizedString(titleKey, comment: "")
+    }
+
+    var subtitle: String {
+        NSLocalizedString(subtitleKey, comment: "")
+    }
+
+    static var defaultRegion: TrafficSignRegion {
+        let preferred = Locale.preferredLanguages.first?.lowercased() ?? ""
+        if preferred.hasPrefix("pl") {
+            return .polish
+        }
+        let regionCode = Locale.current.regionCode?.uppercased() ?? ""
+        if regionCode == "US" {
+            return .us
+        }
+        return .european
+    }
+
+    static var selectedRegion: TrafficSignRegion {
+        get {
+            if let raw = UserDefaults.standard.string(forKey: defaultsKey),
+               let region = TrafficSignRegion(rawValue: raw) {
+                return region
+            }
+            return defaultRegion
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey)
+        }
+    }
+}
+
 enum ProgressCategory: String, CaseIterable, Identifiable {
     case addition = "Dodawanie"
     case subtraction = "Odejmowanie"
@@ -305,6 +388,10 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .trafficSigns, .trueFalseBlitz:
             return .red
         }
+    }
+
+    var usesTrafficSigns: Bool {
+        self == .trafficSigns
     }
 
     var progressCategory: ProgressCategory? {

@@ -1,0 +1,866 @@
+{
+  "sign_pl_stop": {
+    "wikimedia_file": "File:PL road sign B-20.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-20.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/77/PL_road_sign_B-20.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Stop"
+  },
+  "sign_pl_yield": {
+    "wikimedia_file": "File:PL road sign A-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/74/PL_road_sign_A-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Give Way (Yield)"
+  },
+  "sign_pl_no_entry": {
+    "wikimedia_file": "File:PL road sign B-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/PL_road_sign_B-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "No Entry"
+  },
+  "sign_pl_road_closed": {
+    "wikimedia_file": "File:PL road sign B-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/PL_road_sign_B-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Road Closed (All Vehicles)"
+  },
+  "sign_pl_speed_30": {
+    "wikimedia_file": "File:PL road sign B-33-30.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-33-30.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/26/PL_road_sign_B-33-30.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Speed Limit 30"
+  },
+  "sign_pl_speed_50": {
+    "wikimedia_file": "File:PL road sign B-33-50.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-33-50.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/PL_road_sign_B-33-50.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Speed Limit 50"
+  },
+  "sign_pl_parking": {
+    "wikimedia_file": "File:PL road sign D-18.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-18.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/PL_road_sign_D-18.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Parking"
+  },
+  "sign_pl_pedestrian_crossing": {
+    "wikimedia_file": "File:PL road sign D-6.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-6.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/PL_road_sign_D-6.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Pedestrian Crossing"
+  },
+  "sign_pl_one_way": {
+    "wikimedia_file": "File:PL road sign D-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/64/PL_road_sign_D-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "One-Way Street"
+  },
+  "sign_pl_mandatory_straight": {
+    "wikimedia_file": "File:Zeichen 209-30 - Vorgeschriebene Fahrtrichtung, Geradeaus, StVO 2017.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_209-30_-_Vorgeschriebene_Fahrtrichtung,_Geradeaus,_StVO_2017.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Zeichen_209-30_-_Vorgeschriebene_Fahrtrichtung%2C_Geradeaus%2C_StVO_2017.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Ahead Only"
+  },
+  "sign_pl_mandatory_right": {
+    "wikimedia_file": "File:PL road sign C-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/PL_road_sign_C-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Turn Right Only"
+  },
+  "sign_pl_mandatory_left": {
+    "wikimedia_file": "File:PL road sign C-4.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-4.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/PL_road_sign_C-4.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "Turn Left Only"
+  },
+  "sign_pl_general_danger": {
+    "wikimedia_file": "File:PL road sign A-30.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-30.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/PL_road_sign_A-30.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "General Danger"
+  },
+  "sign_pl_no_pedestrians": {
+    "wikimedia_file": "File:PL road sign B-41.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-41.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/PL_road_sign_B-41.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "No Pedestrians"
+  },
+  "sign_pl_no_bicycles": {
+    "wikimedia_file": "File:PL road sign B-9.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-9.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/PL_road_sign_B-9.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "No Bicycles"
+  },
+  "sign_pl_no_trucks": {
+    "wikimedia_file": "File:PL road sign B-5.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-5.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/PL_road_sign_B-5.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "beginner",
+    "label": "No Heavy Trucks"
+  },
+  "sign_pl_warn_curve_right": {
+    "wikimedia_file": "File:PL road sign A-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/PL_road_sign_A-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Sharp Curve Right"
+  },
+  "sign_pl_warn_curve_left": {
+    "wikimedia_file": "File:PL road sign A-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/PL_road_sign_A-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Sharp Curve Left"
+  },
+  "sign_pl_warn_double_curve": {
+    "wikimedia_file": "File:PL road sign A-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/PL_road_sign_A-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Winding Road (Double Curve)"
+  },
+  "sign_pl_warn_slippery": {
+    "wikimedia_file": "File:PL road sign A-15.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-15.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/PL_road_sign_A-15.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Slippery Road"
+  },
+  "sign_pl_warn_children": {
+    "wikimedia_file": "File:PL road sign A-17.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-17.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/PL_road_sign_A-17.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Children / School Zone"
+  },
+  "sign_pl_warn_roadworks": {
+    "wikimedia_file": "File:PL road sign A-14.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-14.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/PL_road_sign_A-14.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Roadworks Ahead"
+  },
+  "sign_pl_warn_traffic_lights": {
+    "wikimedia_file": "File:PL road sign A-29.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-29.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/PL_road_sign_A-29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Traffic Signals Ahead"
+  },
+  "sign_pl_warn_deer": {
+    "wikimedia_file": "File:PL road sign A-18b.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-18b.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/PL_road_sign_A-18b.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Wild Animals Crossing"
+  },
+  "sign_pl_warn_cattle": {
+    "wikimedia_file": "File:PL road sign A-18a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-18a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/PL_road_sign_A-18a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Domestic Animals"
+  },
+  "sign_pl_warn_narrow": {
+    "wikimedia_file": "File:PL road sign A-12a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-12a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/PL_road_sign_A-12a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Road Narrows"
+  },
+  "sign_pl_warn_bump": {
+    "wikimedia_file": "File:PL road sign A-11a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-11a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/98/PL_road_sign_A-11a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Speed Bump / Hump"
+  },
+  "sign_pl_warn_steep_hill": {
+    "wikimedia_file": "File:PL road sign A-22.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-22.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/PL_road_sign_A-22.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Steep Descent"
+  },
+  "sign_pl_warn_falling_rocks": {
+    "wikimedia_file": "File:PL road sign A-25.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-25.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/PL_road_sign_A-25.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Falling Rocks"
+  },
+  "sign_pl_warn_crosswind": {
+    "wikimedia_file": "File:PL road sign A-19.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-19.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/PL_road_sign_A-19.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Side Winds"
+  },
+  "sign_pl_warn_two_way": {
+    "wikimedia_file": "File:PL road sign A-20.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-20.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/de/PL_road_sign_A-20.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Two-Way Traffic Ahead"
+  },
+  "sign_pl_warn_icy": {
+    "wikimedia_file": "File:PL road sign A-32.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-32.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/PL_road_sign_A-32.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "easy",
+    "label": "Ice or Snow Risk"
+  },
+  "sign_pl_roundabout": {
+    "wikimedia_file": "File:PL road sign C-12.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-12.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/PL_road_sign_C-12.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Roundabout"
+  },
+  "sign_pl_cycle_path": {
+    "wikimedia_file": "File:PL road sign C-13.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-13.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/30/PL_road_sign_C-13.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Cycle Path"
+  },
+  "sign_pl_pedestrian_path": {
+    "wikimedia_file": "File:PL road sign C-16.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-16.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/26/PL_road_sign_C-16.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Footpath (Pedestrians Only)"
+  },
+  "sign_pl_shared_path": {
+    "wikimedia_file": "File:PL road sign C-13-16.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-13-16.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/PL_road_sign_C-13-16.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Shared Pedestrian & Cycle Path"
+  },
+  "sign_pl_bus_lane": {
+    "wikimedia_file": "File:PL road sign D-12.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-12.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/74/PL_road_sign_D-12.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Bus Lane Only"
+  },
+  "sign_pl_min_speed_30": {
+    "wikimedia_file": "File:PL road sign C-14-30.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-14-30.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/PL_road_sign_C-14-30.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Minimum Speed 30"
+  },
+  "sign_pl_keep_right": {
+    "wikimedia_file": "File:Zeichen 222 - Vorgeschriebene Vorbeifahrt, Rechts vorbei, StVO 2017.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_222_-_Vorgeschriebene_Vorbeifahrt,_Rechts_vorbei,_StVO_2017.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Zeichen_222_-_Vorgeschriebene_Vorbeifahrt%2C_Rechts_vorbei%2C_StVO_2017.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "Keep Right"
+  },
+  "sign_pl_no_overtaking": {
+    "wikimedia_file": "File:PL road sign B-25.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-25.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/PL_road_sign_B-25.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Overtaking"
+  },
+  "sign_pl_no_truck_overtaking": {
+    "wikimedia_file": "File:PL road sign B-26.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-26.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/43/PL_road_sign_B-26.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Overtaking by Trucks"
+  },
+  "sign_pl_no_u_turn": {
+    "wikimedia_file": "File:PL road sign B-23.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-23.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/9/99/PL_road_sign_B-23.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No U-Turn"
+  },
+  "sign_pl_no_left_turn": {
+    "wikimedia_file": "File:PL road sign B-21.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-21.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/79/PL_road_sign_B-21.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Left Turn"
+  },
+  "sign_pl_no_right_turn": {
+    "wikimedia_file": "File:PL road sign B-22.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-22.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/PL_road_sign_B-22.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Right Turn"
+  },
+  "sign_pl_no_horn": {
+    "wikimedia_file": "File:PL road sign B-29.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-29.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/PL_road_sign_B-29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Horn / Audible Warning"
+  },
+  "sign_pl_no_motorcycles": {
+    "wikimedia_file": "File:PL road sign B-4.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-4.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/PL_road_sign_B-4.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "No Motorcycles"
+  },
+  "sign_pl_end_restrictions": {
+    "wikimedia_file": "File:PL road sign B-42.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-42.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/PL_road_sign_B-42.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "End of All Restrictions"
+  },
+  "sign_pl_end_speed_50": {
+    "wikimedia_file": "File:PL road sign B-34-50.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-34-50.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/PL_road_sign_B-34-50.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "medium",
+    "label": "End of Speed Limit 50"
+  },
+  "sign_pl_priority_road": {
+    "wikimedia_file": "File:PL road sign D-1.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-1.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/PL_road_sign_D-1.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Priority Road"
+  },
+  "sign_pl_end_priority_road": {
+    "wikimedia_file": "File:PL road sign D-2.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-2.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/PL_road_sign_D-2.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "End of Priority Road"
+  },
+  "sign_pl_priority_crossroad": {
+    "wikimedia_file": "File:PL road sign A-6a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-6a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/PL_road_sign_A-6a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Priority at Next Intersection"
+  },
+  "sign_pl_equal_crossroad": {
+    "wikimedia_file": "File:PL road sign A-5.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-5.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/02/PL_road_sign_A-5.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Uncontrolled Intersection"
+  },
+  "sign_pl_merge_right": {
+    "wikimedia_file": "File:PL road sign A-6d.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-6d.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/PL_road_sign_A-6d.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Merging Traffic from Right"
+  },
+  "sign_pl_highway": {
+    "wikimedia_file": "File:PL road sign D-9.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-9.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/PL_road_sign_D-9.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Motorway / Highway"
+  },
+  "sign_pl_end_highway": {
+    "wikimedia_file": "File:PL road sign D-10.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-10.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/PL_road_sign_D-10.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "End of Motorway"
+  },
+  "sign_pl_expressway": {
+    "wikimedia_file": "File:PL road sign D-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/PL_road_sign_D-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Expressway"
+  },
+  "sign_pl_living_street": {
+    "wikimedia_file": "File:PL road sign D-40.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-40.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/PL_road_sign_D-40.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Residential / Living Street"
+  },
+  "sign_pl_dead_end": {
+    "wikimedia_file": "File:PL road sign D-4a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-4a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/PL_road_sign_D-4a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Dead End (No Through Road)"
+  },
+  "sign_pl_level_crossing_barrier": {
+    "wikimedia_file": "File:PL road sign A-9.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-9.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/PL_road_sign_A-9.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Level Crossing with Barriers"
+  },
+  "sign_pl_level_crossing_open": {
+    "wikimedia_file": "File:PL road sign A-10.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-10.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/PL_road_sign_A-10.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Level Crossing without Barriers"
+  },
+  "sign_pl_st_andrews_cross": {
+    "wikimedia_file": "File:PL road sign G-3.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_G-3.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/PL_road_sign_G-3.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Railroad Crossbuck"
+  },
+  "sign_pl_opening_bridge": {
+    "wikimedia_file": "File:PL road sign A-13.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-13.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/33/PL_road_sign_A-13.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Opening / Drawbridge Ahead"
+  },
+  "sign_pl_quayside": {
+    "wikimedia_file": "File:PL road sign A-27.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-27.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/PL_road_sign_A-27.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Quayside or Riverbank"
+  },
+  "sign_pl_tramway": {
+    "wikimedia_file": "File:PL road sign A-21.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-21.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/PL_road_sign_A-21.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "hard",
+    "label": "Tramway Crossing"
+  },
+  "sign_pl_no_parking": {
+    "wikimedia_file": "File:PL road sign B-35.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-35.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/PL_road_sign_B-35.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "No Parking"
+  },
+  "sign_pl_no_stopping": {
+    "wikimedia_file": "File:PL road sign B-36.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-36.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/38/PL_road_sign_B-36.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "No Stopping or Standing"
+  },
+  "sign_pl_priority_over_oncoming": {
+    "wikimedia_file": "File:PL road sign D-5.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-5.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/PL_road_sign_D-5.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Priority over Oncoming Traffic"
+  },
+  "sign_pl_give_way_oncoming": {
+    "wikimedia_file": "File:PL road sign B-31.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-31.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/PL_road_sign_B-31.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Give Way to Oncoming Traffic"
+  },
+  "sign_pl_mandatory_straight_right": {
+    "wikimedia_file": "File:Zeichen 214 - Vorgeschriebene Fahrtrichtung, Geradeaus oder rechts, StVO 2017.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_214_-_Vorgeschriebene_Fahrtrichtung,_Geradeaus_oder_rechts,_StVO_2017.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Zeichen_214_-_Vorgeschriebene_Fahrtrichtung%2C_Geradeaus_oder_rechts%2C_StVO_2017.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Ahead or Right Only"
+  },
+  "sign_pl_mandatory_left_right": {
+    "wikimedia_file": "File:PL road sign C-8.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-8.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/PL_road_sign_C-8.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Turn Left or Right Only"
+  },
+  "sign_pl_end_no_overtaking": {
+    "wikimedia_file": "File:PL road sign B-27.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-27.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/PL_road_sign_B-27.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "End of No Overtaking"
+  },
+  "sign_pl_end_min_speed": {
+    "wikimedia_file": "File:PL road sign C-15-30.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-15-30.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/PL_road_sign_C-15-30.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "End of Minimum Speed 30"
+  },
+  "sign_pl_customs": {
+    "wikimedia_file": "File:PL road sign B-32.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-32.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/PL_road_sign_B-32.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Stop / Control (Customs)"
+  },
+  "sign_pl_snow_chains": {
+    "wikimedia_file": "File:Zeichen 268 - Schneeketten sind vorgeschrieben, StVO 1992.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_268_-_Schneeketten_sind_vorgeschrieben,_StVO_1992.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Zeichen_268_-_Schneeketten_sind_vorgeschrieben%2C_StVO_1992.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Snow Chains Compulsory"
+  },
+  "sign_pl_advisory_speed_60": {
+    "wikimedia_file": "File:Vienna Convention road sign G17.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vienna_Convention_road_sign_G17.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Vienna_Convention_road_sign_G17.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Recommended Speed 50"
+  },
+  "sign_pl_tunnel": {
+    "wikimedia_file": "File:PL road sign D-37.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-37.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/30/PL_road_sign_D-37.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Tunnel Ahead"
+  },
+  "sign_pl_zone_30": {
+    "wikimedia_file": "File:PL road sign B-43-30.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-43-30.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/PL_road_sign_B-43-30.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "30 km/h Speed Zone"
+  },
+  "sign_pl_end_zone_30": {
+    "wikimedia_file": "File:PL road sign B-44-30.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-44-30.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/PL_road_sign_B-44-30.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "End of 30 km/h Zone"
+  },
+  "sign_pl_built_up_area": {
+    "wikimedia_file": "File:PL road sign D-42.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-42.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/PL_road_sign_D-42.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "Built-up Area Entrance"
+  },
+  "sign_pl_end_built_up": {
+    "wikimedia_file": "File:PL road sign D-43.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-43.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/PL_road_sign_D-43.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "ultimate",
+    "label": "End of Built-up Area"
+  },
+  "sign_pl_max_weight_3_5t": {
+    "wikimedia_file": "File:PL road sign B-18-3.5t.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-18-3.5t.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/d/de/PL_road_sign_B-18-3.5t.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC0",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Max Total Weight 3.5t"
+  },
+  "sign_pl_max_axle_2t": {
+    "wikimedia_file": "File:PL road sign B-19-10t.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-19-10t.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/PL_road_sign_B-19-10t.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Max Axle Load 10t"
+  },
+  "sign_pl_max_height_3_8m": {
+    "wikimedia_file": "File:PL road sign B-16-3.5m.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-16-3.5m.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/PL_road_sign_B-16-3.5m.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Max Vehicle Height 3.5m"
+  },
+  "sign_pl_max_width_2_2m": {
+    "wikimedia_file": "File:PL road sign B-15-2.0m.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-15-2.0m.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/PL_road_sign_B-15-2.0m.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Max Vehicle Width 2.0m"
+  },
+  "sign_pl_max_length_10m": {
+    "wikimedia_file": "File:PL road sign B-17-6m.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-17-6m.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/3/36/PL_road_sign_B-17-6m.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Max Vehicle Length 6m"
+  },
+  "sign_pl_min_distance_70m": {
+    "wikimedia_file": "File:Zeichen 273-70 - Verbot des Unterschreitens des angegebenen Mindestabstandes, StVO 2017.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_273-70_-_Verbot_des_Unterschreitens_des_angegebenen_Mindestabstandes,_StVO_2017.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Zeichen_273-70_-_Verbot_des_Unterschreitens_des_angegebenen_Mindestabstandes%2C_StVO_2017.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Min Distance 70m"
+  },
+  "sign_pl_no_hazmat": {
+    "wikimedia_file": "File:PL road sign B-13a.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-13a.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/5/56/PL_road_sign_B-13a.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "No Dangerous Goods"
+  },
+  "sign_pl_no_explosives": {
+    "wikimedia_file": "File:PL road sign B-13.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-13.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/PL_road_sign_B-13.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "No Explosive / Flammable Cargo"
+  },
+  "sign_pl_no_water_pollutants": {
+    "wikimedia_file": "File:PL road sign B-14.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-14.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/PL_road_sign_B-14.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "No Water-Polluting Cargo"
+  },
+  "sign_pl_no_trailers": {
+    "wikimedia_file": "File:PL road sign B-7.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-7.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/PL_road_sign_B-7.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "No Trailers"
+  },
+  "sign_pl_no_tractors": {
+    "wikimedia_file": "File:PL road sign B-6.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-6.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/PL_road_sign_B-6.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "No Agricultural Tractors"
+  },
+  "sign_pl_no_horse_carts": {
+    "wikimedia_file": "File:PL road sign B-8.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_B-8.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/PL_road_sign_B-8.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "No Animal-Drawn Vehicles"
+  },
+  "sign_pl_emergency_phone": {
+    "wikimedia_file": "File:PL road sign D-24.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-24.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/PL_road_sign_D-24.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Telephone"
+  },
+  "sign_pl_first_aid": {
+    "wikimedia_file": "File:PL road sign D-22.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-22.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/PL_road_sign_D-22.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "First Aid Station"
+  },
+  "sign_pl_breakdown_bay": {
+    "wikimedia_file": "File:PL road sign D-50.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_D-50.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/PL_road_sign_D-50.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Emergency Refuge Bay"
+  },
+  "sign_pl_low_aircraft": {
+    "wikimedia_file": "File:PL road sign A-26.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_A-26.svg",
+    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/PL_road_sign_A-26.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "Public domain",
+    "value_note": "",
+    "level": "godlike",
+    "label": "Low-Flying Aircraft"
+  }
+}

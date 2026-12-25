@@ -46,6 +46,8 @@
 		V20000000000000000000033 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V20000000000000000000042 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V20000000000000000000043 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
+		V2TSPMBLDIOS000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMSBLDIOS00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V20000000000000000000055 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V20000000000000000000056 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V20000000000000000000057 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
@@ -96,6 +98,8 @@
 		V2MSRC000000000000000009 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V2MSRC000000000000000010 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2MSRC000000000000000011 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
+		V2TSPMBLDMAC000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMSBLDMAC00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V2MSRC000000000000000012 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V2MSRC000000000000000013 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2MSRC000000000000000014 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
@@ -184,6 +188,8 @@
 		V2TSRC000000000000000009 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V2TSRC000000000000000010 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2TSRC000000000000000011 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
+		V2TSPMBLDTVO000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMSBLDTVO00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V2TSRC000000000000000012 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V2TSRC000000000000000013 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2TSRC000000000000000014 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
@@ -245,6 +251,8 @@
 		V2VISBLD0000000000000029 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V2VISBLD0000000000000030 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2VISBLD0000000000000031 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
+		V2TSPMBLDVIS000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMSBLDVIS00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V2VISBLD0000000000000032 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V2VISBLD0000000000000033 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2VISBLD0000000000000034 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
@@ -332,6 +340,8 @@
 		V20000000000000000000031 /* AchievementService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AchievementService.swift; sourceTree = "<group>"; };
 		V20000000000000000000040 /* AudioService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioService.swift; sourceTree = "<group>"; };
 		V20000000000000000000041 /* SettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TrafficSignPackManager.swift; sourceTree = "<group>"; };
+		V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TrafficSignPickerSheet.swift; sourceTree = "<group>"; };
 		V20000000000000000000050 /* HapticService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HapticService.swift; sourceTree = "<group>"; };
 		V20000000000000000000051 /* ReviewPromptService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReviewPromptService.swift; sourceTree = "<group>"; };
 		V20000000000000000000052 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -619,6 +629,8 @@
 				V20000000000000000000031 /* AchievementService.swift */,
 				V20000000000000000000040 /* AudioService.swift */,
 				V20000000000000000000041 /* SettingsView.swift */,
+				V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */,
+				V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */,
 				V20000000000000000000050 /* HapticService.swift */,
 				V20000000000000000000051 /* ReviewPromptService.swift */,
 				V20000000000000000000060 /* StoreKitService.swift */,
@@ -987,6 +999,8 @@
 				V20000000000000000000033 /* AchievementService.swift in Sources */,
 				V20000000000000000000042 /* AudioService.swift in Sources */,
 				V20000000000000000000043 /* SettingsView.swift in Sources */,
+				V2TSPMBLDIOS000000000001 /* TrafficSignPackManager.swift in Sources */,
+				V2TSPMSBLDIOS00000000001 /* TrafficSignPickerSheet.swift in Sources */,
 				V20000000000000000000055 /* HapticService.swift in Sources */,
 				V20000000000000000000056 /* ReviewPromptService.swift in Sources */,
 				V20000000000000000000062 /* StoreKitService.swift in Sources */,
@@ -1060,6 +1074,8 @@
 				V2MSRC000000000000000009 /* AchievementService.swift in Sources */,
 				V2MSRC000000000000000010 /* AudioService.swift in Sources */,
 				V2MSRC000000000000000011 /* SettingsView.swift in Sources */,
+				V2TSPMBLDMAC000000000001 /* TrafficSignPackManager.swift in Sources */,
+				V2TSPMSBLDMAC00000000001 /* TrafficSignPickerSheet.swift in Sources */,
 				V2MSRC000000000000000012 /* HapticService.swift in Sources */,
 				V2MSRC000000000000000013 /* ReviewPromptService.swift in Sources */,
 				V2MSRC000000000000000014 /* StoreKitService.swift in Sources */,
@@ -1103,6 +1119,8 @@
 				V2TSRC000000000000000009 /* AchievementService.swift in Sources */,
 				V2TSRC000000000000000010 /* AudioService.swift in Sources */,
 				V2TSRC000000000000000011 /* SettingsView.swift in Sources */,
+				V2TSPMBLDTVO000000000001 /* TrafficSignPackManager.swift in Sources */,
+				V2TSPMSBLDTVO00000000001 /* TrafficSignPickerSheet.swift in Sources */,
 				V2TSRC000000000000000012 /* HapticService.swift in Sources */,
 				V2TSRC000000000000000013 /* ReviewPromptService.swift in Sources */,
 				V2TSRC000000000000000014 /* StoreKitService.swift in Sources */,
@@ -1231,6 +1249,8 @@
 				V2VISBLD0000000000000029 /* AchievementService.swift in Sources */,
 				V2VISBLD0000000000000030 /* AudioService.swift in Sources */,
 				V2VISBLD0000000000000031 /* SettingsView.swift in Sources */,
+				V2TSPMBLDVIS000000000001 /* TrafficSignPackManager.swift in Sources */,
+				V2TSPMSBLDVIS00000000001 /* TrafficSignPickerSheet.swift in Sources */,
 				V2VISBLD0000000000000032 /* HapticService.swift in Sources */,
 				V2VISBLD0000000000000033 /* ReviewPromptService.swift in Sources */,
 				V2VISBLD0000000000000034 /* StoreKitService.swift in Sources */,
@@ -1502,6 +1522,7 @@
 				DEVELOPMENT_TEAM = SP4XNG9W4N;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -1541,6 +1562,7 @@
 				DEVELOPMENT_TEAM = SP4XNG9W4N;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Infos/iFunSchool_v2-Info.plist";
@@ -1676,6 +1698,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 100;
 				DEVELOPMENT_TEAM = SP4XNG9W4N;
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				ENABLE_PREVIEWS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				INFOPLIST_FILE = "Infos/iFunSchool_v2_tvOS-Info.plist";
@@ -1710,6 +1733,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 100;
 				DEVELOPMENT_TEAM = SP4XNG9W4N;
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Infos/iFunSchool_v2_tvOS-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
@@ -1864,6 +1888,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = SP4XNG9W4N;
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "iFunSchool v2 visionOS/iFunSchool_v2_visionOS-Info.plist";
@@ -1897,6 +1922,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = SP4XNG9W4N;
+				ENABLE_ON_DEMAND_RESOURCES = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "iFunSchool v2 visionOS/iFunSchool_v2_visionOS-Info.plist";

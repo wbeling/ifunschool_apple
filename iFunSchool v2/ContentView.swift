@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var selectedProgressCategory: ProgressCategory = .addition
     @State private var selectedProgressFilter: ProgressFilter = .all
     @State private var activeGameItem: GameItem? = nil
+    @State private var pendingSignGameItem: GameItem? = nil
     @State private var scrollToGameId: String? = nil
     @State private var scrollToGameType: GameType? = nil
     @AppStorage("gameMenuDisplayMode") private var displayMode: GameMenuDisplayMode = .grid
@@ -279,6 +280,41 @@ struct ContentView: View {
                 .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
                 #endif
         }
+        .sheet(item: $pendingSignGameItem) { signGame in
+            TrafficSignPickerSheet(
+                game: signGame,
+                onStart: { _ in
+                    pendingSignGameItem = nil
+                    DispatchQueue.main.async {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            activeGameItem = signGame
+                        }
+                    }
+                },
+                onCancel: {
+                    pendingSignGameItem = nil
+                }
+            )
+            #if os(macOS)
+            .frame(minWidth: 500, idealWidth: 540, minHeight: 460, idealHeight: 500)
+            #elseif os(tvOS)
+            .frame(minWidth: 960, idealWidth: 1100, minHeight: 680, idealHeight: 740)
+            #endif
+        }
+    }
+
+    private func requestStartGame(_ game: GameItem) {
+        if game.isUnlocked {
+            if game.gameType.usesTrafficSigns {
+                pendingSignGameItem = game
+            } else {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    activeGameItem = game
+                }
+            }
+        } else if game.isPurchaseGated {
+            isShowingStore = true
+        }
     }
 
     // MARK: - Games Tab Content
@@ -294,13 +330,7 @@ struct ContentView: View {
                     viewModel.toggleGridExpand(gameType: gameType)
                 },
                 onPlay: { game in
-                    if game.isUnlocked {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            activeGameItem = game
-                        }
-                    } else if game.isPurchaseGated {
-                        isShowingStore = true
-                    }
+                    requestStartGame(game)
                 },
                 onOpenStore: {
                     isShowingStore = true
@@ -345,13 +375,7 @@ struct ContentView: View {
                                         }
                                     },
                                     onPlay: {
-                                        if game.isUnlocked {
-                                            withAnimation(.easeInOut(duration: 0.25)) {
-                                                activeGameItem = game
-                                            }
-                                        } else if game.isPurchaseGated {
-                                            isShowingStore = true
-                                        }
+                                        requestStartGame(game)
                                     },
                                     onShowProgressGrid: {
                                         selectedProgressCategory = categoryForGameType(game.gameType)

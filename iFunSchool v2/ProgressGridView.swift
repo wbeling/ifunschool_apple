@@ -81,6 +81,7 @@ struct ProgressGridView<TopHeader: View>: View {
     @Binding var selectedCategory: ProgressCategory
     @Binding var selectedFilter: ProgressFilter
     let topHeader: TopHeader
+    @ObservedObject private var signPackManager = TrafficSignPackManager.shared
     @State private var refreshTrigger: Bool = false
     @State private var selectedDetailItem: ProgressDetailItem? = nil
 
@@ -121,6 +122,11 @@ struct ProgressGridView<TopHeader: View>: View {
                         .pickerStyle(SegmentedPickerStyle())
                         .padding(.horizontal, 24)
                         .focusSection()
+
+                        if selectedCategory == .trafficSigns {
+                            trafficSignRegionBar
+                                .focusSection()
+                        }
                     }
                     .padding(.top, 14)
                     .padding(.bottom, 12)
@@ -129,7 +135,7 @@ struct ProgressGridView<TopHeader: View>: View {
                         summaryHeaderCard
 
                         progressItemsGrid
-                            .id("\(selectedCategory.id)_\(selectedFilter.id)")
+                            .id("\(selectedCategory.id)_\(selectedFilter.id)_\(signPackManager.selectedRegion.rawValue)")
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 8)
@@ -149,6 +155,10 @@ struct ProgressGridView<TopHeader: View>: View {
                     }
                     .pickerStyle(SegmentedPickerStyle())
                     .padding(.horizontal, 24)
+
+                    if selectedCategory == .trafficSigns {
+                        trafficSignRegionBar
+                    }
                 }
                 .padding(.top, 14)
                 .padding(.bottom, 12)
@@ -164,7 +174,7 @@ struct ProgressGridView<TopHeader: View>: View {
                     .padding(.top, 8)
                     .padding(.bottom, 32)
                 }
-                .id("\(selectedCategory.id)_\(selectedFilter.id)")
+                .id("\(selectedCategory.id)_\(selectedFilter.id)_\(signPackManager.selectedRegion.rawValue)")
             }
             #endif
         }
@@ -521,7 +531,7 @@ struct ProgressGridView<TopHeader: View>: View {
                 )
             }
         } else if selectedCategory == .trafficSigns {
-            return generator.allTrafficSignItems.map { item in
+            return generator.trafficSignItems(for: signPackManager.selectedRegion).map { item in
                 let status = dict[item.key]?.status ?? .notAsked
                 return MathProgressItem(
                     key: item.key,
@@ -1040,19 +1050,7 @@ struct ProgressGridView<TopHeader: View>: View {
                                 .stroke(Color.primary.opacity(0.2), lineWidth: 1)
                         )
                 } else if let imageAssetName = item.imageAssetName {
-                    if item.imageIsTemplate {
-                        Image(imageAssetName)
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxHeight: 42)
-                            .foregroundColor(.primary)
-                    } else {
-                        Image(imageAssetName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxHeight: 42)
-                    }
+                    progressAssetImage(name: imageAssetName, isTemplate: item.imageIsTemplate, maxHeight: 42, isTrafficSign: selectedCategory == .trafficSigns)
                 } else if let symbolName = item.symbolName {
                     if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
                         GeometryShapeView(shape: geometryShape, color: item.symbolColor ?? .primary, size: 28)
@@ -1207,21 +1205,7 @@ private struct ProgressDetailSheetView: View {
                 #else
                 let maxImg: CGFloat = 220
                 #endif
-                if item.imageIsTemplate {
-                    Image(imageAssetName)
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: maxImg, maxHeight: maxImg)
-                        .foregroundColor(.primary)
-                } else {
-                    Image(imageAssetName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: maxImg, maxHeight: maxImg)
-                        .cornerRadius(12)
-                        .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-                }
+                progressAssetImage(name: imageAssetName, isTemplate: item.imageIsTemplate, maxHeight: maxImg, isTrafficSign: selectedCategory == .trafficSigns, roundedShadow: true)
             } else if let symbolName = item.symbolName {
                 if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
                     GeometryShapeView(shape: geometryShape, color: item.symbolColor ?? .primary, size: 110)
@@ -1356,6 +1340,104 @@ private struct ProgressDetailSheetView: View {
         .padding(.vertical, 5)
         .background(info.color.opacity(0.14))
         .cornerRadius(10)
+    }
+
+    private var trafficSignRegionBar: some View {
+        VStack(spacing: 8) {
+            Picker("", selection: $signPackManager.selectedRegion) {
+                ForEach(TrafficSignRegion.allCases) { region in
+                    Text("\(region.flagEmoji) \(region.title)").tag(region)
+                }
+            }
+            .pickerStyle(SegmentedPickerStyle())
+            .padding(.horizontal, 24)
+
+            if signPackManager.supportsOnDemandDownloads {
+                let region = signPackManager.selectedRegion
+                let status = signPackManager.status(for: region)
+                switch status {
+                case .downloaded:
+                    EmptyView()
+                case .downloading(let progress):
+                    HStack(spacing: 10) {
+                        ProgressView(value: progress)
+                        Text("\(Int(progress * 100))%")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundColor(.secondary)
+                        Button(action: {
+                            signPackManager.cancelDownload(region: region)
+                        }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 24)
+                case .notDownloaded:
+                    HStack(spacing: 10) {
+                        Image(systemName: "icloud.and.arrow.down")
+                            .foregroundColor(.blue)
+                        Text(String(format: NSLocalizedString("traffic_signs_progress_banner", comment: "Pack not downloaded"), region.title))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Button(action: {
+                            Task {
+                                _ = await signPackManager.download(region: region)
+                            }
+                        }) {
+                            Text(LocalizedStringKey("traffic_signs_download_action"))
+                                .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.blue)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color.blue.opacity(0.08))
+                    )
+                    .padding(.horizontal, 24)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func progressAssetImage(
+        name: String,
+        isTemplate: Bool,
+        maxHeight: CGFloat,
+        isTrafficSign: Bool,
+        roundedShadow: Bool = false
+    ) -> some View {
+        let missingTrafficPack = isTrafficSign && signPackManager.supportsOnDemandDownloads && !signPackManager.isAvailable(signPackManager.selectedRegion)
+        if missingTrafficPack {
+            Image(systemName: "signpost.right.fill")
+                .font(.system(size: min(maxHeight * 0.65, 84)))
+                .foregroundColor(.red.opacity(0.6))
+                .frame(maxHeight: maxHeight)
+        } else if isTemplate {
+            Image(name)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: roundedShadow ? maxHeight : nil, maxHeight: maxHeight)
+                .foregroundColor(.primary)
+        } else if roundedShadow {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: maxHeight, maxHeight: maxHeight)
+                .cornerRadius(12)
+                .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+        } else {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: maxHeight)
+        }
     }
 
     private func detailColorFromHex(_ hex: String) -> Color {
