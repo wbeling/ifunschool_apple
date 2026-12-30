@@ -20,7 +20,6 @@ struct ContentView: View {
         case list
     }
 
-    @FocusState private var focusedTab: MainTab?
     #if os(tvOS)
     @FocusState private var isToggleViewModeFocused: Bool
     #endif
@@ -83,6 +82,9 @@ struct ContentView: View {
                         let playedLevel = activeGameItem?.level
                         withAnimation(.easeInOut(duration: 0.25)) {
                             activeGameItem = nil
+                        }
+                        if let playedType = playedType {
+                            viewModel.revealGame(gameType: playedType)
                         }
                         if displayMode == .grid {
                             if let playedType = playedType {
@@ -161,6 +163,7 @@ struct ContentView: View {
     }
 
     private func scrollBackToPlayedGame(_ playedGame: GameItem) {
+        viewModel.revealGame(gameType: playedGame.gameType)
         if displayMode == .grid {
             viewModel.expandedGameType = playedGame.gameType
             DispatchQueue.main.async {
@@ -214,94 +217,173 @@ struct ContentView: View {
 
     // MARK: - Main Menu Layout
     private var mainMenuContentView: some View {
-        VStack(spacing: 0) {
-            Group {
-                switch selectedTab {
-                case .games:
-                    gamesTabContent
-                case .progress:
-                    #if os(tvOS)
-                    ProgressGridView(
-                        selectedCategory: $selectedProgressCategory,
-                        selectedFilter: $selectedProgressFilter,
-                        topHeader: { tvOSTopTabBar }
-                    )
-                    #else
-                    ProgressGridView(
-                        selectedCategory: $selectedProgressCategory,
-                        selectedFilter: $selectedProgressFilter
-                    )
+        platformTabView
+            .sheet(isPresented: $isShowingStore) {
+                StoreView()
+                    #if os(macOS)
+                    .frame(minWidth: 640, idealWidth: 700, minHeight: 700, idealHeight: 780)
+                    #elseif os(tvOS)
+                    .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
                     #endif
-                case .streak:
-                    #if os(tvOS)
-                    StreakView(topHeader: { tvOSTopTabBar })
-                    #else
-                    StreakView()
-                    #endif
-                case .profile:
-                    #if os(tvOS)
-                    ProfileView(topHeader: { tvOSTopTabBar })
-                    #else
-                    ProfileView()
-                    #endif
-                case .settings:
-                    #if os(tvOS)
-                    SettingsView(topHeader: { tvOSTopTabBar })
-                    #else
-                    SettingsView()
-                    #endif
-                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            #if !os(tvOS)
-            FunTabBar(selectedTab: $selectedTab, focusedTab: $focusedTab)
-            #endif
-        }
-        .background(FunColors.bgColor.ignoresSafeArea())
-        #if os(tvOS)
-        .onExitCommand {
-            guard activeGameItem == nil else { return }
-            if focusedTab == nil {
-                focusedTab = selectedTab
-            } else if selectedTab != .games {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    selectedTab = .games
-                }
-                focusedTab = .games
-            }
-        }
-        #endif
-        .sheet(isPresented: $isShowingStore) {
-            StoreView()
-                #if os(macOS)
-                .frame(minWidth: 640, idealWidth: 700, minHeight: 700, idealHeight: 780)
-                #elseif os(tvOS)
-                .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
-                #endif
-        }
-        .sheet(item: $pendingSignGameItem) { signGame in
-            TrafficSignPickerSheet(
-                game: signGame,
-                onStart: { _ in
-                    pendingSignGameItem = nil
-                    DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            activeGameItem = signGame
+            .sheet(item: $pendingSignGameItem) { signGame in
+                TrafficSignPickerSheet(
+                    game: signGame,
+                    onStart: { _ in
+                        pendingSignGameItem = nil
+                        DispatchQueue.main.async {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                activeGameItem = signGame
+                            }
                         }
+                    },
+                    onCancel: {
+                        pendingSignGameItem = nil
                     }
-                },
-                onCancel: {
-                    pendingSignGameItem = nil
-                }
-            )
-            #if os(macOS)
-            .frame(minWidth: 500, idealWidth: 540, minHeight: 460, idealHeight: 500)
-            #elseif os(tvOS)
-            .frame(minWidth: 960, idealWidth: 1100, minHeight: 680, idealHeight: 740)
-            #endif
-        }
+                )
+                #if os(macOS)
+                .frame(minWidth: 500, idealWidth: 540, minHeight: 460, idealHeight: 500)
+                #elseif os(tvOS)
+                .frame(minWidth: 960, idealWidth: 1100, minHeight: 680, idealHeight: 740)
+                #endif
+            }
     }
+
+    @ViewBuilder
+    private var platformTabView: some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            modernTabView
+                .tabBarMinimizeBehavior(.onScrollDown)
+        } else if #available(iOS 18.0, *) {
+            modernTabView
+        } else {
+            legacyTabView
+        }
+        #elseif os(macOS)
+        if #available(macOS 15.0, *) {
+            modernTabView
+                .tabViewStyle(.sidebarAdaptable)
+        } else {
+            legacyMacOSSidebarView
+        }
+        #elseif os(tvOS)
+        if #available(tvOS 18.0, *) {
+            modernTabView
+        } else {
+            legacyTabView
+        }
+        #else
+        modernTabView
+        #endif
+    }
+
+    @available(iOS 18.0, macOS 15.0, tvOS 18.0, visionOS 2.0, *)
+    private var modernTabView: some View {
+        TabView(selection: $selectedTab) {
+            Tab(MainTab.games.titleKey, systemImage: MainTab.games.iconName, value: MainTab.games) {
+                gamesTabContent
+                    .background(FunColors.bgColor.ignoresSafeArea())
+            }
+
+            Tab(MainTab.progress.titleKey, systemImage: MainTab.progress.iconName, value: MainTab.progress) {
+                ProgressGridView(
+                    selectedCategory: $selectedProgressCategory,
+                    selectedFilter: $selectedProgressFilter
+                )
+            }
+
+            Tab(MainTab.streak.titleKey, systemImage: MainTab.streak.iconName, value: MainTab.streak) {
+                StreakView()
+            }
+
+            Tab(MainTab.profile.titleKey, systemImage: MainTab.profile.iconName, value: MainTab.profile) {
+                ProfileView()
+            }
+
+            Tab(MainTab.settings.titleKey, systemImage: MainTab.settings.iconName, value: MainTab.settings) {
+                SettingsView()
+            }
+        }
+        .tint(selectedTab.accentColor)
+    }
+
+    #if os(iOS) || os(tvOS)
+    private var legacyTabView: some View {
+        TabView(selection: $selectedTab) {
+            gamesTabContent
+                .background(FunColors.bgColor.ignoresSafeArea())
+                .tabItem {
+                    Label(MainTab.games.titleKey, systemImage: MainTab.games.iconName)
+                }
+                .tag(MainTab.games)
+
+            ProgressGridView(
+                selectedCategory: $selectedProgressCategory,
+                selectedFilter: $selectedProgressFilter
+            )
+            .tabItem {
+                Label(MainTab.progress.titleKey, systemImage: MainTab.progress.iconName)
+            }
+            .tag(MainTab.progress)
+
+            StreakView()
+                .tabItem {
+                    Label(MainTab.streak.titleKey, systemImage: MainTab.streak.iconName)
+                }
+                .tag(MainTab.streak)
+
+            ProfileView()
+                .tabItem {
+                    Label(MainTab.profile.titleKey, systemImage: MainTab.profile.iconName)
+                }
+                .tag(MainTab.profile)
+
+            SettingsView()
+                .tabItem {
+                    Label(MainTab.settings.titleKey, systemImage: MainTab.settings.iconName)
+                }
+                .tag(MainTab.settings)
+        }
+        .tint(selectedTab.accentColor)
+    }
+    #endif
+
+    #if os(macOS)
+    private var legacyMacOSSidebarView: some View {
+        NavigationSplitView {
+            List(
+                MainTab.allCases,
+                selection: Binding<MainTab?>(
+                    get: { selectedTab },
+                    set: { if let tab = $0 { selectedTab = tab } }
+                )
+            ) { tab in
+                Label(tab.titleKey, systemImage: tab.iconName)
+                    .tag(tab)
+            }
+            .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 260)
+        } detail: {
+            switch selectedTab {
+            case .games:
+                gamesTabContent
+                    .background(FunColors.bgColor.ignoresSafeArea())
+            case .progress:
+                ProgressGridView(
+                    selectedCategory: $selectedProgressCategory,
+                    selectedFilter: $selectedProgressFilter
+                )
+            case .streak:
+                StreakView()
+            case .profile:
+                ProfileView()
+            case .settings:
+                SettingsView()
+            }
+        }
+        .tint(selectedTab.accentColor)
+    }
+    #endif
 
     private func requestStartGame(_ game: GameItem) {
         if game.isUnlocked {
@@ -322,10 +404,17 @@ struct ContentView: View {
     private var gamesTabContent: some View {
         if displayMode == .grid {
             GameGridView(
-                groups: viewModel.gameGroups,
+                sections: viewModel.categorizedGameGroups,
+                selectedCategory: viewModel.selectedCategory,
                 expandedGameType: viewModel.expandedGameType,
                 totalGoldStars: viewModel.totalGoldStars,
                 scrollToGameType: $scrollToGameType,
+                isCategoryCollapsed: { category in
+                    viewModel.isCategoryCollapsed(category)
+                },
+                onToggleCategoryCollapse: { category in
+                    viewModel.toggleCategoryCollapse(category)
+                },
                 onToggleExpand: { gameType in
                     viewModel.toggleGridExpand(gameType: gameType)
                 },
@@ -343,10 +432,17 @@ struct ContentView: View {
                 },
                 header: {
                     VStack(spacing: 0) {
-                        #if os(tvOS)
-                        tvOSTopTabBar
-                        #endif
                         gamesScrollableHeader
+                        GameCategoryChipBar(
+                            selectedCategory: viewModel.selectedCategory,
+                            horizontalPadding: gamesHeaderHorizontalPadding,
+                            onSelect: { category in
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    viewModel.selectCategory(category)
+                                }
+                            }
+                        )
+                        .padding(.top, 8)
                     }
                 }
             )
@@ -354,37 +450,70 @@ struct ContentView: View {
             ScrollViewReader { scrollProxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        #if os(tvOS)
-                        tvOSTopTabBar
-                        #endif
-
                         gamesScrollableHeader
 
+                        GameCategoryChipBar(
+                            selectedCategory: viewModel.selectedCategory,
+                            horizontalPadding: gamesHeaderHorizontalPadding,
+                            onSelect: { category in
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    viewModel.selectCategory(category)
+                                }
+                            }
+                        )
+                        .padding(.top, 8)
+
                         levelSelectorBar
-                            .padding(.top, 8)
+                            .padding(.top, 2)
 
                         LazyVStack(spacing: 12) {
-                            ForEach(viewModel.filteredGames) { game in
-                                GameRowView(
-                                    game: game,
-                                    isExpanded: viewModel.expandedGameId == game.id,
-                                    rawGoldStars: viewModel.totalGoldStars,
-                                    onTap: {
-                                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                            viewModel.toggleExpand(gameId: game.id)
+                            ForEach(viewModel.categorizedFilteredGames) { section in
+                                let collapsed = viewModel.isCategoryCollapsed(section.category)
+
+                                VStack(spacing: 12) {
+                                    GameCategorySectionHeader(
+                                        category: section.category,
+                                        itemCount: section.games.count,
+                                        earnedGoldStars: section.earnedGoldStars,
+                                        totalGoldStars: section.totalPossibleGoldStars,
+                                        isCollapsed: collapsed,
+                                        isCollapsible: viewModel.selectedCategory == nil,
+                                        onToggleCollapse: {
+                                            withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+                                                viewModel.toggleCategoryCollapse(section.category)
+                                            }
                                         }
-                                    },
-                                    onPlay: {
-                                        requestStartGame(game)
-                                    },
-                                    onShowProgressGrid: {
-                                        selectedProgressCategory = categoryForGameType(game.gameType)
-                                        withAnimation(.easeInOut(duration: 0.2)) {
-                                            selectedTab = .progress
+                                    )
+
+                                    if !collapsed {
+                                        ForEach(section.games) { game in
+                                            GameRowView(
+                                                game: game,
+                                                isExpanded: viewModel.expandedGameId == game.id,
+                                                rawGoldStars: viewModel.totalGoldStars,
+                                                onTap: {
+                                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                                        viewModel.toggleExpand(gameId: game.id)
+                                                    }
+                                                },
+                                                onPlay: {
+                                                    requestStartGame(game)
+                                                },
+                                                onShowProgressGrid: {
+                                                    selectedProgressCategory = categoryForGameType(game.gameType)
+                                                    withAnimation(.easeInOut(duration: 0.2)) {
+                                                        selectedTab = .progress
+                                                    }
+                                                }
+                                            )
+                                            .id(game.id)
                                         }
                                     }
-                                )
-                                .id(game.id)
+                                }
+                                .id("list_category_section_\(section.category.rawValue)")
+                                #if os(tvOS)
+                                .focusSection()
+                                #endif
                             }
                         }
                         .padding(.horizontal, gamesHeaderHorizontalPadding)
@@ -411,12 +540,6 @@ struct ContentView: View {
         return 16
         #endif
     }
-
-    #if os(tvOS)
-    private var tvOSTopTabBar: some View {
-        FunTabBar(selectedTab: $selectedTab, focusedTab: $focusedTab)
-    }
-    #endif
 
     // MARK: - Scrollable Games Top Header
     private var gamesScrollableHeader: some View {

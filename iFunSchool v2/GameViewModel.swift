@@ -88,7 +88,7 @@ class GameViewModel: ObservableObject {
         let resolvedCount = totalQuestions ?? QuestionGenerator.shared.TotalQuestions(for: level)
         self.requestedQuestionCount = resolvedCount
         self.totalQuestions = resolvedCount
-        self.maxQuestionTime = QuestionGenerator.shared.getMaxTime(for: level)
+        self.maxQuestionTime = max(1.0, currentQuestion?.maxTime ?? QuestionGenerator.shared.getMaxTime(for: level))
         self.currentQuestion = currentQuestion
         self.currentQuestionPriorStatus = currentQuestionPriorStatus
         self.currentQuestionIndex = currentQuestionIndex
@@ -169,6 +169,7 @@ class GameViewModel: ObservableObject {
         } else {
             self.currentQuestionPriorStatus = nil
         }
+        self.maxQuestionTime = max(1.0, question.maxTime)
         self.timeRemaining = question.maxTime
         self.questionScore = question.maxTime * QuestionGenerator.shared.scoreMultiplier(for: level)
 

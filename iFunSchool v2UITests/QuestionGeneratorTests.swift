@@ -602,12 +602,12 @@ final class QuestionGeneratorTests: XCTestCase {
     // MARK: - 20. Dynamic Game Count Scaling Tests
     @MainActor
     func testDynamicGameCountScaling() throws {
-        XCTAssertEqual(GameType.allCases.count, 46)
+        XCTAssertEqual(GameType.allCases.count, 48)
         if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            XCTAssertEqual(GameType.availableCases.count, 46)
+            XCTAssertEqual(GameType.availableCases.count, 48)
             XCTAssertTrue(GameType.astronomy.isAvailableOnCurrentOS)
         } else {
-            XCTAssertEqual(GameType.availableCases.count, 45)
+            XCTAssertEqual(GameType.availableCases.count, 47)
             XCTAssertFalse(GameType.astronomy.isAvailableOnCurrentOS)
         }
         let ios15NewGames: [GameType] = [
@@ -616,7 +616,7 @@ final class QuestionGeneratorTests: XCTestCase {
             .reverseFlags, .trueFalseBlitz, .colorMatching,
             .sortNumbers, .scienceSequences, .historicalTimelines,
             .earTraining, .audioMorse, .spokenMath,
-            .irregularVerbs
+            .irregularVerbs, .worldRivers, .riverShapes
         ]
         for game in ios15NewGames {
             XCTAssertTrue(game.isAvailableOnCurrentOS, "\(game) must be available on iOS 15.6+")
@@ -629,7 +629,8 @@ final class QuestionGeneratorTests: XCTestCase {
         XCTAssertTrue(GameType.audioMorse.suppressesBackgroundMusic)
         XCTAssertTrue(GameType.spokenMath.suppressesBackgroundMusic)
         XCTAssertFalse(GameType.addition.suppressesBackgroundMusic)
-        XCTAssertEqual(StreakTracker.shared.maxStreakDays, GameType.availableCases.count)
+        XCTAssertEqual(StreakTracker.shared.maxStreakDays, GameCategory.totalStreakDays)
+        XCTAssertGreaterThanOrEqual(GameCategory.totalStreakDays, GameCategory.minimumStreakDays)
         XCTAssertEqual(StoreKitService.shared.goldStarsLimit, GameType.availableCases.count * 6)
     }
 
@@ -1296,6 +1297,215 @@ final class QuestionGeneratorTests: XCTestCase {
             XCTAssertEqual(session.count, 15)
             XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Irregular verbs session should have 15 distinct verbs at \(level)")
         }
+    }
+
+    // MARK: - 40. World Rivers (47) & River Shapes (48)
+    func testWorldRiversAndRiverShapesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let rivers = gen.allRiverItems
+        XCTAssertEqual(rivers.count, 96)
+        XCTAssertEqual(Set(rivers.map { $0.key }).count, 96)
+        XCTAssertEqual(Set(rivers.map { $0.shapeKey }).count, 96)
+        XCTAssertEqual(Set(rivers.map { $0.shapeAssetName }).count, 96)
+
+        XCTAssertEqual(GameType.worldRivers.progressCategory, .worldRivers)
+        XCTAssertEqual(GameType.riverShapes.progressCategory, .riverShapes)
+        XCTAssertFalse(GameType.worldRivers.requiresIOS16)
+        XCTAssertFalse(GameType.riverShapes.requiresIOS16)
+        XCTAssertEqual(GameType.worldRivers.categoryColor, GameType.flags.categoryColor)
+        XCTAssertEqual(GameType.worldRivers.categoryColor, GameType.capitals.categoryColor)
+        XCTAssertEqual(GameType.riverShapes.categoryColor, GameType.flags.categoryColor)
+
+        let allCountriesSet = Set(gen.allCountries)
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        let riverKeySet = Set(rivers.map { $0.key })
+
+        for body in WaterBody.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((body.names[lang] ?? "").isEmpty, "Missing \(lang) name for WaterBody.\(body.rawValue)")
+            }
+        }
+
+        for river in rivers {
+            XCTAssertTrue(allCountriesSet.contains(river.sourceCountry), "Source country '\(river.sourceCountry)' missing in allCountries for \(river.key)")
+            XCTAssertFalse(river.countries.isEmpty, "Empty countries list for \(river.key)")
+            for c in river.countries {
+                XCTAssertTrue(allCountriesSet.contains(c), "Country '\(c)' missing in allCountries for \(river.key)")
+            }
+            for lang in requiredLangs {
+                XCTAssertFalse((river.names[lang] ?? "").isEmpty, "Missing \(lang) name for \(river.key)")
+            }
+            if case .river(let parentKey) = river.mouth {
+                XCTAssertTrue(riverKeySet.contains(parentKey), "Parent river '\(parentKey)' missing for \(river.key)")
+                XCTAssertNotEqual(parentKey, river.key, "River \(river.key) cannot flow into itself")
+            }
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .worldRivers, level: level).count, 16)
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .riverShapes, level: level).count, 16)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .worldRivers, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for worldRivers at \(level)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+                if case .multiSelect(let correctIndices) = q.interactionMode {
+                    XCTAssertTrue((1...4).contains(correctIndices.count), "Expected 1..4 correct indices for \(q.itemKey)")
+                    XCTAssertTrue(correctIndices.allSatisfy { (0..<4).contains($0) })
+                    if let river = gen.riverByKey(q.itemKey),
+                       q.subtext == NSLocalizedString("prompt_river_select_countries", comment: "") {
+                        let validNames = Set(river.countries.map { gen.localizedCountryName(for: $0).lowercased() })
+                        for idx in 0..<4 {
+                            let optLower = q.options[idx].lowercased()
+                            XCTAssertEqual(correctIndices.contains(idx), validNames.contains(optLower), "Mismatch for \(river.key) option \(q.options[idx])")
+                        }
+                    } else if let river = gen.riverByKey(q.itemKey),
+                              q.subtext == NSLocalizedString("prompt_river_select_tributaries", comment: "") {
+                        let validTribs = Set(gen.localizedTributaryNames(for: river).map { $0.lowercased() })
+                        for idx in 0..<4 {
+                            let optLower = q.options[idx].lowercased()
+                            if !correctIndices.contains(idx) {
+                                XCTAssertFalse(validTribs.contains(optLower), "Tributary \(q.options[idx]) leaked as decoy for \(river.key)")
+                            }
+                        }
+                    }
+                } else {
+                    XCTAssertTrue((0..<4).contains(q.correctIndex))
+                }
+            }
+
+            let riversSession = gen.generateGameQuestions(gameType: .worldRivers, level: level, playerID: "test_rivers", count: 15)
+            XCTAssertEqual(riversSession.count, 15)
+            XCTAssertEqual(Set(riversSession.map { $0.itemKey }).count, 15)
+
+            for _ in 0..<25 {
+                let q = gen.generateQuestion(gameType: .riverShapes, level: level)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4)
+                XCTAssertTrue((0..<4).contains(q.correctIndex))
+                XCTAssertNotNil(q.flagImageName)
+                XCTAssertFalse(q.promptImageIsTemplate)
+            }
+
+            let shapesSession = gen.generateGameQuestions(gameType: .riverShapes, level: level, playerID: "test_river_shapes", count: 15)
+            XCTAssertEqual(shapesSession.count, 15)
+            XCTAssertEqual(Set(shapesSession.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 41. Game Categories
+    func testGameCategoriesCoverAllGamesAndColors() throws {
+        let allGames = GameType.allCases
+        let grouped = Dictionary(grouping: allGames, by: \.category)
+
+        XCTAssertEqual(allGames.count, 48, "Expected 48 GameType cases")
+        XCTAssertEqual(grouped.values.flatMap { $0 }.count, allGames.count, "All games must map to a single category with no duplicates")
+        XCTAssertEqual(Set(grouped.keys), Set(GameCategory.allCases), "Every GameCategory must have at least one game")
+
+        for category in GameCategory.allCases {
+            XCTAssertFalse(category.title.isEmpty, "Category title should not be empty for \(category.rawValue)")
+            XCTAssertFalse(category.systemIcon.isEmpty, "Category icon should not be empty for \(category.rawValue)")
+            XCTAssertGreaterThanOrEqual(grouped[category]?.count ?? 0, 1, "Category \(category.rawValue) should contain at least 1 game")
+        }
+
+        for game in allGames {
+            XCTAssertEqual(game.categoryColor, game.category.color, "categoryColor should match category.color for \(game)")
+        }
+    }
+
+    // MARK: - 42. Category Progression & Proportional Day Unlocks
+    func testCategoryProgressionAndProportionalDayUnlocks() throws {
+        // Exact user example: maxDays = 30
+        let days30 = (0..<30).map { GameCategory.requiredDayForMedium(gameIndexInCategory: $0, categoryCount: 30, maxDays: 30) }
+        XCTAssertEqual(days30, Array(1...30))
+
+        let days10 = (0..<10).map { GameCategory.requiredDayForMedium(gameIndexInCategory: $0, categoryCount: 10, maxDays: 30) }
+        XCTAssertEqual(days10, [3, 6, 9, 12, 15, 18, 21, 24, 27, 30])
+
+        let days2 = (0..<2).map { GameCategory.requiredDayForMedium(gameIndexInCategory: $0, categoryCount: 2, maxDays: 30) }
+        XCTAssertEqual(days2, [15, 30])
+
+        // Check unlockedMediumCount consistency against schedule for live categories
+        let maxDays = GameCategory.totalStreakDays
+        XCTAssertEqual(maxDays, max(30, GameCategory.maxCategoryGameCount))
+
+        for category in GameCategory.allCases {
+            let schedule = category.mediumSchedule(maxDays: maxDays)
+            XCTAssertFalse(schedule.isEmpty)
+            XCTAssertEqual(schedule.last?.requiredDay, maxDays, "Last game in \(category.rawValue) should unlock on day \(maxDays)")
+
+            let days = schedule.map(\.requiredDay)
+            for idx in 1..<days.count {
+                XCTAssertGreaterThan(days[idx], days[idx - 1], "Unlock days must strictly increase for \(category.rawValue)")
+            }
+
+            for d in 0...maxDays {
+                let expected = schedule.filter { $0.requiredDay <= d }.count
+                XCTAssertEqual(category.unlockedMediumCount(forDay: d, maxDays: maxDays), expected)
+            }
+        }
+
+        // Mastery tier boundaries
+        XCTAssertEqual(CategoryMasteryTier.tier(earned: 0, total: 12), .none)
+        XCTAssertEqual(CategoryMasteryTier.tier(earned: 2, total: 12), .none)
+        XCTAssertEqual(CategoryMasteryTier.tier(earned: 3, total: 12), .bronze)
+        XCTAssertEqual(CategoryMasteryTier.tier(earned: 6, total: 12), .silver)
+        XCTAssertEqual(CategoryMasteryTier.tier(earned: 9, total: 12), .gold)
+        XCTAssertEqual(CategoryMasteryTier.tier(earned: 12, total: 12), .master)
+
+        // Aggregate schedule checks across all categories
+        XCTAssertEqual(GameCategory.totalUnlockedMediumCount(forDay: 0, maxDays: maxDays), 0)
+        XCTAssertEqual(GameCategory.totalUnlockedMediumCount(forDay: maxDays, maxDays: maxDays), GameType.availableCases.count)
+        let firstUpcoming = GameCategory.nextUpcomingMediumUnlock(afterDay: 0, maxDays: maxDays)
+        let expectedFirstDay = GameCategory.requiredDayForMedium(
+            gameIndexInCategory: 0,
+            categoryCount: GameCategory.maxCategoryGameCount,
+            maxDays: maxDays
+        )
+        XCTAssertEqual(firstUpcoming?.day, expectedFirstDay)
+        XCTAssertEqual(firstUpcoming?.games, GameCategory.allMediumUnlocks(onDay: expectedFirstDay, maxDays: maxDays))
+        XCTAssertNil(GameCategory.nextUpcomingMediumUnlock(afterDay: maxDays, maxDays: maxDays))
+
+        // GameItem purchase gating for lock reasons
+        let dayLocked = GameItem(
+            id: "1_2",
+            gameType: .addition,
+            level: .medium,
+            requiredGoldStars: 14,
+            requiredSilverStars: 0,
+            requiredStreakDay: 3,
+            categoryGoldStars: 14,
+            currentStreakDay: 1,
+            status: .locked,
+            lockReason: .requiresStreakDay
+        )
+        XCTAssertTrue(dayLocked.isPurchaseGated)
+
+        let starLocked = GameItem(
+            id: "1_1",
+            gameType: .addition,
+            level: .easy,
+            requiredGoldStars: 3,
+            requiredSilverStars: 0,
+            requiredStreakDay: 0,
+            categoryGoldStars: 1,
+            currentStreakDay: 1,
+            status: .locked,
+            lockReason: .notEnoughStars
+        )
+        XCTAssertFalse(starLocked.isPurchaseGated)
+
+        let subLocked = GameItem(
+            id: "1_3",
+            gameType: .addition,
+            level: .hard,
+            requiredGoldStars: 0,
+            requiredSilverStars: 0,
+            status: .locked,
+            lockReason: .requiresSubscription
+        )
+        XCTAssertTrue(subLocked.isPurchaseGated)
     }
 }
 

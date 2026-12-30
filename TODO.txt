@@ -16,4 +16,5 @@ Fractions
 New idea: weights. You see some weights with figures. You need to select which one is the heaviest (or oposite), based on logic of those weights.
 
 
-
+TODO:
+- allow reset one game's progress (like we want to play flags from beginning)

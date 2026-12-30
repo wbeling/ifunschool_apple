@@ -1,20 +1,14 @@
 import SwiftUI
 import GameKit
 
-struct ProfileView<TopHeader: View>: View {
+struct ProfileView: View {
     @StateObject private var profileManager = ProfileManager.shared
     @ObservedObject private var gcPresenter = GameCenterPresenter.shared
     private let scoreStorage = ScoreStorage.shared
 
-    let topHeader: TopHeader
-
     @State private var selectedLeaderboardID: String? = nil
     @State private var isShowingLeaderboard: Bool = false
     @State private var refreshTrigger: Bool = false
-
-    init(@ViewBuilder topHeader: () -> TopHeader) {
-        self.topHeader = topHeader()
-    }
 
     private var currentGoldStars: Int {
         _ = refreshTrigger
@@ -39,8 +33,6 @@ struct ProfileView<TopHeader: View>: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                topHeader
-
                 VStack(alignment: .leading, spacing: 20) {
                     Text(LocalizedStringKey("nav_profile"))
                         .font(.title2.bold())
@@ -265,11 +257,5 @@ struct ProfileView<TopHeader: View>: View {
             )
         }
         .buttonStyle(FunActionButtonStyle(scaleOnFocus: false)) //  
-    }
-}
-
-extension ProfileView where TopHeader == EmptyView {
-    init() {
-        self.init(topHeader: { EmptyView() })
     }
 }

@@ -764,6 +764,10 @@ class QuestionGenerator {
             return generateSpokenMath(level: level, maxTime: time)
         case .irregularVerbs:
             return generateIrregularVerbs(level: level, maxTime: time)
+        case .worldRivers:
+            return generateWorldRivers(level: level, maxTime: time)
+        case .riverShapes:
+            return generateRiverShapes(level: level, maxTime: time)
         }
     }
 
@@ -3710,6 +3714,10 @@ class QuestionGenerator {
             return audioMorsePool(for: level).map { $0.key }
         } else if gameType == .irregularVerbs {
             return irregularVerbsPool(for: level).map { $0.key }
+        } else if gameType == .worldRivers {
+            return worldRiversPool(for: level).map { $0.key }
+        } else if gameType == .riverShapes {
+            return riverShapesPool(for: level).map { $0.shapeKey }
         }
         return []
     }
@@ -3826,6 +3834,12 @@ class QuestionGenerator {
         case .irregularVerbs:
             let selected = selectPrioritizedItems(irregularVerbsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeIrregularVerbQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .worldRivers:
+            let selected = selectPrioritizedItems(worldRiversPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeWorldRiverQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .riverShapes:
+            let selected = selectPrioritizedItems(riverShapesPool(for: level), keyForItem: { $0.shapeKey }, playerID: playerID, count: count)
+            return selected.map { makeRiverShapeQuestion(from: $0, level: level, maxTime: maxTime) }
         case .addition, .subtraction, .multiplication, .division:
             if level == .beginner || level == .easy {
                 return generateMathProgressQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)

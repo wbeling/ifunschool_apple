@@ -78,10 +78,9 @@ struct ProgressDetailItem: Identifiable {
     var isTrafficSign: Bool = false
 }
 
-struct ProgressGridView<TopHeader: View>: View {
+struct ProgressGridView: View {
     @Binding var selectedCategory: ProgressCategory
     @Binding var selectedFilter: ProgressFilter
-    let topHeader: TopHeader
     @ObservedObject private var signPackManager = TrafficSignPackManager.shared
     @State private var refreshTrigger: Bool = false
     @State private var selectedDetailItem: ProgressDetailItem? = nil
@@ -96,12 +95,10 @@ struct ProgressGridView<TopHeader: View>: View {
 
     init(
         selectedCategory: Binding<ProgressCategory>,
-        selectedFilter: Binding<ProgressFilter> = .constant(.all),
-        @ViewBuilder topHeader: () -> TopHeader
+        selectedFilter: Binding<ProgressFilter> = .constant(.all)
     ) {
         self._selectedCategory = selectedCategory
         self._selectedFilter = selectedFilter
-        self.topHeader = topHeader()
     }
 
     var body: some View {
@@ -109,8 +106,6 @@ struct ProgressGridView<TopHeader: View>: View {
             #if os(tvOS)
             ScrollView {
                 VStack(spacing: 0) {
-                    topHeader
-
                     VStack(spacing: 12) {
                         categoryChipsBar
                             .focusSection()
@@ -299,6 +294,8 @@ struct ProgressGridView<TopHeader: View>: View {
         case .earTraining: return "ear.fill"
         case .audioMorse: return "dot.radiowaves.left.and.right"
         case .irregularVerbs: return "text.book.closed.fill"
+        case .worldRivers: return "drop.fill"
+        case .riverShapes: return "point.topleft.down.curvedto.point.bottomright.up"
         }
     }
 
@@ -344,6 +341,8 @@ struct ProgressGridView<TopHeader: View>: View {
         var hideEqualsPrefix: Bool = false
         var audioPrompt: AudioPrompt? = nil
         var detailItems: [String]? = nil
+        var detailImageAssetName: String? = nil
+        var detailSubtitle: String? = nil
     }
 
     private var allFlagsItems: [FlagProgressItem] {
@@ -688,6 +687,59 @@ struct ProgressGridView<TopHeader: View>: View {
                     hideEqualsPrefix: true
                 )
             }
+        } else if selectedCategory == .worldRivers || selectedCategory == .riverShapes {
+            let isShapes = (selectedCategory == .riverShapes)
+            return generator.allRiverItems.map { river in
+                let itemKey = isShapes ? river.shapeKey : river.key
+                let status = dict[itemKey]?.status ?? .notAsked
+                let riverName = generator.localizedRiverName(for: river)
+                let mouthName = generator.localizedRiverMouth(for: river)
+                let regionName = generator.localizedRiverRegion(for: river.region)
+                let lengthText = String(format: NSLocalizedString("river_length_format", comment: "~%d km"), river.lengthKm)
+                let localizedCountries = river.countries.map { generator.localizedCountryName(for: $0) }
+                let tributaries = generator.localizedTributaryNames(for: river)
+
+                var details: [String] = []
+                if river.isSourceUnambiguous {
+                    details.append(String(
+                        format: NSLocalizedString("river_detail_source", comment: "Starts in: %@"),
+                        generator.localizedCountryName(for: river.sourceCountry)
+                    ))
+                } else {
+                    details.append(String(
+                        format: NSLocalizedString("river_detail_source_approx", comment: "Headwaters: %@"),
+                        generator.localizedCountryName(for: river.sourceCountry)
+                    ))
+                }
+                details.append(String(
+                    format: NSLocalizedString("river_detail_mouth", comment: "Flows into: %@"),
+                    mouthName
+                ))
+                details.append(String(
+                    format: NSLocalizedString("river_detail_countries", comment: "Countries (%d): %@"),
+                    river.countries.count,
+                    localizedCountries.joined(separator: ", ")
+                ))
+                if !tributaries.isEmpty {
+                    details.append(String(
+                        format: NSLocalizedString("river_detail_tributaries", comment: "Major tributaries: %@"),
+                        tributaries.joined(separator: ", ")
+                    ))
+                }
+
+                return MathProgressItem(
+                    key: itemKey,
+                    expression: riverName,
+                    resultStr: isShapes ? riverName : mouthName,
+                    status: status,
+                    imageAssetName: isShapes ? river.shapeAssetName : nil,
+                    imageIsTemplate: false,
+                    hideEqualsPrefix: true,
+                    detailItems: details,
+                    detailImageAssetName: river.shapeAssetName,
+                    detailSubtitle: "\(regionName) · \(lengthText)"
+                )
+            }
         }
 
         let keys: [String]
@@ -1019,15 +1071,16 @@ struct ProgressGridView<TopHeader: View>: View {
                 ? item.resultStr
                 : "= \(item.resultStr)"
             let hasDetailItems = !(item.detailItems?.isEmpty ?? true)
-            let isVisualAssetOnly = (item.imageAssetName != nil && selectedCategory != .analogClock && selectedCategory != .countrySilhouettes)
+            let isRiverCategory = (selectedCategory == .worldRivers || selectedCategory == .riverShapes)
+            let isVisualAssetOnly = (item.imageAssetName != nil && selectedCategory != .analogClock && selectedCategory != .countrySilhouettes && !isRiverCategory)
             selectedDetailItem = ProgressDetailItem(
                 id: item.key,
                 categoryTitle: selectedCategory.title,
                 status: item.status,
                 primaryText: isVisualAssetOnly ? item.resultStr : item.expression,
-                secondaryText: (isVisualAssetOnly || hasDetailItems) ? "" : cleanResult,
+                secondaryText: item.detailSubtitle ?? ((isVisualAssetOnly || hasDetailItems) ? "" : cleanResult),
                 badgeText: item.swatchHex,
-                imageAssetName: item.imageAssetName,
+                imageAssetName: item.detailImageAssetName ?? item.imageAssetName,
                 imageIsTemplate: item.imageIsTemplate,
                 symbolName: item.symbolName,
                 symbolColor: item.symbolColor,
@@ -1473,19 +1526,6 @@ private struct ProgressDetailSheetView: View {
             red: Double((int >> 16) & 0xFF) / 255.0,
             green: Double((int >> 8) & 0xFF) / 255.0,
             blue: Double(int & 0xFF) / 255.0
-        )
-    }
-}
-
-extension ProgressGridView where TopHeader == EmptyView {
-    init(
-        selectedCategory: Binding<ProgressCategory>,
-        selectedFilter: Binding<ProgressFilter> = .constant(.all)
-    ) {
-        self.init(
-            selectedCategory: selectedCategory,
-            selectedFilter: selectedFilter,
-            topHeader: { EmptyView() }
         )
     }
 }

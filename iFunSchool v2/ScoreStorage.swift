@@ -177,26 +177,23 @@ class ScoreStorage {
     }
 
     var totalGoldStars: Int {
-        scoresDict.values.filter { $0.topStars == 5 }.count
+        scoresDict.values.filter { $0.topStars >= 5 }.count
+    }
+
+    func goldStars(for category: GameCategory) -> Int {
+        scoresDict.values.filter { record in
+            record.topStars >= 5 && GameType(rawValue: record.gameType)?.category == category
+        }.count
     }
 
     @MainActor
     var effectiveGoldStars: Int {
-        let raw = totalGoldStars
-        if StoreKitService.shared.isStarLimitUnlocked {
-            return raw
-        } else {
-            let totalGames = GameType.availableCases.count
-            let maxFreeStars = (totalGames - 1) + min(StreakTracker.shared.streakCount, totalGames)
-            return min(raw, maxFreeStars)
-        }
+        totalGoldStars
     }
 
     @MainActor
     var isStarLimitReached: Bool {
-        let totalGames = GameType.availableCases.count
-        let maxFreeStars = (totalGames - 1) + min(StreakTracker.shared.streakCount, totalGames)
-        return !StoreKitService.shared.isStarLimitUnlocked && totalGoldStars >= maxFreeStars
+        false
     }
 
     var totalSilverStars: Int {

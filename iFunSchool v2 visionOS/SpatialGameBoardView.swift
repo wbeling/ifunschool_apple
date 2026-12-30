@@ -119,14 +119,6 @@ struct SpatialGameBoardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
-            Text(viewModel.level.title)
-                .font(.headline.bold())
-                .padding(.horizontal, 16)
-                .padding(.vertical, 7)
-                .background(viewModel.level == .godlike ? Color.black : Color.secondary.opacity(0.22))
-                .foregroundColor(viewModel.level == .godlike ? .white : .primary)
-                .clipShape(Capsule())
-
             Spacer()
 
             HStack(spacing: 8) {
@@ -156,51 +148,25 @@ struct SpatialGameBoardView: View {
     }
 
     private var timerBar: some View {
-        VStack(spacing: 8) {
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.white.opacity(0.16))
-
-                    if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                        let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.purple)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                    } else {
-                        let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(timerColor)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                    }
-                }
-            }
-            .frame(height: 16)
-
-            HStack {
-                Text(
-                    viewModel.isMemoryPhase
-                    ? NSLocalizedString("game_memorize_phase", comment: "Memorize Phase")
-                    : (viewModel.isAwaitingInitialAudio
-                       ? NSLocalizedString("audio_listening", comment: "Listening...")
-                       : NSLocalizedString("game_time_left", comment: "Time Left"))
-                )
-                .font(.headline)
-                .foregroundColor(.secondary)
-
-                Spacer()
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.white.opacity(0.16))
 
                 if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                    Text(String(format: "%.1fs", viewModel.memoryPreviewCountdown))
-                        .font(.headline.bold().monospacedDigit())
-                        .foregroundColor(.purple)
+                    let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.purple)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
                 } else {
-                    Text(String(format: "%.1fs", viewModel.timeRemaining))
-                        .font(.headline.bold().monospacedDigit())
-                        .foregroundColor(viewModel.isAwaitingInitialAudio ? .indigo : timerColor)
+                    let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(timerColor)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
                 }
             }
         }
+        .frame(height: 16)
     }
 
     private var timerColor: Color {

@@ -83,20 +83,15 @@ struct SettingsQRCodeItem: Identifiable {
     let urlString: String
 }
 
-struct SettingsView<TopHeader: View>: View {
+struct SettingsView: View {
     @ObservedObject private var audioService = AudioService.shared
     @ObservedObject private var gcPresenter = GameCenterPresenter.shared
     @ObservedObject private var signPackManager = TrafficSignPackManager.shared
     @Environment(\.openURL) private var openURL
-    let topHeader: TopHeader
     @State private var activeGameCenterSheet: GameCenterSheetType? = nil
     @State private var isShowingStore: Bool = false
     @State private var activeQRCodeItem: SettingsQRCodeItem? = nil
     @State private var pendingRemoveRegion: TrafficSignRegion? = nil
-
-    init(@ViewBuilder topHeader: () -> TopHeader) {
-        self.topHeader = topHeader()
-    }
 
     private let appStoreReviewURL = URL(string: "https://apps.apple.com/app/id422855012?action=write-review")!
     private let websiteURL = URL(string: "https://beling.pl")!
@@ -170,8 +165,6 @@ struct SettingsView<TopHeader: View>: View {
     private var settingsMainContent: some View {
         ScrollView {
             VStack(spacing: 0) {
-                topHeader
-
                 VStack(alignment: .leading, spacing: 24) {
                     Text(LocalizedStringKey("nav_settings"))
                         .font(.title2.bold())
@@ -823,12 +816,6 @@ struct SettingsView<TopHeader: View>: View {
                 .accessibilityLabel(LocalizedStringKey("traffic_signs_remove_action"))
             }
         }
-    }
-}
-
-extension SettingsView where TopHeader == EmptyView {
-    init() {
-        self.init(topHeader: { EmptyView() })
     }
 }
 

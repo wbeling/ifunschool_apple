@@ -8,11 +8,220 @@
 
 import SwiftUI
 
+// MARK: - Category Filter Chip Bar
+struct GameCategoryChipBar: View {
+    let selectedCategory: GameCategory?
+    let horizontalPadding: CGFloat
+    let onSelect: (GameCategory?) -> Void
+
+    private func chipId(for category: GameCategory?) -> String {
+        category?.rawValue ?? "all"
+    }
+
+    var body: some View {
+        ScrollViewReader { scrollProxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    // "All" chip
+                    Button(action: { onSelect(nil) }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "square.grid.2x2.fill")
+                                .font(.subheadline)
+                            Text(LocalizedStringKey("category_all"))
+                                .font(.subheadline.bold())
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(selectedCategory == nil ? Color.blue : Color.secondary.opacity(0.12))
+                        .foregroundColor(selectedCategory == nil ? .white : .primary)
+                        .cornerRadius(20)
+                    }
+                    .buttonStyle(FunActionButtonStyle(cornerRadius: 20))
+                    .id(chipId(for: nil))
+                    .accessibilityIdentifier("category_chip_all")
+
+                    ForEach(GameCategory.allCases) { category in
+                        let isSelected = (selectedCategory == category)
+                        Button(action: { onSelect(category) }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: category.systemIcon)
+                                    .font(.subheadline)
+                                    .foregroundColor(isSelected ? .white : category.color)
+                                Text(category.title)
+                                    .font(.subheadline.bold())
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(isSelected ? category.color : Color.secondary.opacity(0.12))
+                            .foregroundColor(isSelected ? .white : .primary)
+                            .cornerRadius(20)
+                        }
+                        .buttonStyle(FunActionButtonStyle(cornerRadius: 20))
+                        .id(chipId(for: category))
+                        .accessibilityIdentifier("category_chip_\(category.rawValue)")
+                    }
+                }
+                .padding(.horizontal, horizontalPadding)
+                .padding(.vertical, 6)
+            }
+            .onChange(of: selectedCategory) { newCategory in
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    scrollProxy.scrollTo(chipId(for: newCategory), anchor: .center)
+                }
+            }
+        }
+        #if os(tvOS)
+        .focusSection()
+        #endif
+    }
+}
+
+// MARK: - Category Section Header
+struct GameCategorySectionHeader: View {
+    let category: GameCategory
+    let itemCount: Int
+    let earnedGoldStars: Int?
+    let totalGoldStars: Int?
+    let isCollapsed: Bool
+    let isCollapsible: Bool
+    let onToggleCollapse: () -> Void
+
+    private var iconSize: CGFloat {
+        #if os(tvOS)
+        return 48
+        #else
+        return 32
+        #endif
+    }
+
+    private var headerContent: some View {
+        let earned = earnedGoldStars ?? 0
+        let total = totalGoldStars ?? 0
+        let masteryTier = CategoryMasteryTier.tier(earned: earned, total: total)
+        let progress: CGFloat = total > 0 ? CGFloat(min(1.0, Double(earned) / Double(total))) : 0
+
+        return VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 9)
+                        .fill(category.color.opacity(0.16))
+                        .frame(width: iconSize, height: iconSize)
+
+                    Image(systemName: category.systemIcon)
+                        .font(iconFont)
+                        .foregroundColor(category.color)
+                }
+
+                Text(category.title)
+                    .font(titleFont)
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                Text("\(itemCount)")
+                    .font(.caption.bold())
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color.secondary.opacity(0.12)))
+
+                if let iconName = masteryTier.iconName, let tierTitle = masteryTier.title {
+                    HStack(spacing: 3) {
+                        Image(systemName: iconName)
+                            .font(.caption2.bold())
+                        Text(tierTitle)
+                            .font(.caption2.bold())
+                            .lineLimit(1)
+                    }
+                    .foregroundColor(masteryTier == .master ? .orange : masteryTier.color)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(masteryTier.color.opacity(masteryTier == .master ? 0.22 : 0.16)))
+                }
+
+                Spacer(minLength: 8)
+
+                if total > 0 {
+                    HStack(spacing: 3) {
+                        Image(systemName: "star.circle.fill")
+                            .font(.caption)
+                            .foregroundColor(.yellow)
+                        Text("\(earned)/\(total)")
+                            .font(.caption.bold())
+                            .foregroundColor(.secondary)
+                    }
+                }
+
+                if isCollapsible {
+                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                        .font(.subheadline.bold())
+                        .foregroundColor(.secondary)
+                        .padding(.trailing, 2)
+                }
+            }
+
+            if total > 0 {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.secondary.opacity(0.14))
+                        Capsule()
+                            .fill(masteryTier == .master ? Color.yellow : category.color)
+                            .frame(width: progress > 0 ? max(4, geo.size.width * progress) : 0)
+                    }
+                }
+                .frame(height: 4)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(FunColors.bgColor2.opacity(0.75))
+        .cornerRadius(14)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(category.color.opacity(0.22), lineWidth: 1)
+        )
+        .contentShape(Rectangle())
+    }
+
+    private var iconFont: Font {
+        #if os(tvOS)
+        return .title3.bold()
+        #else
+        return .subheadline.bold()
+        #endif
+    }
+
+    private var titleFont: Font {
+        #if os(tvOS)
+        return .title2.bold()
+        #else
+        return .title3.bold()
+        #endif
+    }
+
+    var body: some View {
+        if isCollapsible {
+            Button(action: onToggleCollapse) {
+                headerContent
+            }
+            .buttonStyle(FunRowButtonStyle())
+            .accessibilityIdentifier("category_header_\(category.rawValue)")
+        } else {
+            headerContent
+                .accessibilityIdentifier("category_header_\(category.rawValue)")
+        }
+    }
+}
+
 struct GameGridView<Header: View>: View {
-    let groups: [GameGroup]
+    let sections: [GameCategorySection]
+    let selectedCategory: GameCategory?
     let expandedGameType: GameType?
     let totalGoldStars: Int
     @Binding var scrollToGameType: GameType?
+    let isCategoryCollapsed: (GameCategory) -> Bool
+    let onToggleCategoryCollapse: (GameCategory) -> Void
     let onToggleExpand: (GameType) -> Void
     let onPlay: (GameItem) -> Void
     let onOpenStore: () -> Void
@@ -20,20 +229,26 @@ struct GameGridView<Header: View>: View {
     let header: Header
 
     init(
-        groups: [GameGroup],
+        sections: [GameCategorySection],
+        selectedCategory: GameCategory?,
         expandedGameType: GameType?,
         totalGoldStars: Int,
         scrollToGameType: Binding<GameType?>,
+        isCategoryCollapsed: @escaping (GameCategory) -> Bool,
+        onToggleCategoryCollapse: @escaping (GameCategory) -> Void,
         onToggleExpand: @escaping (GameType) -> Void,
         onPlay: @escaping (GameItem) -> Void,
         onOpenStore: @escaping () -> Void,
         onShowProgressGrid: @escaping (ProgressCategory) -> Void,
         @ViewBuilder header: () -> Header
     ) {
-        self.groups = groups
+        self.sections = sections
+        self.selectedCategory = selectedCategory
         self.expandedGameType = expandedGameType
         self.totalGoldStars = totalGoldStars
         self._scrollToGameType = scrollToGameType
+        self.isCategoryCollapsed = isCategoryCollapsed
+        self.onToggleCategoryCollapse = onToggleCategoryCollapse
         self.onToggleExpand = onToggleExpand
         self.onPlay = onPlay
         self.onOpenStore = onOpenStore
@@ -46,6 +261,17 @@ struct GameGridView<Header: View>: View {
     #endif
     @FocusState private var focusedExpandedItemId: String?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var containerWidth: CGFloat = 0
+
+    private var defaultContainerWidth: CGFloat {
+        #if os(tvOS)
+        return 1920
+        #elseif os(iOS)
+        return 390
+        #else
+        return 900
+        #endif
+    }
 
     private var horizontalPadding: CGFloat {
         #if os(tvOS)
@@ -71,117 +297,162 @@ struct GameGridView<Header: View>: View {
         #endif
     }
 
+    private var sectionSpacing: CGFloat {
+        #if os(tvOS)
+        return 32
+        #else
+        return 22
+        #endif
+    }
+
     var body: some View {
-        GeometryReader { proxy in
-            let colCount = columnCount(for: proxy.size.width)
-            let rows = chunkedGroups(groups, size: colCount)
-            let useCompactRowLayout = shouldUseCompactRowLayout(for: proxy.size.width)
+        let effectiveWidth = containerWidth > 0 ? containerWidth : defaultContainerWidth
+        let colCount = columnCount(for: effectiveWidth)
+        let useCompactRowLayout = shouldUseCompactRowLayout(for: effectiveWidth)
 
-            ScrollViewReader { scrollProxy in
-                ScrollView {
-                    VStack(spacing: 0) {
-                        header
+        ScrollViewReader { scrollProxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    header
 
-                        LazyVStack(spacing: rowSpacing) {
-                        ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, rowGroups in
-                            VStack(spacing: 12) {
-                                HStack(alignment: .top, spacing: colSpacing) {
-                                    ForEach(rowGroups) { group in
-                                        GameGridTileView(
-                                            group: group,
-                                            isExpanded: expandedGameType == group.gameType,
-                                            onTap: {
-                                                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-                                                    onToggleExpand(group.gameType)
-                                                }
-                                            }
-                                        )
-                                        .frame(maxWidth: .infinity)
-                                        .id("grid_tile_\(group.gameType.rawValue)")
-                                        #if os(tvOS)
-                                        .focused($focusedTileType, equals: group.gameType)
-                                        #endif
-                                    }
+                    LazyVStack(spacing: sectionSpacing) {
+                        ForEach(sections) { section in
+                            let collapsed = isCategoryCollapsed(section.category)
+                            let rows = chunkedGroups(section.groups, size: colCount)
 
-                                    // Pad incomplete last row so all grid cells share equal width
-                                    if rowGroups.count < colCount {
-                                        ForEach(0..<(colCount - rowGroups.count), id: \.self) { _ in
-                                            Color.clear
-                                                .frame(maxWidth: .infinity)
+                            VStack(spacing: rowSpacing) {
+                                GameCategorySectionHeader(
+                                    category: section.category,
+                                    itemCount: section.groups.count,
+                                    earnedGoldStars: section.earnedGoldStars,
+                                    totalGoldStars: section.totalPossibleGoldStars,
+                                    isCollapsed: collapsed,
+                                    isCollapsible: selectedCategory == nil,
+                                    onToggleCollapse: {
+                                        withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+                                            onToggleCategoryCollapse(section.category)
                                         }
                                     }
-                                }
+                                )
 
-                                if let expandedGroup = rowGroups.first(where: { $0.gameType == expandedGameType }) {
-                                    GameGridExpandedDetailView(
-                                        group: expandedGroup,
-                                        totalGoldStars: totalGoldStars,
-                                        isCompactRowLayout: useCompactRowLayout,
-                                        focusedExpandedItemId: $focusedExpandedItemId,
-                                        onClose: {
-                                            #if os(tvOS)
-                                            let closingType = expandedGroup.gameType
-                                            #endif
-                                            withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-                                                onToggleExpand(expandedGroup.gameType)
+                                if !collapsed {
+                                    ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, rowGroups in
+                                        VStack(spacing: 12) {
+                                            HStack(alignment: .top, spacing: colSpacing) {
+                                                ForEach(rowGroups) { group in
+                                                    GameGridTileView(
+                                                        group: group,
+                                                        isExpanded: expandedGameType == group.gameType,
+                                                        onTap: {
+                                                            withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                                                                onToggleExpand(group.gameType)
+                                                            }
+                                                        }
+                                                    )
+                                                    .frame(maxWidth: .infinity)
+                                                    .id("grid_tile_\(group.gameType.rawValue)")
+                                                    #if os(tvOS)
+                                                    .focused($focusedTileType, equals: group.gameType)
+                                                    #endif
+                                                }
+
+                                                // Pad incomplete last row so all grid cells share equal width
+                                                if rowGroups.count < colCount {
+                                                    ForEach(0..<(colCount - rowGroups.count), id: \.self) { _ in
+                                                        Color.clear
+                                                            .frame(maxWidth: .infinity)
+                                                    }
+                                                }
                                             }
-                                            #if os(tvOS)
-                                            DispatchQueue.main.async {
-                                                focusedTileType = closingType
+
+                                            if let expandedGroup = rowGroups.first(where: { $0.gameType == expandedGameType }) {
+                                                GameGridExpandedDetailView(
+                                                    group: expandedGroup,
+                                                    totalGoldStars: totalGoldStars,
+                                                    isCompactRowLayout: useCompactRowLayout,
+                                                    focusedExpandedItemId: $focusedExpandedItemId,
+                                                    onClose: {
+                                                        #if os(tvOS)
+                                                        let closingType = expandedGroup.gameType
+                                                        #endif
+                                                        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                                                            onToggleExpand(expandedGroup.gameType)
+                                                        }
+                                                        #if os(tvOS)
+                                                        DispatchQueue.main.async {
+                                                            focusedTileType = closingType
+                                                        }
+                                                        #endif
+                                                    },
+                                                    onPlay: onPlay,
+                                                    onOpenStore: onOpenStore,
+                                                    onShowProgressGrid: onShowProgressGrid
+                                                )
+                                                .id("grid_expanded_\(expandedGroup.gameType.rawValue)")
+                                                .transition(.opacity.combined(with: .move(edge: .top)))
                                             }
-                                            #endif
-                                        },
-                                        onPlay: onPlay,
-                                        onOpenStore: onOpenStore,
-                                        onShowProgressGrid: onShowProgressGrid
-                                    )
-                                    .id("grid_expanded_\(expandedGroup.gameType.rawValue)")
-                                    .transition(.opacity.combined(with: .move(edge: .top)))
+                                        }
+                                        .id("grid_row_\(section.category.rawValue)_\(rowIndex)")
+                                    }
                                 }
                             }
-                            .id("grid_row_\(rowIndex)")
+                            .id("category_section_\(section.category.rawValue)")
+                            #if os(tvOS)
+                            .focusSection()
+                            #endif
                         }
-                        }
-                        .padding(.horizontal, horizontalPadding)
-                        .padding(.top, 12)
-                        .padding(.bottom, 24)
                     }
+                    .padding(.horizontal, horizontalPadding)
+                    .padding(.top, 12)
+                    .padding(.bottom, 24)
                 }
-                // we need to support iOS 16.7
-                .onChange(of: expandedGameType) { newType in
-                    guard let newType = newType else { return }
+            }
+            // we need to support iOS 16.7
+            .onChange(of: expandedGameType) { newType in
+                guard let newType = newType else { return }
+                #if os(tvOS)
+                let firstItemId = sections
+                    .flatMap(\.groups)
+                    .first(where: { $0.gameType == newType })?
+                    .levels
+                    .first(where: { $0.hasGridActionButton })?
+                    .id
+                #endif
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        scrollProxy.scrollTo("grid_expanded_\(newType.rawValue)", anchor: .center)
+                    }
                     #if os(tvOS)
-                    let firstItemId = groups
-                        .first(where: { $0.gameType == newType })?
-                        .levels
-                        .first(where: { $0.hasGridActionButton })?
-                        .id
-                    #endif
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            scrollProxy.scrollTo("grid_expanded_\(newType.rawValue)", anchor: .center)
-                        }
-                        #if os(tvOS)
-                        if let firstItemId = firstItemId, expandedGameType == newType {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                                if expandedGameType == newType {
-                                    focusedExpandedItemId = firstItemId
-                                }
+                    if let firstItemId = firstItemId, expandedGameType == newType {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                            if expandedGameType == newType {
+                                focusedExpandedItemId = firstItemId
                             }
                         }
-                        #endif
                     }
+                    #endif
                 }
-                // we need to support iOS 16.7
-                .onChange(of: scrollToGameType) { targetType in
-                    guard let targetType = targetType else { return }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            scrollProxy.scrollTo("grid_expanded_\(targetType.rawValue)", anchor: .center)
-                        }
-                        scrollToGameType = nil
+            }
+            // we need to support iOS 16.7
+            .onChange(of: scrollToGameType) { targetType in
+                guard let targetType = targetType else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        scrollProxy.scrollTo("grid_expanded_\(targetType.rawValue)", anchor: .center)
                     }
+                    scrollToGameType = nil
                 }
+            }
+        }
+        .background(
+            GeometryReader { proxy in
+                Color.clear
+                    .preference(key: GameGridWidthPreferenceKey.self, value: proxy.size.width)
+            }
+        )
+        .onPreferenceChange(GameGridWidthPreferenceKey.self) { width in
+            if width > 0 && abs(width - containerWidth) > 0.5 {
+                containerWidth = width
             }
         }
     }
@@ -229,13 +500,6 @@ struct GameGridTileView: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
-    private var displayBadgeLevel: GameLevel {
-        if group.highestStarUnlockedLevel == .ultimate && group.isGodlikeUnlocked {
-            return .godlike
-        }
-        return group.highestStarUnlockedLevel
-    }
-
     private var iconSize: CGFloat {
         #if os(tvOS)
         return 112
@@ -255,7 +519,7 @@ struct GameGridTileView: View {
     var body: some View {
         Button(action: onTap) {
             VStack(spacing: 8) {
-                // Game Icon + optional Godlike Crown indicator
+                // Game Icon + optional Gold-Star Crown indicator
                 ZStack(alignment: .topTrailing) {
                     ZStack {
                         CategoryIconBackground(
@@ -269,13 +533,18 @@ struct GameGridTileView: View {
                             .foregroundColor(.white)
                     }
 
-                    if group.isGodlikeUnlocked {
+                    if let crownLevel = group.highestGoldStarLevel {
                         Image(systemName: "crown.fill")
-                            .font(.system(size: godlikeBadgeIconSize, weight: .bold))
-                            .foregroundColor(.yellow)
-                            .padding(godlikeBadgePadding)
-                            .background(Circle().fill(Color.black))
-                            .overlay(Circle().stroke(Color.yellow.opacity(0.8), lineWidth: 1))
+                            .font(.system(size: crownBadgeIconSize, weight: .bold))
+                            .foregroundColor(crownLevel == .godlike ? .yellow : .white)
+                            .padding(crownBadgePadding)
+                            .background(Circle().fill(crownLevel.badgeColor))
+                            .overlay(
+                                Circle().stroke(
+                                    crownLevel == .godlike ? Color.yellow.opacity(0.85) : FunColors.bgColor2,
+                                    lineWidth: crownBadgeBorderWidth
+                                )
+                            )
                             .offset(x: 6, y: -6)
                     }
                 }
@@ -289,21 +558,6 @@ struct GameGridTileView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
                     .frame(height: titleHeight, alignment: .center)
-
-                // Highest Unlocked Level Badge
-                Text(displayBadgeLevel.title)
-                    .font(badgeFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(badgeBackgroundColor(for: displayBadgeLevel))
-                    .foregroundColor(badgeForegroundColor(for: displayBadgeLevel))
-                    .cornerRadius(6)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6)
-                            .stroke(displayBadgeLevel == .godlike && colorScheme == .dark ? Color.yellow.opacity(0.6) : Color.clear, lineWidth: 1)
-                    )
 
                 // 6-Segment Mini Difficulty Indicator
                 HStack(spacing: 3) {
@@ -376,7 +630,7 @@ struct GameGridTileView: View {
         return .title2
     }
 
-    private var godlikeBadgeIconSize: CGFloat {
+    private var crownBadgeIconSize: CGFloat {
         #if os(tvOS)
         return 14
         #else
@@ -384,11 +638,19 @@ struct GameGridTileView: View {
         #endif
     }
 
-    private var godlikeBadgePadding: CGFloat {
+    private var crownBadgePadding: CGFloat {
         #if os(tvOS)
         return 6
         #else
         return 4
+        #endif
+    }
+
+    private var crownBadgeBorderWidth: CGFloat {
+        #if os(tvOS)
+        return 2
+        #else
+        return 1.5
         #endif
     }
 
@@ -406,28 +668,6 @@ struct GameGridTileView: View {
         #else
         return 34
         #endif
-    }
-
-    private var badgeFont: Font {
-        #if os(tvOS)
-        return .caption.bold()
-        #else
-        return .caption2.bold()
-        #endif
-    }
-
-    private func badgeBackgroundColor(for level: GameLevel) -> Color {
-        if level == .godlike {
-            return colorScheme == .dark ? Color(white: 0.18) : Color.black
-        }
-        return level.badgeColor.opacity(0.16)
-    }
-
-    private func badgeForegroundColor(for level: GameLevel) -> Color {
-        if level == .godlike {
-            return .white
-        }
-        return level.badgeColor
     }
 }
 
@@ -656,9 +896,9 @@ private struct GameGridDifficultyRow: View {
             }
         } else {
             HStack(spacing: 6) {
-                Image(systemName: "lock.fill")
+                Image(systemName: lockIconName)
                     .font(.caption)
-                    .foregroundColor(.red)
+                    .foregroundColor(lockIconColor)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(lockReasonDescription)
@@ -666,8 +906,8 @@ private struct GameGridDifficultyRow: View {
                         .foregroundColor(.secondary)
                         .lineLimit(2)
 
-                    if item.level != .godlike && item.requiredGoldStars > 0 {
-                        Text("\(totalGoldStars) / \(item.requiredGoldStars)")
+                    if let progressText = lockProgressText {
+                        Text(progressText)
                             .font(.caption2.bold())
                             .foregroundColor(.orange)
                     }
@@ -698,19 +938,19 @@ private struct GameGridDifficultyRow: View {
             }
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "lock.fill")
+                Image(systemName: lockIconName)
                     .font(.caption)
-                    .foregroundColor(.red)
+                    .foregroundColor(lockIconColor)
 
                 Text(lockReasonDescription)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                if item.level != .godlike && item.requiredGoldStars > 0 {
+                if let progressText = lockProgressText {
                     Spacer(minLength: 8)
 
-                    Text("\(totalGoldStars) / \(item.requiredGoldStars)")
+                    Text(progressText)
                         .font(.caption2.bold())
                         .foregroundColor(.orange)
                         .fixedSize()
@@ -790,14 +1030,41 @@ private struct GameGridDifficultyRow: View {
         item.isGridPurchaseGated
     }
 
+    private var lockIconName: String {
+        item.lockReason == .requiresStreakDay ? "calendar" : "lock.fill"
+    }
+
+    private var lockIconColor: Color {
+        item.lockReason == .requiresStreakDay ? .orange : .red
+    }
+
+    private var lockProgressText: String? {
+        if item.lockReason == .requiresStreakDay {
+            let fmt = NSLocalizedString("lock_day_progress_format", comment: "Day %d / %d")
+            return String(format: fmt, item.currentStreakDay, item.requiredStreakDay)
+        }
+        if item.level != .godlike && item.requiredGoldStars > 0 && item.lockReason == .notEnoughStars {
+            let starsPart = "\(item.categoryGoldStars) / \(item.requiredGoldStars)"
+            if item.level == .medium && item.requiredStreakDay > item.currentStreakDay {
+                let dayFmt = NSLocalizedString("lock_day_progress_format", comment: "Day %d / %d")
+                return starsPart + " • " + String(format: dayFmt, item.currentStreakDay, item.requiredStreakDay)
+            }
+            return starsPart
+        }
+        return nil
+    }
+
     private var lockReasonDescription: String {
-        if item.level == .godlike && (item.lockReason == .requiresPurchase || item.lockReason == .godlikeLocked) {
+        if item.lockReason == .requiresStreakDay {
+            let formatStr = NSLocalizedString("lock_requires_day_msg", comment: "Unlocks on Day %d")
+            return String(format: formatStr, item.requiredStreakDay)
+        } else if item.level == .godlike && (item.lockReason == .requiresPurchase || item.lockReason == .godlikeLocked) {
             return NSLocalizedString("lock_reason_godlike", comment: "Unlock Godlike difficulty in Shop")
         } else if item.lockReason == .requiresPurchase || item.lockReason == .requiresSubscription {
-            return NSLocalizedString("lock_reason_requires_purchase_msg", comment: "Unlock star limit in Shop")
+            return NSLocalizedString("lock_reason_requires_purchase_msg", comment: "Unlock in Shop")
         } else if item.requiredGoldStars > 0 {
-            let formatStr = NSLocalizedString("lock_stars_req_msg", comment: "Requires %d stars")
-            return String(format: formatStr, item.requiredGoldStars)
+            let formatStr = NSLocalizedString("lock_category_stars_req_msg", comment: "Requires %d stars in %@")
+            return String(format: formatStr, item.requiredGoldStars, item.gameType.category.title)
         } else {
             return NSLocalizedString("lock_reason_not_enough_stars", comment: "Collect more stars")
         }
@@ -908,20 +1175,26 @@ private struct CategoryIconBackground: View {
 
 extension GameGridView where Header == EmptyView {
     init(
-        groups: [GameGroup],
+        sections: [GameCategorySection],
+        selectedCategory: GameCategory?,
         expandedGameType: GameType?,
         totalGoldStars: Int,
         scrollToGameType: Binding<GameType?>,
+        isCategoryCollapsed: @escaping (GameCategory) -> Bool,
+        onToggleCategoryCollapse: @escaping (GameCategory) -> Void,
         onToggleExpand: @escaping (GameType) -> Void,
         onPlay: @escaping (GameItem) -> Void,
         onOpenStore: @escaping () -> Void,
         onShowProgressGrid: @escaping (ProgressCategory) -> Void
     ) {
         self.init(
-            groups: groups,
+            sections: sections,
+            selectedCategory: selectedCategory,
             expandedGameType: expandedGameType,
             totalGoldStars: totalGoldStars,
             scrollToGameType: scrollToGameType,
+            isCategoryCollapsed: isCategoryCollapsed,
+            onToggleCategoryCollapse: onToggleCategoryCollapse,
             onToggleExpand: onToggleExpand,
             onPlay: onPlay,
             onOpenStore: onOpenStore,
@@ -941,13 +1214,24 @@ private extension GameItem {
     }
 }
 
+private struct GameGridWidthPreferenceKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 #Preview("GameGridView") {
     let sampleViewModel = GameListViewModel()
     return GameGridView(
-        groups: sampleViewModel.gameGroups,
+        sections: sampleViewModel.categorizedGameGroups,
+        selectedCategory: nil,
         expandedGameType: .addition,
         totalGoldStars: sampleViewModel.totalGoldStars,
         scrollToGameType: .constant(nil),
+        isCategoryCollapsed: { _ in false },
+        onToggleCategoryCollapse: { _ in },
         onToggleExpand: { _ in },
         onPlay: { _ in },
         onOpenStore: {},

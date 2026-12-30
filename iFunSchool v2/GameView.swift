@@ -104,16 +104,13 @@ struct GameView: View {
 
     private var standardGamePlayContent: some View {
         VStack(spacing: 0) {
-            // Header Bar (Quit, Game Title, Round Info)
+            // Header Bar (Quit, Progress & Score, Game Title)
             headerBar
-
-            // Question Progress & Score Bar
-            questionProgressBar
-                .padding(.vertical, 12)
 
             // Question Countdown Timer Bar
             timerProgressBar
                 .padding(.horizontal, 16)
+                .padding(.top, 4)
                 .padding(.bottom, 16)
 
             // Main Question Card
@@ -207,16 +204,6 @@ struct GameView: View {
                 .minimumScaleFactor(0.75)
                 .foregroundColor(.primary)
 
-            Text(viewModel.level.title)
-                .font(.caption2.bold())
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(viewModel.level == .godlike ? Color.black : Color.secondary.opacity(0.15))
-                .foregroundColor(viewModel.level == .godlike ? Color.white : Color.secondary)
-                .cornerRadius(6)
-
             Spacer(minLength: 8)
 
             HStack(spacing: 4) {
@@ -252,55 +239,34 @@ struct GameView: View {
     }
 
     private var compactLandscapeTimerBar: some View {
-        HStack(spacing: 10) {
-            if viewModel.isMemoryPhase {
-                Text(NSLocalizedString("game_memorize_phase", comment: "Memorize Phase"))
-                    .font(.caption2.bold())
-                    .foregroundColor(.purple)
-                    .lineLimit(1)
-            }
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.gray.opacity(0.2))
 
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
+                if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
+                    let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.gray.opacity(0.2))
-
-                    if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                        let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.purple)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                            .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
-                    } else {
-                        let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(timerColor)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                            .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
-                    }
+                        .fill(Color.purple)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
+                } else {
+                    let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(timerColor)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
                 }
             }
-            .frame(height: 8)
-
-            if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                Text(String(format: "%.1fs", viewModel.memoryPreviewCountdown))
-                    .font(.caption2.bold().monospacedDigit())
-                    .foregroundColor(.purple)
-                    .fixedSize()
-            } else {
-                Text(String(format: "%.1fs", viewModel.timeRemaining))
-                    .font(.caption2.bold().monospacedDigit())
-                    .foregroundColor(timerColor)
-                    .fixedSize()
-            }
         }
+        .frame(height: 8)
         .padding(.bottom, 10)
     }
 
     // MARK: - Header Bar
     private var headerBar: some View {
         VStack(spacing: 4) {
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 8) {
                 Button(action: {
                     showAbortAlert = true
                 }) {
@@ -309,22 +275,44 @@ struct GameView: View {
                             .font(.headline)
                         Text(LocalizedStringKey("btn_quit"))
                             .font(.body)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .foregroundColor(.red)
                 }
                 .buttonStyle(FunHeaderButtonStyle())
 
-                Spacer()
+                Spacer(minLength: 8)
 
-                Text(viewModel.level.title)
-                    .font(headerLevelFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                HStack(spacing: 8) {
+                    // Question Counter
+                    HStack(spacing: 5) {
+                        Image(systemName: "number.circle.fill")
+                            .foregroundColor(.blue)
+                        Text("\(viewModel.currentQuestionIndex) / \(viewModel.totalQuestions)")
+                            .font(progressCounterFont.monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(viewModel.level == .godlike ? Color.black : Color.secondary.opacity(0.15))
-                    .foregroundColor(viewModel.level == .godlike ? Color.white : Color.secondary)
-                    .cornerRadius(8)
+                    .padding(.vertical, 5)
+                    .background(Color.blue.opacity(0.1))
+                    .cornerRadius(12)
+
+                    // Total Score
+                    HStack(spacing: 5) {
+                        Image(systemName: "star.fill")
+                            .foregroundColor(.orange)
+                        Text("\(Int(viewModel.gameScore)) pts")
+                            .font(progressCounterFont.weight(.bold).monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.orange.opacity(0.1))
+                    .cornerRadius(12)
+                }
             }
 
             Text(viewModel.gameType.title)
@@ -338,94 +326,31 @@ struct GameView: View {
         .padding(.vertical, 8)
     }
 
-    // MARK: - Question Progress & Score Bar
-    private var questionProgressBar: some View {
-        HStack {
-            // Question Counter
-            HStack(spacing: 6) {
-                Image(systemName: "number.circle.fill")
-                    .foregroundColor(.blue)
-                Text("\(viewModel.currentQuestionIndex) / \(viewModel.totalQuestions)")
-                    .font(progressCounterFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Color.blue.opacity(0.1))
-            .cornerRadius(12)
-
-            Spacer()
-
-            // Total Score
-            HStack(spacing: 6) {
-                Image(systemName: "star.fill")
-                    .foregroundColor(.orange)
-                Text("\(Int(viewModel.gameScore)) pts")
-                    .font(progressCounterFont.weight(.bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Color.orange.opacity(0.1))
-            .cornerRadius(12)
-        }
-        .padding(.horizontal, 16)
-    }
-
     // MARK: - Timer Bar
     private var timerProgressBar: some View {
-        VStack(spacing: 4) {
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.gray.opacity(0.2))
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.gray.opacity(0.2))
 
-                    if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                        // Memory Grid Preview Countdown
-                        let ratio = viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0)
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(Color.purple)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                            .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
-                    } else {
-                        // Question Timer Countdown
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(timerColor)
-                            .frame(width: geometry.size.width * CGFloat(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime)))
-                            .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
-                    }
-                }
-            }
-            .frame(height: 10)
-
-            HStack {
-                Text(
-                    viewModel.isMemoryPhase
-                    ? NSLocalizedString("game_memorize_phase", comment: "Memorize Phase")
-                    : (viewModel.isAwaitingInitialAudio
-                       ? NSLocalizedString("audio_listening", comment: "Listening...")
-                       : NSLocalizedString("game_time_left", comment: "Time Left"))
-                )
-                    .font(timerLabelFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundColor(.secondary)
-                Spacer()
                 if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                    Text(String(format: "%.1fs", viewModel.memoryPreviewCountdown))
-                        .font(timerLabelFont.bold())
-                        .lineLimit(1)
-                        .foregroundColor(.purple)
+                    // Memory Grid Preview Countdown
+                    let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.purple)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
                 } else {
-                    Text(String(format: "%.1fs", viewModel.timeRemaining))
-                        .font(timerLabelFont.bold())
-                        .lineLimit(1)
-                        .foregroundColor(viewModel.isAwaitingInitialAudio ? .indigo : timerColor)
+                    // Question Timer Countdown
+                    let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(timerColor)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
                 }
             }
         }
+        .frame(height: 10)
     }
 
     private var timerColor: Color {
@@ -1900,14 +1825,6 @@ struct GameView: View {
         #endif
     }
 
-    private var headerLevelFont: Font {
-        #if os(tvOS)
-        return .body.bold()
-        #else
-        return .caption.bold()
-        #endif
-    }
-
     private var progressCounterFont: Font {
         #if os(tvOS)
         return .title3.weight(.semibold)
@@ -1915,14 +1832,6 @@ struct GameView: View {
         return .body.weight(.semibold)
         #else
         return isIPad ? .body.weight(.semibold) : .subheadline.weight(.semibold)
-        #endif
-    }
-
-    private var timerLabelFont: Font {
-        #if os(tvOS)
-        return .subheadline
-        #else
-        return .caption2
         #endif
     }
 }

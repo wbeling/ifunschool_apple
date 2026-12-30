@@ -74,14 +74,6 @@ struct WatchGameView: View {
                 .padding(.vertical, 2)
                 .background(Color.blue.opacity(0.18))
                 .cornerRadius(6)
-
-            Spacer()
-
-            Text(viewModel.level.title)
-                .font(.caption2.weight(.semibold))
-                .foregroundColor(viewModel.level.badgeColor)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
         }
     }
 
