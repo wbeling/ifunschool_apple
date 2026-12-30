@@ -7,7 +7,7 @@ struct WatchGameListView: View {
         NavigationStack {
             List {
                 Section {
-                    Picker("Difficulty", selection: $selectedLevel) {
+                    Picker(NSLocalizedString("label_difficulty", comment: "Difficulty"), selection: $selectedLevel) {
                         ForEach(GameLevel.watchOSLevels) { level in
                             Text(level.title)
                                 .tag(level)
@@ -16,7 +16,7 @@ struct WatchGameListView: View {
                     .pickerStyle(.navigationLink)
                 }
 
-                Section("Math") {
+                Section(GameCategory.math.title) {
                     ForEach(GameType.watchOSMathGames) { gameType in
                         gameNavigationLink(for: gameType)
                     }
@@ -28,7 +28,7 @@ struct WatchGameListView: View {
                     }
                 }
 
-                Section("Memory") {
+                Section(GameCategory.memory.title) {
                     ForEach(GameType.watchOSMemoryGames) { gameType in
                         gameNavigationLink(for: gameType)
                     }
