@@ -71,6 +71,25 @@ struct GameView: View {
 
     // MARK: - Game Gameplay Content
     private var gamePlayContent: some View {
+        GeometryReader { proxy in
+            if isCompactLandscape(for: proxy.size) {
+                compactLandscapeGamePlayContent(size: proxy.size)
+            } else {
+                standardGamePlayContent
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+        }
+    }
+
+    private func isCompactLandscape(for size: CGSize) -> Bool {
+        #if os(tvOS)
+        return false
+        #else
+        return size.width > size.height && size.height < 580
+        #endif
+    }
+
+    private var standardGamePlayContent: some View {
         VStack(spacing: 0) {
             // Header Bar (Quit, Game Title, Round Info)
             headerBar
@@ -102,6 +121,167 @@ struct GameView: View {
             Spacer(minLength: 24)
         }
         .padding(.horizontal, 16)
+    }
+
+    private func compactLandscapeGamePlayContent(size: CGSize) -> some View {
+        let horizontalInset: CGFloat = 16
+        let topChromeHeight: CGFloat = 68
+        let bottomInset: CGFloat = 10
+        let bodyWidth = max(200, size.width - horizontalInset * 2)
+        let bodyHeight = max(160, size.height - topChromeHeight - bottomInset)
+
+        return VStack(spacing: 0) {
+            compactLandscapeHeaderBar
+
+            compactLandscapeTimerBar
+
+            if let question = viewModel.currentQuestion {
+                if viewModel.isMemoryPhase, let gridItems = question.memoryGridItems, !gridItems.isEmpty {
+                    // During memory grid preview, use full width so all tiles fit comfortably
+                    questionCard(
+                        question: question,
+                        isCompactLandscape: true,
+                        availableBodySize: CGSize(width: bodyWidth, height: bodyHeight)
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    // Side-by-side split: Question on the left, 2x2 answers on the right
+                    HStack(spacing: 14) {
+                        questionCard(
+                            question: question,
+                            isCompactLandscape: true,
+                            availableBodySize: CGSize(
+                                width: max(120, (bodyWidth - 14) * 0.5),
+                                height: bodyHeight
+                            )
+                        )
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                        answerGrid(question: question, isCompactLandscape: true)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                Spacer()
+            }
+        }
+        .padding(.horizontal, horizontalInset)
+        .padding(.bottom, bottomInset)
+        .frame(width: size.width, height: size.height, alignment: .top)
+    }
+
+    private var compactLandscapeHeaderBar: some View {
+        HStack(spacing: 8) {
+            Button(action: {
+                showAbortAlert = true
+            }) {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left")
+                        .font(.subheadline.bold())
+                    Text(LocalizedStringKey("btn_quit"))
+                        .font(.subheadline)
+                        .lineLimit(1)
+                }
+                .fixedSize()
+                .foregroundColor(.red)
+            }
+            .buttonStyle(FunHeaderButtonStyle())
+
+            Text(viewModel.gameType.title)
+                .font(.subheadline.bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .foregroundColor(.primary)
+
+            Text(viewModel.level.title)
+                .font(.caption2.bold())
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(viewModel.level == .godlike ? Color.black : Color.secondary.opacity(0.15))
+                .foregroundColor(viewModel.level == .godlike ? Color.white : Color.secondary)
+                .cornerRadius(6)
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 4) {
+                Image(systemName: "number.circle.fill")
+                    .font(.caption)
+                    .foregroundColor(.blue)
+                Text("\(viewModel.currentQuestionIndex) / \(viewModel.totalQuestions)")
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color.blue.opacity(0.1))
+            .cornerRadius(10)
+
+            HStack(spacing: 4) {
+                Image(systemName: "star.fill")
+                    .font(.caption)
+                    .foregroundColor(.orange)
+                Text("\(Int(viewModel.gameScore)) pts")
+                    .font(.caption.weight(.bold))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color.orange.opacity(0.1))
+            .cornerRadius(10)
+        }
+        .padding(.top, 6)
+        .padding(.bottom, 4)
+    }
+
+    private var compactLandscapeTimerBar: some View {
+        HStack(spacing: 10) {
+            if viewModel.isMemoryPhase {
+                Text(NSLocalizedString("game_memorize_phase", comment: "Memorize Phase"))
+                    .font(.caption2.bold())
+                    .foregroundColor(.purple)
+                    .lineLimit(1)
+            }
+
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color.gray.opacity(0.2))
+
+                    if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
+                        let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color.purple)
+                            .frame(width: geometry.size.width * CGFloat(ratio))
+                            .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
+                    } else {
+                        let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(timerColor)
+                            .frame(width: geometry.size.width * CGFloat(ratio))
+                            .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
+                    }
+                }
+            }
+            .frame(height: 8)
+
+            if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
+                Text(String(format: "%.1fs", viewModel.memoryPreviewCountdown))
+                    .font(.caption2.bold().monospacedDigit())
+                    .foregroundColor(.purple)
+                    .fixedSize()
+            } else {
+                Text(String(format: "%.1fs", viewModel.timeRemaining))
+                    .font(.caption2.bold().monospacedDigit())
+                    .foregroundColor(timerColor)
+                    .fixedSize()
+            }
+        }
+        .padding(.bottom, 10)
     }
 
     // MARK: - Header Bar
@@ -241,55 +421,102 @@ struct GameView: View {
     }
 
     // MARK: - Question Card
-    private func questionCard(question: Question) -> some View {
-        VStack(spacing: 16) {
+    private func questionCard(
+        question: Question,
+        isCompactLandscape: Bool = false,
+        availableBodySize: CGSize? = nil
+    ) -> some View {
+        let effectiveFlagMaxHeight: CGFloat = {
+            if isCompactLandscape, let bodySize = availableBodySize {
+                return min(max(flagMaxHeight, 160), max(88, bodySize.height - 68))
+            }
+            return flagMaxHeight
+        }()
+        let effectiveFlagMaxWidth: CGFloat = {
+            if isCompactLandscape, let bodySize = availableBodySize {
+                return min(flagMaxWidth, max(120, bodySize.width - 36))
+            }
+            return flagMaxWidth
+        }()
+
+        return VStack(spacing: isCompactLandscape ? 10 : 16) {
             if viewModel.isMemoryPhase {
                 if let gridItems = question.memoryGridItems, !gridItems.isEmpty {
                     // Memory Grid Preview Phase (Multiple shapes displayed at once)
-                    VStack(spacing: 14) {
+                    VStack(spacing: isCompactLandscape ? 8 : 14) {
                         HStack(spacing: 6) {
                             Image(systemName: "eye.fill")
-                                .font(bannerTitleFont)
+                                .font(isCompactLandscape ? .subheadline.bold() : bannerTitleFont)
                                 .foregroundColor(.purple)
                             Text(NSLocalizedString("game_try_to_remember", comment: "Try to remember:"))
-                                .font(bannerTitleFont)
+                                .font(isCompactLandscape ? .subheadline.bold() : bannerTitleFont)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                                 .foregroundColor(.purple)
                             Spacer()
                             Text(String(format: "%.1fs", viewModel.memoryPreviewCountdown))
-                                .font(bannerTitleFont)
+                                .font(isCompactLandscape ? .subheadline.bold().monospacedDigit() : bannerTitleFont)
                                 .lineLimit(1)
                                 .foregroundColor(.purple)
                         }
                         .padding(.horizontal, 8)
 
-                        let columns = [
-                            GridItem(.adaptive(minimum: memoryGridColumnRange.min, maximum: memoryGridColumnRange.max), spacing: 14)
-                        ]
+                        if isCompactLandscape, let bodySize = availableBodySize {
+                            let gridSpacing: CGFloat = 8
+                            let count = gridItems.count
+                            let colCount: Int = count <= 8 ? 4 : (count <= 18 ? 6 : 8)
+                            let rowCount = max(1, Int(ceil(Double(count) / Double(colCount))))
+                            let availW = max(120, bodySize.width - 32)
+                            let availH = max(80, bodySize.height - 64)
+                            let maxTileW = (availW - CGFloat(colCount - 1) * gridSpacing) / CGFloat(colCount)
+                            let maxTileH = (availH - CGFloat(rowCount - 1) * gridSpacing) / CGFloat(rowCount)
+                            let tileSize = max(32, min(maxTileW, maxTileH, memoryShapeTileSize))
+                            let iconSize = tileSize * 0.65
+                            let columns = Array(
+                                repeating: GridItem(.fixed(tileSize), spacing: gridSpacing),
+                                count: colCount
+                            )
 
-                        HStack {
-                            Spacer(minLength: 0)
-                            LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
+                            LazyVGrid(columns: columns, alignment: .center, spacing: gridSpacing) {
                                 ForEach(gridItems) { item in
                                     Image(systemName: item.shapeSymbol)
-                                        .font(.system(size: memoryShapeIconSize))
+                                        .font(.system(size: iconSize))
                                         .foregroundColor(colorFromName(item.colorName))
-                                        .frame(width: memoryShapeTileSize, height: memoryShapeTileSize)
+                                        .frame(width: tileSize, height: tileSize)
                                         .background(FunColors.bgColor3)
-                                        .cornerRadius(14)
+                                        .cornerRadius(min(14, tileSize * 0.2))
                                         .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
                                 }
                             }
-                            Spacer(minLength: 0)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else {
+                            let columns = [
+                                GridItem(.adaptive(minimum: memoryGridColumnRange.min, maximum: memoryGridColumnRange.max), spacing: 14)
+                            ]
+
+                            HStack {
+                                Spacer(minLength: 0)
+                                LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
+                                    ForEach(gridItems) { item in
+                                        Image(systemName: item.shapeSymbol)
+                                            .font(.system(size: memoryShapeIconSize))
+                                            .foregroundColor(colorFromName(item.colorName))
+                                            .frame(width: memoryShapeTileSize, height: memoryShapeTileSize)
+                                            .background(FunColors.bgColor3)
+                                            .cornerRadius(14)
+                                            .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
+                                    }
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.vertical, 8)
                         }
-                        .padding(.vertical, 8)
                     }
                 } else if let steps = question.memorySteps, !steps.isEmpty, viewModel.currentMemoryStepIndex < steps.count {
                     // Memory Sequential Steps (Addition, Subtraction, Operations)
                     let currentStepItem = steps[viewModel.currentMemoryStepIndex]
 
-                    VStack(spacing: 12) {
+                    VStack(spacing: isCompactLandscape ? 8 : 12) {
                         Text(question.subtext ?? NSLocalizedString("prompt_memory_math_subtext", comment: "Memorize operations:"))
                             .font(subtextFontSize)
                             .lineLimit(2)
@@ -302,6 +529,7 @@ struct GameView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.3)
                             .foregroundColor(.blue)
+                            .layoutPriority(1)
                             .transition(.scale.combined(with: .opacity))
                             .id("math_\(viewModel.currentMemoryStepIndex)")
 
@@ -311,7 +539,7 @@ struct GameView: View {
                             .minimumScaleFactor(0.7)
                             .foregroundColor(.secondary)
                     }
-                    .padding(.vertical, 12)
+                    .padding(.vertical, isCompactLandscape ? 4 : 12)
                 }
             } else {
                 // Post-Memory Question Prompt or Standard Question
@@ -326,13 +554,13 @@ struct GameView: View {
 
                 if let flagImageName = question.flagImageName {
                     // Real Flag Image Display
-                    VStack(spacing: 12) {
+                    VStack(spacing: isCompactLandscape ? 6 : 12) {
                         #if canImport(UIKit)
                         if let uiImage = UIImage(named: flagImageName) ?? UIImage(named: "\(flagImageName).png") {
                             Image(uiImage: uiImage)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(maxWidth: flagMaxWidth, maxHeight: flagMaxHeight)
+                                .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
                                 .cornerRadius(10)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10)
@@ -343,10 +571,10 @@ struct GameView: View {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
                                     .fill(Color.blue.opacity(0.1))
-                                    .frame(width: flagMaxWidth * 0.75, height: flagMaxHeight * 0.75)
+                                    .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
                                 
                                 Image(systemName: "flag.fill")
-                                    .font(.system(size: flagMaxHeight * 0.35))
+                                    .font(.system(size: effectiveFlagMaxHeight * 0.35))
                                     .foregroundColor(.blue)
                             }
                         }
@@ -355,7 +583,7 @@ struct GameView: View {
                             Image(nsImage: nsImage)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(maxWidth: flagMaxWidth, maxHeight: flagMaxHeight)
+                                .frame(maxWidth: effectiveFlagMaxWidth, maxHeight: effectiveFlagMaxHeight)
                                 .cornerRadius(10)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10)
@@ -366,10 +594,10 @@ struct GameView: View {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12)
                                     .fill(Color.blue.opacity(0.1))
-                                    .frame(width: flagMaxWidth * 0.75, height: flagMaxHeight * 0.75)
+                                    .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
                                 
                                 Image(systemName: "flag.fill")
-                                    .font(.system(size: flagMaxHeight * 0.35))
+                                    .font(.system(size: effectiveFlagMaxHeight * 0.35))
                                     .foregroundColor(.blue)
                             }
                         }
@@ -380,18 +608,19 @@ struct GameView: View {
                     // Formula or Question Prompt
                     Text(question.text)
                         .font(.system(size: questionTextMaxSize, weight: .bold, design: .rounded))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.25)
+                        .lineLimit(isCompactLandscape ? 3 : 2)
+                        .minimumScaleFactor(0.35)
                         .foregroundColor(.primary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, isCompactLandscape ? 4 : 8)
+                        .layoutPriority(1)
                 }
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 20)
-        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, maxHeight: isCompactLandscape ? .infinity : nil)
+        .padding(.vertical, isCompactLandscape ? 12 : 20)
+        .padding(.horizontal, isCompactLandscape ? 16 : 20)
         .background(FunColors.bgColor2)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
@@ -410,7 +639,7 @@ struct GameView: View {
     }
 
     // MARK: - Answer Grid (2x2 Grid)
-    private func answerGrid(question: Question) -> some View {
+    private func answerGrid(question: Question, isCompactLandscape: Bool = false) -> some View {
         let columns = [
             GridItem(.flexible(), spacing: 12),
             GridItem(.flexible(), spacing: 12)
@@ -424,44 +653,80 @@ struct GameView: View {
                         .scaleEffect(1.2)
                     Text(NSLocalizedString("game_memorize_grid_notice", comment: "Memorize grid"))
                         .font(subtextFontSize)
+                        .multilineTextAlignment(.center)
                         .foregroundColor(.secondary)
+                        .padding(.horizontal, 12)
                 }
-                .frame(maxWidth: .infinity, minHeight: answerButtonMinHeight * 2 + 12)
+                .frame(
+                    maxWidth: .infinity,
+                    minHeight: isCompactLandscape ? nil : answerButtonMinHeight * 2 + 12,
+                    maxHeight: isCompactLandscape ? .infinity : nil
+                )
                 .background(FunColors.bgColor2.opacity(0.6))
                 .cornerRadius(16)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, isCompactLandscape ? 0 : 8)
+            } else if isCompactLandscape {
+                let rowStarts = Array(stride(from: 0, to: question.options.count, by: 2))
+                VStack(spacing: 10) {
+                    ForEach(rowStarts, id: \.self) { rowStart in
+                        HStack(spacing: 10) {
+                            ForEach(rowStart..<min(rowStart + 2, question.options.count), id: \.self) { idx in
+                                answerOptionButton(
+                                    index: idx,
+                                    question: question,
+                                    isCompactLandscape: true
+                                )
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(0..<question.options.count, id: \.self) { idx in
-                        let optionText = question.options[idx]
-                        
-                        Button(action: {
-                            viewModel.selectAnswer(index: idx)
-                        }) {
-                            Text(optionText)
-                                .font(.system(size: answerOptionMaxSize, weight: .bold, design: .rounded))
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.25)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .foregroundColor(buttonTextColor(for: idx, question: question))
-                                .frame(maxWidth: .infinity, minHeight: answerButtonMinHeight)
-                                .background(buttonBackgroundColor(for: idx, question: question))
-                                .cornerRadius(14)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(buttonBorderColor(for: idx, question: question), lineWidth: 2)
-                                )
-                                .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
-                        }
-                        .buttonStyle(FunAnswerButtonStyle())
-                        .accessibilityIdentifier("btn_answer_\(idx)")
-                        .disabled(viewModel.isFeedbackShowing)
+                        answerOptionButton(
+                            index: idx,
+                            question: question,
+                            isCompactLandscape: false
+                        )
                     }
                 }
             }
         }
+    }
+
+    private func answerOptionButton(index idx: Int, question: Question, isCompactLandscape: Bool) -> some View {
+        let optionText = question.options[idx]
+        let optionFontSize = isCompactLandscape ? compactLandscapeAnswerOptionMaxSize : answerOptionMaxSize
+
+        return Button(action: {
+            viewModel.selectAnswer(index: idx)
+        }) {
+            Text(optionText)
+                .font(.system(size: optionFontSize, weight: .bold, design: .rounded))
+                .lineLimit(2)
+                .minimumScaleFactor(0.25)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .foregroundColor(buttonTextColor(for: idx, question: question))
+                .frame(
+                    maxWidth: .infinity,
+                    minHeight: isCompactLandscape ? nil : answerButtonMinHeight,
+                    maxHeight: isCompactLandscape ? .infinity : nil
+                )
+                .background(buttonBackgroundColor(for: idx, question: question))
+                .cornerRadius(14)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(buttonBorderColor(for: idx, question: question), lineWidth: 2)
+                )
+                .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
+        }
+        .buttonStyle(FunAnswerButtonStyle())
+        .accessibilityIdentifier("btn_answer_\(idx)")
+        .disabled(viewModel.isFeedbackShowing)
     }
 
     private func buttonBackgroundColor(for index: Int, question: Question) -> Color {
@@ -508,6 +773,18 @@ struct GameView: View {
 
     // MARK: - Game Over Summary View
     private var gameOverView: some View {
+        GeometryReader { proxy in
+            if isCompactLandscape(for: proxy.size) {
+                compactLandscapeGameOverView(size: proxy.size)
+            } else {
+                standardGameOverView
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+        }
+        .background(FunColors.bgColor.ignoresSafeArea())
+    }
+
+    private var standardGameOverView: some View {
         VStack(spacing: 24) {
             Spacer()
 
@@ -648,7 +925,153 @@ struct GameView: View {
             .padding(.bottom, 24)
         }
         .padding(.horizontal, 20)
-        .background(FunColors.bgColor.ignoresSafeArea())
+    }
+
+    private func compactLandscapeGameOverView(size: CGSize) -> some View {
+        HStack(spacing: 20) {
+            // Left: Stars, Title & Badges
+            VStack(spacing: 10) {
+                HStack(spacing: 6) {
+                    ForEach(1...5, id: \.self) { star in
+                        if star <= viewModel.earnedStars {
+                            if star == 5 {
+                                Image(systemName: "star.circle.fill")
+                                    .font(.system(size: 34))
+                                    .foregroundColor(.yellow)
+                            } else {
+                                Image(systemName: "star.fill")
+                                    .font(.system(size: 30))
+                                    .foregroundColor(.gray)
+                            }
+                        } else {
+                            Image(systemName: "star")
+                                .font(.system(size: 30))
+                                .foregroundColor(.gray.opacity(0.3))
+                        }
+                    }
+                }
+
+                Text(gameOverTitle)
+                    .font(.title.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+
+                if viewModel.isNewHighScore {
+                    HStack(spacing: 6) {
+                        Image(systemName: "crown.fill")
+                            .foregroundColor(.yellow)
+                        Text(NSLocalizedString("gameover_new_high_score", comment: "NEW HIGH SCORE!"))
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .foregroundColor(.yellow)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.yellow.opacity(0.15))
+                    .cornerRadius(16)
+                }
+
+                if !viewModel.newlyUnlockedAchievements.isEmpty {
+                    VStack(spacing: 3) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "trophy.fill")
+                                .foregroundColor(.orange)
+                            Text(NSLocalizedString("gameover_achievement_unlocked", comment: "Achievement Unlocked!"))
+                                .font(.caption.bold())
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .foregroundColor(.orange)
+                        }
+                        ForEach(viewModel.newlyUnlockedAchievements, id: \.self) { ach in
+                            Text(ach)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.orange.opacity(0.15))
+                    .cornerRadius(10)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            // Right: Score Details & Action Buttons
+            VStack(spacing: 12) {
+                VStack(spacing: 10) {
+                    HStack {
+                        Text(NSLocalizedString("gameover_final_score", comment: "Final Score"))
+                            .font(.subheadline)
+                        Spacer()
+                        Text("\(Int(viewModel.gameScore)) pts")
+                            .font(.headline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+
+                    Divider()
+
+                    HStack {
+                        Text(NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"))
+                            .font(.subheadline)
+                        Spacer()
+                        Text("\(viewModel.correctCount) / \(viewModel.totalQuestions)")
+                            .font(.subheadline.bold())
+                            .foregroundColor(.green)
+                    }
+
+                    HStack {
+                        Text(NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"))
+                            .font(.subheadline)
+                        Spacer()
+                        Text("\(viewModel.wrongCount)")
+                            .font(.subheadline.bold())
+                            .foregroundColor(.red)
+                    }
+                }
+                .padding(14)
+                .background(FunColors.bgColor2)
+                .cornerRadius(14)
+
+                HStack(spacing: 10) {
+                    Button(action: {
+                        viewModel.isGameOver = false
+                        viewModel.startNewGame()
+                    }) {
+                        Text(NSLocalizedString("gameover_play_again", comment: "Play Again"))
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(Color.blue)
+                            .cornerRadius(12)
+                    }
+                    .buttonStyle(FunActionButtonStyle(cornerRadius: 12))
+
+                    Button(action: {
+                        viewModel.isGameOver = false
+                        dismissView()
+                    }) {
+                        Text(NSLocalizedString("gameover_main_menu", comment: "Main Menu"))
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundColor(.blue)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(Color.blue.opacity(0.1))
+                            .cornerRadius(12)
+                    }
+                    .buttonStyle(FunActionButtonStyle(cornerRadius: 12))
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(width: size.width, height: size.height, alignment: .center)
     }
 
     private var gameOverTitle: String {
@@ -697,6 +1120,14 @@ struct GameView: View {
         return 38
         #else
         return isIPad ? 40 : 32
+        #endif
+    }
+
+    private var compactLandscapeAnswerOptionMaxSize: CGFloat {
+        #if os(macOS)
+        return 32
+        #else
+        return isIPad ? 34 : 28
         #endif
     }
 

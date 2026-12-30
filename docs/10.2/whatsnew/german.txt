@@ -1,0 +1,7 @@
+- neue Startbildschirm-Ansicht mit Symbolen (die Liste ist weiterhin verfügbar, wenn du sie nutzen möchtest)
+- neue Spiele hinzugefügt (insgesamt 21), alle mit Fortschrittsverfolgung:
+ * Römische Zahlen
+ * Potenzen & Wurzeln
+ * Brüche & Prozente
+ * Einheitenumrechnung
+ * Chemische Verbindungen

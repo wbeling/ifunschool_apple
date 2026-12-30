@@ -14,9 +14,17 @@ struct ContentView: View {
     @State private var selectedProgressCategory: ProgressCategory = .addition
     @State private var activeGameItem: GameItem? = nil
     @State private var scrollToGameId: String? = nil
+    @State private var scrollToGameType: GameType? = nil
+    @AppStorage("gameMenuDisplayMode") private var displayMode: GameMenuDisplayMode = .grid
+
+    private enum GameMenuDisplayMode: String {
+        case grid
+        case list
+    }
 
     private enum HeaderFocusItem: Hashable {
         case settings
+        case viewMode
         case progress
         case streak
         case profile
@@ -71,17 +79,27 @@ struct ContentView: View {
                     level: game.level,
                     onDismiss: {
                         let playedId = activeGameItem?.id
+                        let playedType = activeGameItem?.gameType
                         let playedLevel = activeGameItem?.level
                         withAnimation(.easeInOut(duration: 0.25)) {
                             activeGameItem = nil
                         }
-                        if let selLevel = viewModel.selectedLevel, let playedLevel = playedLevel, selLevel != playedLevel {
-                            viewModel.selectedLevel = playedLevel
-                        }
-                        if let playedId = playedId {
-                            viewModel.expandedGameId = playedId
-                            DispatchQueue.main.async {
-                                scrollToGameId = playedId
+                        if displayMode == .grid {
+                            if let playedType = playedType {
+                                viewModel.expandedGameType = playedType
+                                DispatchQueue.main.async {
+                                    scrollToGameType = playedType
+                                }
+                            }
+                        } else {
+                            if let selLevel = viewModel.selectedLevel, let playedLevel = playedLevel, selLevel != playedLevel {
+                                viewModel.selectedLevel = playedLevel
+                            }
+                            if let playedId = playedId {
+                                viewModel.expandedGameId = playedId
+                                DispatchQueue.main.async {
+                                    scrollToGameId = playedId
+                                }
                             }
                         }
                     }
@@ -140,50 +158,79 @@ struct ContentView: View {
             // App Navigation Header Bar
             appNavigationHeaderBar
 
-            // Horizontal Level Selector Bar
-            levelSelectorBar
-
-            // Games List
-            ScrollViewReader { scrollProxy in
-                ScrollView {
-                    LazyVStack(spacing: 12) {
-                        ForEach(viewModel.filteredGames) { game in
-                            GameRowView(
-                                game: game,
-                                isExpanded: viewModel.expandedGameId == game.id,
-                                rawGoldStars: viewModel.totalGoldStars,
-                                onTap: {
-                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                        viewModel.toggleExpand(gameId: game.id)
-                                    }
-                                },
-                                onPlay: {
-                                    if game.isUnlocked {
-                                        withAnimation(.easeInOut(duration: 0.25)) {
-                                            activeGameItem = game
-                                        }
-                                    } else if game.level >= .medium || game.level == .godlike || game.lockReason == .requiresPurchase {
-                                        isShowingStore = true
-                                    }
-                                },
-                                onShowProgressGrid: {
-                                    selectedProgressCategory = categoryForGameType(game.gameType)
-                                    isShowingProgressGrid = true
-                                }
-                            )
-                            .id(game.id)
+            if displayMode == .grid {
+                // Icon Grid Mode
+                GameGridView(
+                    groups: viewModel.gameGroups,
+                    expandedGameType: viewModel.expandedGameType,
+                    totalGoldStars: viewModel.totalGoldStars,
+                    scrollToGameType: $scrollToGameType,
+                    onToggleExpand: { gameType in
+                        viewModel.toggleGridExpand(gameType: gameType)
+                    },
+                    onPlay: { game in
+                        if game.isUnlocked {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                activeGameItem = game
+                            }
+                        } else if game.level >= .medium || game.level == .godlike || game.lockReason == .requiresPurchase {
+                            isShowingStore = true
                         }
+                    },
+                    onOpenStore: {
+                        isShowingStore = true
+                    },
+                    onShowProgressGrid: { category in
+                        selectedProgressCategory = category
+                        isShowingProgressGrid = true
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 24)
-                }
-                .onScrollTargetChange(of: scrollToGameId) { targetId in
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            scrollProxy.scrollTo(targetId, anchor: .center)
+                )
+            } else {
+                // Horizontal Level Selector Bar
+                levelSelectorBar
+
+                // Games List
+                ScrollViewReader { scrollProxy in
+                    ScrollView {
+                        LazyVStack(spacing: 12) {
+                            ForEach(viewModel.filteredGames) { game in
+                                GameRowView(
+                                    game: game,
+                                    isExpanded: viewModel.expandedGameId == game.id,
+                                    rawGoldStars: viewModel.totalGoldStars,
+                                    onTap: {
+                                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                            viewModel.toggleExpand(gameId: game.id)
+                                        }
+                                    },
+                                    onPlay: {
+                                        if game.isUnlocked {
+                                            withAnimation(.easeInOut(duration: 0.25)) {
+                                                activeGameItem = game
+                                            }
+                                        } else if game.level >= .medium || game.level == .godlike || game.lockReason == .requiresPurchase {
+                                            isShowingStore = true
+                                        }
+                                    },
+                                    onShowProgressGrid: {
+                                        selectedProgressCategory = categoryForGameType(game.gameType)
+                                        isShowingProgressGrid = true
+                                    }
+                                )
+                                .id(game.id)
+                            }
                         }
-                        scrollToGameId = nil
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                        .padding(.bottom, 24)
+                    }
+                    .onScrollTargetChange(of: scrollToGameId) { targetId in
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                scrollProxy.scrollTo(targetId, anchor: .center)
+                            }
+                            scrollToGameId = nil
+                        }
                     }
                 }
             }
@@ -259,7 +306,7 @@ struct ContentView: View {
             #endif
 
             HStack(spacing: 8) {
-                // Left side: always settings (gear)
+                // Left side: always settings (gear) + grid/list toggle
                 Button(action: {
                     isShowingSettings = true
                 }) {
@@ -269,6 +316,24 @@ struct ContentView: View {
                 }
                 .buttonStyle(FunHeaderButtonStyle())
                 .focused($headerFocus, equals: .settings)
+
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        displayMode = (displayMode == .grid) ? .list : .grid
+                    }
+                }) {
+                    Image(systemName: displayMode == .grid ? "list.bullet" : "square.grid.2x2.fill")
+                        .font(.title3)
+                        .foregroundColor(.purple)
+                }
+                .buttonStyle(FunHeaderButtonStyle())
+                .accessibilityLabel(
+                    displayMode == .grid
+                        ? LocalizedStringKey("view_mode_list")
+                        : LocalizedStringKey("view_mode_grid")
+                )
+                .accessibilityIdentifier("btn_toggle_view_mode")
+                .focused($headerFocus, equals: .viewMode)
 
                 if hasSpaceForFullBar {
                     Button(action: {
@@ -403,22 +468,34 @@ struct ContentView: View {
 
     // MARK: - Global Footer Bar
     private var globalFooterBar: some View {
-        ViewThatFits(in: .horizontal) {
-            // 1. Full Footer (with text labels) when enough horizontal space exists
-            footerContent(showLabels: true)
+        footerBarContent
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .background(.ultraThinMaterial)
+            .overlay(
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundColor(Color.gray.opacity(0.2)),
+                alignment: .top
+            )
+    }
 
-            // 2. Compact Footer (stars + number, total points only) when space is constrained
-            footerContent(showLabels: false)
+    @ViewBuilder
+    private var footerBarContent: some View {
+        if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            ViewThatFits(in: .horizontal) {
+                // 1. Full Footer (with text labels) when enough horizontal space exists
+                footerContent(showLabels: true)
+
+                // 2. Compact Footer (stars + number, total points only) when space is constrained
+                footerContent(showLabels: false)
+            }
+        } else {
+            HorizontalFitFallback(
+                full: footerContent(showLabels: true),
+                compact: footerContent(showLabels: false)
+            )
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.ultraThinMaterial)
-        .overlay(
-            Rectangle()
-                .frame(height: 1)
-                .foregroundColor(Color.gray.opacity(0.2)),
-            alignment: .top
-        )
     }
 
     @ViewBuilder
@@ -520,6 +597,11 @@ struct ContentView: View {
         case .flags: return .flags
         case .capitals: return .capitals
         case .chemSymbols, .chemNames: return .elements
+        case .romanNumerals: return .romanNumerals
+        case .powersRoots: return .powersRoots
+        case .fractions: return .fractions
+        case .unitConversions: return .unitConversions
+        case .chemCompounds: return .compounds
         default: return .addition
         }
     }
@@ -575,6 +657,67 @@ struct StatusPill: View {
         .padding(.vertical, 6)
         .background(color.opacity(0.12))
         .cornerRadius(8)
+    }
+}
+
+private struct ContainerWidthPreferenceKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+private struct FullContentWidthPreferenceKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+/// Measures whether the full horizontal footer fits within the available width on iOS versions prior to 16.0.
+private struct HorizontalFitFallback<Full: View, Compact: View>: View {
+    let full: Full
+    let compact: Compact
+
+    @State private var containerWidth: CGFloat = 0
+    @State private var fullIdealWidth: CGFloat = 0
+
+    private var showsFull: Bool {
+        containerWidth == 0 || fullIdealWidth == 0 || fullIdealWidth <= containerWidth
+    }
+
+    var body: some View {
+        ZStack {
+            if showsFull {
+                full
+            } else {
+                compact
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .background(
+            GeometryReader { proxy in
+                Color.clear
+                    .preference(key: ContainerWidthPreferenceKey.self, value: proxy.size.width)
+            }
+        )
+        .background(
+            full
+                .fixedSize(horizontal: true, vertical: false)
+                .hidden()
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear
+                            .preference(key: FullContentWidthPreferenceKey.self, value: proxy.size.width)
+                    }
+                )
+        )
+        .onPreferenceChange(ContainerWidthPreferenceKey.self) { containerWidth = $0 }
+        .onPreferenceChange(FullContentWidthPreferenceKey.self) { fullIdealWidth = $0 }
     }
 }
 

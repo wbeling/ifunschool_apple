@@ -1,0 +1,7 @@
+- nowy widok ekranu głównego z ikonami (lista jest nadal dostępna, jeśli wolisz z niej korzystać)
+- dodano nowe gry (łącznie 21), wszystkie ze śledzeniem postępów:
+ * Cyfry rzymskie
+ * Potęgi i pierwiastki
+ * Ułamki i procenty
+ * Przeliczanie jednostek
+ * Związki chemiczne
