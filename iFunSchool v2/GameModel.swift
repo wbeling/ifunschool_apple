@@ -278,7 +278,7 @@ enum GameCategory: String, CaseIterable, Identifiable, Hashable {
         case .computing: return .indigo
         case .musicArts: return .pink
         case .languagesHistory: return .brown
-        case .everydaySkills: return .red
+        case .everydaySkills: return .teal
         }
     }
 
@@ -819,5 +819,24 @@ struct GameListCategorySection: Identifiable {
 
     var masteryFraction: Double {
         totalPossibleGoldStars > 0 ? Double(earnedGoldStars) / Double(totalPossibleGoldStars) : 0
+    }
+}
+
+extension Text {
+    /// Formats `lock_category_stars_req_msg` replacing the `🟡` placeholder with the app's inline gold star SF Symbol.
+    static func categoryGoldStarRequirement(requiredStars: Int, categoryTitle: String) -> Text {
+        let formatStr = NSLocalizedString("lock_category_stars_req_msg", comment: "Requires %d stars in %@")
+        let formatted = String(format: formatStr, requiredStars, categoryTitle)
+        let parts = formatted.components(separatedBy: "🟡")
+        guard parts.count > 1 else {
+            return Text(formatted)
+        }
+        let goldStar = Text(Image(systemName: "star.circle.fill")).foregroundColor(.yellow)
+        return parts.enumerated().reduce(Text("")) { result, entry in
+            if entry.offset == 0 {
+                return Text(entry.element)
+            }
+            return result + goldStar + Text(entry.element)
+        }
     }
 }

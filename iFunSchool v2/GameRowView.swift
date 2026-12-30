@@ -249,7 +249,7 @@ struct GameRowView: View {
                                         .foregroundColor(.orange)
                                 } else if game.lockReason == .notEnoughStars && game.level != .godlike && game.requiredGoldStars > 0 {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(String(format: NSLocalizedString("lock_category_stars_req_msg", comment: "Requires %d stars in %@"), game.requiredGoldStars, game.gameType.category.title))
+                                        Text.categoryGoldStarRequirement(requiredStars: game.requiredGoldStars, categoryTitle: game.gameType.category.title)
                                             .font(.caption)
                                             .foregroundColor(.secondary)
 

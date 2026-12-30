@@ -1443,38 +1443,8 @@ struct GameView: View {
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
 
-            // Score Details Card
-            VStack(spacing: 16) {
-                HStack {
-                    Text(NSLocalizedString("gameover_final_score", comment: "Final Score"))
-                    Spacer()
-                    Text("\(Int(viewModel.gameScore)) pts")
-                        .font(.title3.bold())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-
-                Divider()
-
-                HStack {
-                    Text(NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"))
-                    Spacer()
-                    Text("\(viewModel.correctCount) / \(viewModel.totalQuestions)")
-                        .font(.body.bold())
-                        .foregroundColor(.green)
-                }
-
-                HStack {
-                    Text(NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"))
-                    Spacer()
-                    Text("\(viewModel.wrongCount)")
-                        .font(.body.bold())
-                        .foregroundColor(.red)
-                }
-            }
-            .padding(20)
-            .background(FunColors.bgColor2)
-            .cornerRadius(16)
+            // Score Details Boxes
+            gameOverStatBoxes(compact: false)
 
             Spacer()
 
@@ -1594,40 +1564,7 @@ struct GameView: View {
 
             // Right: Score Details & Action Buttons
             VStack(spacing: 12) {
-                VStack(spacing: 10) {
-                    HStack {
-                        Text(NSLocalizedString("gameover_final_score", comment: "Final Score"))
-                            .font(.subheadline)
-                        Spacer()
-                        Text("\(Int(viewModel.gameScore)) pts")
-                            .font(.headline.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-
-                    Divider()
-
-                    HStack {
-                        Text(NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"))
-                            .font(.subheadline)
-                        Spacer()
-                        Text("\(viewModel.correctCount) / \(viewModel.totalQuestions)")
-                            .font(.subheadline.bold())
-                            .foregroundColor(.green)
-                    }
-
-                    HStack {
-                        Text(NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"))
-                            .font(.subheadline)
-                        Spacer()
-                        Text("\(viewModel.wrongCount)")
-                            .font(.subheadline.bold())
-                            .foregroundColor(.red)
-                    }
-                }
-                .padding(14)
-                .background(FunColors.bgColor2)
-                .cornerRadius(14)
+                gameOverStatBoxes(compact: true)
 
                 HStack(spacing: 10) {
                     Button(action: {
@@ -1666,6 +1603,98 @@ struct GameView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .frame(width: size.width, height: size.height, alignment: .center)
+    }
+
+    private func gameOverStatBoxes(compact: Bool) -> some View {
+        #if os(tvOS)
+        let spacing: CGFloat = 24
+        #else
+        let spacing: CGFloat = compact ? 8 : 12
+        #endif
+
+        return HStack(spacing: spacing) {
+            gameOverStatBox(
+                icon: "trophy.fill",
+                value: "\(Int(viewModel.gameScore)) pts",
+                title: NSLocalizedString("gameover_final_score", comment: "Final Score"),
+                color: .blue,
+                compact: compact
+            )
+
+            gameOverStatBox(
+                icon: "checkmark.circle.fill",
+                value: "\(viewModel.correctCount) / \(viewModel.totalQuestions)",
+                title: NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"),
+                color: .green,
+                compact: compact
+            )
+
+            gameOverStatBox(
+                icon: "xmark.circle.fill",
+                value: "\(viewModel.wrongCount)",
+                title: NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"),
+                color: .red,
+                compact: compact
+            )
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func gameOverStatBox(
+        icon: String,
+        value: String,
+        title: String,
+        color: Color,
+        compact: Bool
+    ) -> some View {
+        #if os(tvOS)
+        let cornerRadius: CGFloat = 20
+        let iconFont: Font = .title2
+        let valueFont: Font = .title2.bold()
+        let titleFont: Font = .callout.weight(.medium)
+        let verticalPadding: CGFloat = 20
+        let horizontalPadding: CGFloat = 14
+        let stackSpacing: CGFloat = 10
+        #else
+        let cornerRadius: CGFloat = compact ? 14 : 16
+        let iconFont: Font = compact ? .body : .title3
+        let valueFont: Font = compact ? .headline.bold() : .title3.bold()
+        let titleFont: Font = compact ? .caption2.weight(.medium) : .caption.weight(.medium)
+        let verticalPadding: CGFloat = compact ? 10 : 14
+        let horizontalPadding: CGFloat = compact ? 6 : 8
+        let stackSpacing: CGFloat = compact ? 4 : 8
+        #endif
+
+        return VStack(spacing: stackSpacing) {
+            Image(systemName: icon)
+                .font(iconFont)
+                .foregroundColor(color)
+
+            Text(value)
+                .font(valueFont)
+                .monospacedDigit()
+                .foregroundColor(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            Text(title)
+                .font(titleFont)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+        }
+        .padding(.vertical, verticalPadding)
+        .padding(.horizontal, horizontalPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(color.opacity(0.14))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .stroke(color.opacity(0.32), lineWidth: 1.25)
+        )
     }
 
     private var gameOverTitle: String {

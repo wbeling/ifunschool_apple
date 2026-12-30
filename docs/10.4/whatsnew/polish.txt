@@ -1,4 +1,4 @@
-- dodano 13 nowych gier (łącznie 46!), w tym 11 ze śledzeniem postępów:
+- dodano 15 nowych gier (łącznie 48!), w tym 13 ze śledzeniem postępów:
  * Granice państw
  * Sito liczbowe
  * Rodziny pierwiastków
@@ -12,8 +12,15 @@
  * Alfabet Morse'a (Audio)
  * Liczby ze słuchu
  * Czasowniki nieregularne
+ * Rzeki świata
+ * Kształty rzek
 - 4 nowe mechaniki rozgrywki: wielokrotny wybór (zaznacz wszystkie pasujące odpowiedzi), układanie w kolejności, kafelki graficzne oraz wyzwania z 2–6 opcjami i natywnym dźwiękiem lub mową
+- nowa aplikacja na Apple Watch (watchOS): 8 szybkich gier bez limitu czasu (Matematyka, Flagi, Pamięć) na poziomach Początkujący, Łatwy i Średni
+- nowa aplikacja na Apple Vision Pro (visionOS): przestrzenna plansza gry i immersyjna arena
+- regionalne pakiety znaków drogowych: przełączaj między znakami Europejskimi, Polskimi i Amerykańskimi (USA) — po 96 znaków każdy, pobierane na żądanie w Ustawieniach lub Ekranie postępu
+- przeprojektowana biblioteka gier z 8 kategoriami, filtrami kategorii, zwijanymi sekcjami oraz odznakami mistrzostwa (Brąz / Srebro / Złoto / Mistrz)
+- odświeżony system odblokowań i subskrypcji: zdobywaj Złote Gwiazdki w danej kategorii, aby odblokować poziomy Łatwy i Średni, realizuj nowy proporcjonalny 30-dniowy harmonogram serii (streak) dla wszystkich kategorii lub odblokuj natychmiast wszystkie 48 gier i 6 poziomów trudności dzięki subskrypcji (bez wymogu gwiazdek i serii!)
 - interaktywny podgląd na ekranie postępu: kliknij dowolny element, aby zobaczyć powiększoną grafikę, próbki kolorów lub odtworzyć dźwięk
-- dzienna seria (streak) rozszerzona do 46 dni (dopasowana do wszystkich 46 gier)
+- dyskretne znaczniki historii pytań podczas gry, aby od razu widzieć nowe i powtarzane pytania
 - ulepszone pytania w grze Waluty świata (usunięto nazwy krajów z odpowiedzi, zachowując pełne nazwy w ekranie postępów)
 - okno potwierdzenia wyjścia pod przyciskiem Wstecz/Menu na Apple TV i macOS z automatyczną pauzą zegara

@@ -18,3 +18,8 @@ New idea: weights. You see some weights with figures. You need to select which o
 
 TODO:
 - allow reset one game's progress (like we want to play flags from beginning)
+
+- widget
+ - with streak (if we achieved it already, if not)
+ - on the notifications
+

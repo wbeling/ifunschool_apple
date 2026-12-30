@@ -406,41 +406,29 @@ struct SpatialGameBoardView: View {
                 }
             }
 
-            HStack(spacing: 42) {
-                VStack(spacing: 6) {
-                    Text(NSLocalizedString("gameover_final_score", comment: "Final Score"))
-                        .font(.headline)
-                        .foregroundColor(.secondary)
-                    Text("\(Int(viewModel.gameScore)) pts")
-                        .font(.title.bold().monospacedDigit())
-                }
+            HStack(spacing: 24) {
+                spatialStatBox(
+                    icon: "trophy.fill",
+                    value: "\(Int(viewModel.gameScore)) pts",
+                    title: NSLocalizedString("gameover_final_score", comment: "Final Score"),
+                    color: .blue
+                )
 
-                Divider().frame(height: 52)
+                spatialStatBox(
+                    icon: "checkmark.circle.fill",
+                    value: "\(viewModel.correctCount) / \(viewModel.totalQuestions)",
+                    title: NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"),
+                    color: .green
+                )
 
-                VStack(spacing: 6) {
-                    Text(NSLocalizedString("gameover_correct_answers", comment: "Correct"))
-                        .font(.headline)
-                        .foregroundColor(.secondary)
-                    Text("\(viewModel.correctCount) / \(viewModel.totalQuestions)")
-                        .font(.title.bold().monospacedDigit())
-                        .foregroundColor(.green)
-                }
-
-                Divider().frame(height: 52)
-
-                VStack(spacing: 6) {
-                    Text(NSLocalizedString("gameover_wrong_missed", comment: "Wrong"))
-                        .font(.headline)
-                        .foregroundColor(.secondary)
-                    Text("\(viewModel.wrongCount)")
-                        .font(.title.bold().monospacedDigit())
-                        .foregroundColor(.red)
-                }
+                spatialStatBox(
+                    icon: "xmark.circle.fill",
+                    value: "\(viewModel.wrongCount)",
+                    title: NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"),
+                    color: .red
+                )
             }
-            .padding(.horizontal, 40)
-            .padding(.vertical, 22)
-            .background(Color.white.opacity(0.08))
-            .cornerRadius(20)
+            .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 8)
 
@@ -468,6 +456,42 @@ struct SpatialGameBoardView: View {
             }
         }
         .padding(.vertical, 12)
+    }
+
+    private func spatialStatBox(
+        icon: String,
+        value: String,
+        title: String,
+        color: Color
+    ) -> some View {
+        VStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundColor(color)
+
+            Text(value)
+                .font(.title.bold().monospacedDigit())
+                .foregroundColor(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            Text(title)
+                .font(.headline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+        }
+        .padding(.vertical, 22)
+        .padding(.horizontal, 24)
+        .frame(minWidth: 220, maxWidth: 280, maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(color.opacity(0.16))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(color.opacity(0.35), lineWidth: 1.5)
+        )
     }
 
     private var gameOverTitle: String {

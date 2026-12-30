@@ -1,4 +1,4 @@
-- 13 neue Spiele hinzugefügt (insgesamt 46!), 11 davon mit visuellem Fortschritts-Tracker:
+- 15 neue Spiele hinzugefügt (insgesamt 48!), 13 davon mit visuellem Fortschritts-Tracker:
  * Nachbarländer
  * Zahlensieb
  * Elementfamilien
@@ -12,8 +12,15 @@
  * Morsecode-Audio
  * Kopfrechnen (Audio)
  * Unregelmäßige Verben
+ * Flüsse der Welt
+ * Flussverläufe
 - 4 neue Spielmechaniken: Mehrfachauswahl (alle passenden Antworten wählen), Sortieren per Antippen, visuelle Kacheln mit 2 bis 6 Optionen sowie native Audio- und Sprachaufgaben
+- neue Apple Watch App (watchOS): 8 schnelle Spiele ohne Zeitlimit (Mathematik, Flaggen, Gedächtnis) auf den Stufen Anfänger, Leicht und Mittel
+- neue Apple Vision Pro App (visionOS): räumliches Spielbrett und immersives Arena-Erlebnis
+- wählbare regionale Verkehrszeichen-Pakete: wechsle zwischen Europäisch, Polnisch und USA (MUTCD) — je 96 Zeichen, On-Demand-Download und schneller Wechsel in den Einstellungen oder im Fortschritts-Tracker
+- neu gestaltete Spielebibliothek mit 8 Kategorien, Filter-Chips, einklappbaren Bereichen und Meisterabzeichen (Bronze / Silber / Gold / Meister)
+- überarbeitetes Fortschritts- und Abo-System: sammle goldene Sterne pro Kategorie für Leicht und Mittel, folge dem neuen proportionalen 30-Tage-Serienplan (Streak) für alle Kategorien oder schalte mit dem Abo sofort alle 48 Spiele und alle 6 Schwierigkeitsgrade frei (ohne Sterne- oder Serienpflicht!)
 - interaktive Detailansicht im Fortschritts-Tracker: Tippe ein beliebiges Element an, um Grafiken, Farbfelder oder Audio-Wiedergabe aus der Nähe zu prüfen
-- tägliche Trainingsserie (Streak) auf 46 Tage erweitert (passend zu allen 46 Spielen)
+- dezente Fragenverlaufs-Abzeichen im Spiel, damit du neue und wiederholte Fragen sofort erkennst
 - verbesserte Fragen bei Weltwährungen (Länderhinweise aus Antwortoptionen entfernt, vollständige Namen weiterhin im Fortschritts-Tracker)
 - Bestätigungsdialog beim Zurück-Button auf Apple TV & macOS während des Spiels inklusive Timer-Pause

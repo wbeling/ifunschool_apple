@@ -1,60 +1,53 @@
-Bereit, deinen Geist zu schärfen, Kopfrechnen zu meistern, Weltgeografie und Geschichte zu erkunden sowie Wissenschaft, Musik, Audio und Englisch zu erobern?
+Bereit, deinen Geist zu schärfen, Kopfrechnen zu meistern, Geografie und Geschichte zu entdecken sowie Wissenschaft, Musik, Audio und Englisch zu erobern?
 
-iFunSchool ist deine Gehirntrainings-App mit 46 Lernspielen in einem motivierenden Erlebnis. Verbessere dein Rechnen, erkenne Flaggen, Grenzen und Umrisse, trainiere dein Gehör, entschlüssele Morsecode, übe 162 unregelmäßige englische Verben im Satz oder teste dein Wissen in Physik und Zeitleisten!
+iFunSchool ist deine Gehirntrainings-App mit 48 Lernspielen in einer App. Verbessere dein Rechnen, erkenne Flaggen, Grenzen, Umrisse und Flüsse, trainiere dein Gehör, entschlüssele Morsecode, übe 162 unregelmäßige englische Verben oder teste dich in Physik und Zeitleisten!
 
-46 VIELFÄLTIGE SPIELARTEN
+48 SPIELE IN 8 KATEGORIEN
 
-Trainiere in 5 Lernbereichen:
-• MATHEMATIK & LOGIK: Addition, Subtraktion, Multiplikation, Division, Punkt-vor-Strichrechnung, Gleichungen, Zahlenfolgen, Römische Zahlen, Potenzen & Wurzeln, Brüche & Prozente, Primzahlen, Zahlensieb, Werte sortieren, Wahr / Falsch Blitz, Geometrie, Binär & Hex, Einheitenumrechnung, Kopfrechnen (Audio) sowie 3 Kopfrechnen-Modi.
-• GEOGRAFIE & GESCHICHTE: Länder - Städte, Länderflaggen, Flaggen umgekehrt, Länderumrisse, Nachbarländer, Weltwährungen und Zeitleisten – alle 203 Länder, Währungen und Meilensteine!
-• NATURWISSENSCHAFTEN: Elementsymbole & -namen, Chemische Verbindungen, Elementfamilien, Physik, Griechisch & Symbole, Wissenschaftsfolgen und Astronomie.
-• MUSIK, AUDIO & SPRACHEN: Notenschrift, Gehörbildung, Morsecode-Audio und Unregelmäßige Verben (162 Verben in zufälligen Sätzen).
-• ALLTAG & GEDÄCHTNIS: Analoguhr, Verkehrszeichen, Farbzuordnung, Visuelles Gedächtnis und Sequenzgedächtnis.
+• MATHEMATIK: Addition, Subtraktion, Multiplikation, Division, Punkt-vor-Strichrechnung, Zahlenfolgen, Gleichungen, Römische Zahlen, Potenzen & Wurzeln, Brüche & Prozente, Primzahlen, Geometrie, Zahlensieb und Werte sortieren.
+• GEDÄCHTNIS & GEHIRN: 3 Kopfrechnen-Modi, Visuelles Gedächtnis (Formen & Farben), Sequenzgedächtnis, Kopfrechnen (Audio) und Wahr / Falsch Blitz.
+• GEOGRAFIE: Länderflaggen, Flaggen umgekehrt, Länder - Städte, Weltwährungen, Länderumrisse, Nachbarländer, Flüsse der Welt und Flussverläufe – 203 Länder & Währungen sowie 96 Flüsse!
+• NATURWISSENSCHAFTEN: Elementsymbole & -namen, Chemische Verbindungen, Elementfamilien, Einheitenumrechnung, Physik, Astronomie und Wissenschaftsfolgen.
+• INFORMATIK & CODES: Binär & Hex, Griechisch & Symbole und Morsecode-Audio.
+• MUSIK & KUNST: Notenschrift, Gehörbildung und Farbzuordnung.
+• SPRACHEN & GESCHICHTE: Unregelmäßige Verben (162 englische Verben im Kontext) und Zeitleisten.
+• ALLTAGSWISSEN: Analoguhr und Verkehrszeichen (Pakete: Europäisch, Polnisch & USA (MUTCD), je 96 Zeichen).
 
 DYNAMISCHE MECHANIKEN & SMARTES LERNEN
 
-• NEUE FORMATE: Klassische 4er-Auswahl, Mehrfachauswahl, Sortieren per Antippen, visuelle Kacheln mit 2–6 Optionen sowie native Audio- und Sprachaufgaben!
-• FORTSCHRITTS-ÜBERSICHT: Verfolge deinen Stand bei Flaggen, Grenzen, Umrissen, Hauptstädten, Währungen, Zeitleisten, Elementen, Verbindungen, Physik, Astronomie, Uhren, Noten, Gehörbildung, Morsecode, Verkehrszeichen, Farben, Mathe und Verben – tippe jedes Feld an für Details, Farbfelder oder Audio-Wiedergabe!
-• ADAPTIVE WIEDERHOLUNG: Zufällige Fragen plus gezielte Wiederholung früherer Fehler.
+• FORMATE: 4er-Auswahl, Mehrfachauswahl, Sortieren per Antippen, visuelle Kacheln (2–6 Optionen) sowie native Audio- und Sprachaufgaben!
+• FORTSCHRITTS-TRACKER: Verfolge Flaggen, Grenzen, Umrisse, Hauptstädte, Währungen, Flüsse, Flussverläufe, Zeitleisten, Elemente, Verbindungen, Physik, Astronomie, Uhren, Noten, Gehör, Morsecode, Verkehrszeichen, Farben, Mathe und Verben – tippe jedes Feld an für Details, Farbfelder oder Audio!
+• VERLAUF & ABZEICHEN: Dezente Abzeichen markieren neue vs. wiederholte Fragen; sammle Bronze, Silber, Gold und Meister in jeder Kategorie.
+• ADAPTIVE WIEDERHOLUNG: Zufallsfragen bevorzugen frühere Fehler, bis sie sitzen.
 
 TÄGLICHER FORTSCHRITT & SERIEN
 
-• Verfolge deine Aktivität in einer 46-Tage-Serie und steigere täglich Tempo und Genauigkeit.
+• Folge einem proportionalen 30-Tage-Serienplan über alle 8 Kategorien mit klarem Zeitplan pro Kategorie.
+
+AUF ALLEN APPLE-GERÄTEN
+
+• Spiele auf iPhone, iPad, Mac und Apple TV, nutze 8 schnelle Spiele (Mathe, Flaggen, Gedächtnis) auf der Apple Watch und die räumliche Arena auf Apple Vision Pro.
 
 6 SCHWIERIGKEITSGRADE
 
-1. Anfänger – Sanfter Einstieg für jüngere Lernende.
-2. Leicht – Grundtempo und Sicherheit aufbauen.
-3. Mittel – Ausgewogener Test aus Wissen und Schnelligkeit.
+1. Anfänger – Sanfter Einstieg für Jüngere.
+2. Leicht – Tempo und Sicherheit aufbauen.
+3. Mittel – Wissen und Schnelligkeit.
 4. Schwer – Schnell und anspruchsvoll.
-5. Ultimativ – Größere Fragensets und Zahlenräume.
-6. GOTTGLEICH – Extremer Modus für echte Genies!
+5. Ultimativ – Größere Zahlenräume.
+6. GOTTGLEICH – Extremer Modus für Genies!
 
-RAFFINIERTE ZUFALLSFRAGEN
+STERNE & GAME CENTER
 
-Fragen entstehen prozedural mit täuschend ähnlichen Antwortoptionen – hier zählt echtes Wissen!
+• 32%+: 1 Stern • 50%+: 2 Sterne • 75%+: 3 Sterne • 90%+: 4 Sterne • 100%: 4 Sterne + GOLDENER STERN!
+• 35 Game Center-Erfolge, Ranglisten für jede Stufe und Zeitboni.
 
-STERNE & FORTSCHRITT
+KOSTENLOS STARTEN & ABO
 
-• Mind. 32% richtig: 1 Stern
-• Mind. 50% richtig: 2 Sterne
-• Mind. 75% richtig: 3 Sterne
-• Mind. 90% richtig: 4 Sterne
-• 100% FEHLERFREI: 4 Sterne PLUS ein GOLDENER STERN!
-Sammle Sterne für höhere Stufen in allen 46 Spielen.
-
-GAMECENTER
-
-• 35 Erfolge zum Freischalten.
-• Eigene Ranglisten für jeden Schwierigkeitsgrad.
-• Schnelle Antworten bringen Bonuspunkte im weltweiten Vergleich!
-
-KOSTENLOS STARTEN & GÜNSTIGES ABO
-
-• Starte gratis: Sammle bis zu 45 Goldene Sterne plus Bonussterne durch tägliche Serien!
-• Vollversion mit günstigem Abo:
-  - Alle Schwierigkeitsgrade in allen 46 Spielen (mit gesammelten Sternen).
-  - Sofortiger Zugriff auf GOTTGLEICH – ganz ohne Sterne-Voraussetzung!
+• Gratis starten in allen 48 Spielen auf Anfänger! Schalte Leicht & Mittel durch goldene Sterne pro Kategorie und die 30-Tage-Serie frei.
+• Vollversion per Abo:
+  - Sofortiger Zugriff auf ALLE 48 Spiele und ALLE 6 Schwierigkeitsgrade — inklusive GOTTGLEICH!
+  - Keine Sterne- oder Serienpflicht!
 
 Lade iFunSchool herunter und entfessle das Potenzial deines Gehirns!
 

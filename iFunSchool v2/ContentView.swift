@@ -1,6 +1,29 @@
 import SwiftUI
 import StoreKit
 
+enum GameMenuDisplayMode: String, CaseIterable, Identifiable {
+    case grid
+    case list
+
+    static let storageKey = "gameMenuDisplayMode"
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .grid: return LocalizedStringKey("view_mode_grid")
+        case .list: return LocalizedStringKey("view_mode_list")
+        }
+    }
+
+    var systemIcon: String {
+        switch self {
+        case .grid: return "square.grid.2x2.fill"
+        case .list: return "list.bullet"
+        }
+    }
+}
+
 struct ContentView: View {
     @StateObject private var viewModel = GameListViewModel()
     @StateObject private var storeKitService = StoreKitService.shared
@@ -13,16 +36,8 @@ struct ContentView: View {
     @State private var pendingSignGameItem: GameItem? = nil
     @State private var scrollToGameId: String? = nil
     @State private var scrollToGameType: GameType? = nil
-    @AppStorage("gameMenuDisplayMode") private var displayMode: GameMenuDisplayMode = .grid
+    @AppStorage(GameMenuDisplayMode.storageKey) private var displayMode: GameMenuDisplayMode = .grid
 
-    private enum GameMenuDisplayMode: String {
-        case grid
-        case list
-    }
-
-    #if os(tvOS)
-    @FocusState private var isToggleViewModeFocused: Bool
-    #endif
     #if os(visionOS)
     @EnvironmentObject private var spatialCoordinator: SpatialGameCoordinator
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
@@ -551,35 +566,7 @@ struct ContentView: View {
                     .minimumScaleFactor(0.8)
 
                 Spacer(minLength: 8)
-
-                Button(action: {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        displayMode = (displayMode == .grid) ? .list : .grid
-                    }
-                    #if os(tvOS)
-                    DispatchQueue.main.async {
-                        isToggleViewModeFocused = true
-                    }
-                    #endif
-                }) {
-                    Image(systemName: displayMode == .grid ? "list.bullet" : "square.grid.2x2.fill")
-                        .font(.title3)
-                        .foregroundColor(.purple)
-                }
-                .buttonStyle(FunHeaderButtonStyle())
-                #if os(tvOS)
-                .focused($isToggleViewModeFocused)
-                #endif
-                .accessibilityLabel(
-                    displayMode == .grid
-                        ? LocalizedStringKey("view_mode_list")
-                        : LocalizedStringKey("view_mode_grid")
-                )
-                .accessibilityIdentifier("btn_toggle_view_mode")
             }
-            #if os(tvOS)
-            .focusSection()
-            #endif
 
             starsSummaryCardContent
                 .padding(.horizontal, 16)

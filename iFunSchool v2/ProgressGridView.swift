@@ -16,6 +16,40 @@ enum ProgressFilter: String, CaseIterable, Identifiable {
         case .notAsked: return NSLocalizedString("progress_filter_not_asked", comment: "Not asked")
         }
     }
+
+    var systemIcon: String {
+        switch self {
+        case .all: return "square.grid.2x2.fill"
+        case .correct: return "checkmark.circle.fill"
+        case .incorrect: return "xmark.circle.fill"
+        case .notAsked: return "questionmark.circle.fill"
+        }
+    }
+
+    var accentColor: Color {
+        switch self {
+        case .all: return .blue
+        case .correct: return .green
+        case .incorrect: return .red
+        case .notAsked: return .gray
+        }
+    }
+}
+
+private struct ProgressStatusCounts {
+    let total: Int
+    let correct: Int
+    let wrong: Int
+    let notAsked: Int
+
+    func count(for filter: ProgressFilter) -> Int {
+        switch filter {
+        case .all: return total
+        case .correct: return correct
+        case .incorrect: return wrong
+        case .notAsked: return notAsked
+        }
+    }
 }
 
 // MARK: - Focusable Grid Cell Button Style (tvOS Focus & Navigation Support)
@@ -102,7 +136,8 @@ struct ProgressGridView: View {
     }
 
     var body: some View {
-        Group {
+        let counts = currentCounts
+        return Group {
             #if os(tvOS)
             ScrollView {
                 VStack(spacing: 0) {
@@ -110,14 +145,8 @@ struct ProgressGridView: View {
                         categoryChipsBar
                             .focusSection()
 
-                        Picker("Filtr", selection: $selectedFilter) {
-                            ForEach(ProgressFilter.allCases) { filter in
-                                Text(filter.title).tag(filter)
-                            }
-                        }
-                        .pickerStyle(SegmentedPickerStyle())
-                        .padding(.horizontal, 24)
-                        .focusSection()
+                        filterButtonsBar(counts: counts)
+                            .focusSection()
 
                         if selectedCategory == .trafficSigns {
                             trafficSignRegionBar
@@ -128,7 +157,7 @@ struct ProgressGridView: View {
                     .padding(.bottom, 12)
 
                     VStack(spacing: 16) {
-                        summaryHeaderCard
+                        summaryHeaderCard(counts: counts)
 
                         progressItemsGrid
                             .id("\(selectedCategory.id)_\(selectedFilter.id)_\(signPackManager.selectedRegion.rawValue)")
@@ -144,13 +173,7 @@ struct ProgressGridView: View {
                 VStack(spacing: 12) {
                     categoryChipsBar
 
-                    Picker("Filtr", selection: $selectedFilter) {
-                        ForEach(ProgressFilter.allCases) { filter in
-                            Text(filter.title).tag(filter)
-                        }
-                    }
-                    .pickerStyle(SegmentedPickerStyle())
-                    .padding(.horizontal, 24)
+                    filterButtonsBar(counts: counts)
 
                     if selectedCategory == .trafficSigns {
                         trafficSignRegionBar
@@ -162,7 +185,7 @@ struct ProgressGridView: View {
                 // Main Content Grid
                 ScrollView {
                     VStack(spacing: 16) {
-                        summaryHeaderCard
+                        summaryHeaderCard(counts: counts)
 
                         progressItemsGrid
                     }
@@ -795,48 +818,126 @@ struct ProgressGridView: View {
         }
     }
 
-    // MARK: - Summary Card
-    private var summaryHeaderCard: some View {
-        let total: Int
-        let correctCount: Int
-        let wrongCount: Int
-        let notAskedCount: Int
-
+    // MARK: - Counts & Filter Bar
+    private var currentCounts: ProgressStatusCounts {
         if selectedCategory == .flags {
-            total = allFlagsItems.count
-            correctCount = allFlagsItems.filter { $0.status == .correct }.count
-            wrongCount = allFlagsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allFlagsItems.filter { $0.status == .notAsked }.count
+            let items = allFlagsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else if selectedCategory == .capitals {
-            total = allCapitalsItems.count
-            correctCount = allCapitalsItems.filter { $0.status == .correct }.count
-            wrongCount = allCapitalsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allCapitalsItems.filter { $0.status == .notAsked }.count
+            let items = allCapitalsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else if selectedCategory == .elements {
-            total = allElementsItems.count
-            correctCount = allElementsItems.filter { $0.status == .correct }.count
-            wrongCount = allElementsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allElementsItems.filter { $0.status == .notAsked }.count
+            let items = allElementsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else if selectedCategory == .compounds {
-            total = allCompoundsItems.count
-            correctCount = allCompoundsItems.filter { $0.status == .correct }.count
-            wrongCount = allCompoundsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allCompoundsItems.filter { $0.status == .notAsked }.count
+            let items = allCompoundsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else {
-            total = currentMathItems.count
-            correctCount = currentMathItems.filter { $0.status == .correct }.count
-            wrongCount = currentMathItems.filter { $0.status == .incorrect }.count
-            notAskedCount = currentMathItems.filter { $0.status == .notAsked }.count
+            let items = currentMathItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         }
+    }
 
+    private func filterButtonsBar(counts: ProgressStatusCounts) -> some View {
+        #if os(tvOS)
+        let spacing: CGFloat = 14
+        let cornerRadius: CGFloat = 14
+        let verticalPadding: CGFloat = 10
+        let horizontalPadding: CGFloat = 10
+        let iconFont: Font = .callout
+        let countFont: Font = .callout.bold()
+        let titleFont: Font = .caption.weight(.semibold)
+        #else
+        let spacing: CGFloat = 8
+        let cornerRadius: CGFloat = 12
+        let verticalPadding: CGFloat = 8
+        let horizontalPadding: CGFloat = 4
+        let iconFont: Font = .subheadline
+        let countFont: Font = .subheadline.bold()
+        let titleFont: Font = .caption2.weight(.semibold)
+        #endif
+
+        return HStack(spacing: spacing) {
+            ForEach(ProgressFilter.allCases) { filter in
+                let isSelected = (selectedFilter == filter)
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        selectedFilter = filter
+                    }
+                }) {
+                    VStack(spacing: 3) {
+                        HStack(spacing: 4) {
+                            Image(systemName: filter.systemIcon)
+                                .font(iconFont)
+                                .foregroundColor(isSelected ? .white : filter.accentColor)
+                            Text("\(counts.count(for: filter))")
+                                .font(countFont)
+                                .monospacedDigit()
+                                .foregroundColor(isSelected ? .white : .primary)
+                        }
+
+                        Text(filter.title)
+                            .font(titleFont)
+                            .foregroundColor(isSelected ? .white.opacity(0.92) : .secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                    }
+                    .padding(.vertical, verticalPadding)
+                    .padding(.horizontal, horizontalPadding)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(isSelected ? filter.accentColor : filter.accentColor.opacity(0.12))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .stroke(isSelected ? filter.accentColor : filter.accentColor.opacity(0.28), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(FunActionButtonStyle(cornerRadius: cornerRadius))
+                .accessibilityIdentifier("progress_filter_\(filter.rawValue)")
+            }
+        }
+        .padding(.horizontal, 24)
+    }
+
+    // MARK: - Summary Card
+    private func summaryHeaderCard(counts: ProgressStatusCounts) -> some View {
+        let total = counts.total
+        let correctCount = counts.correct
         let percent = total > 0 ? Int((Double(correctCount) / Double(total)) * 100.0) : 0
 
-        return VStack {
+        return VStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(NSLocalizedString("progress_summary_total", comment: "Mastered")): \(correctCount) / \(total) (\(percent)%)")
                     .font(.headline.bold())
                     .foregroundColor(.primary)
-                
+
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.secondary.opacity(0.2))
@@ -847,12 +948,6 @@ struct ProgressGridView: View {
                 .frame(height: 8)
             }
 
-            HStack(spacing: 12) {
-                statusBadgePill(count: correctCount, color: .green, iconName: "checkmark.circle.fill")
-                statusBadgePill(count: wrongCount, color: .red, iconName: "xmark.circle.fill")
-                statusBadgePill(count: notAskedCount, color: .gray, iconName: "questionmark.circle.fill")
-            }
-
             HStack(spacing: 4) {
                 Image(systemName: "magnifyingglass")
                     .font(.caption2)
@@ -860,25 +955,10 @@ struct ProgressGridView: View {
                     .font(.caption2)
             }
             .foregroundColor(.secondary)
-            .padding(.top, 2)
         }
         .padding(14)
         .background(Color.secondary.opacity(0.12))
         .cornerRadius(12)
-    }
-
-    private func statusBadgePill(count: Int, color: Color, iconName: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: iconName)
-                .foregroundColor(color)
-            Text("\(count)")
-                .font(.subheadline.bold())
-                .foregroundColor(.primary)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(color.opacity(0.15))
-        .cornerRadius(8)
     }
 
     // MARK: - Flag Grid Cell

@@ -1,60 +1,53 @@
 Chcesz wyostrzyć umysł, opanować szybkie liczenie, poznać geografię i historię świata oraz podbić nauki ścisłe, muzykę, dźwięk i angielski?
 
-iFunSchool to centrum treningu umysłu łączące aż 46 gier edukacyjnych w jednej aplikacji! Ćwicz rachunki, rozpoznawaj flagi, kontury i granice państw, trenuj słuch muzyczny i alfabet Morse'a, utrwalaj 162 angielskie czasowniki nieregularne w zdaniach lub sprawdzaj wiedzę z fizyki i osi czasu!
+iFunSchool to centrum treningu umysłu łączące 48 gier w jednej aplikacji! Ćwicz rachunki, rozpoznawaj flagi, granice, kontury i rzeki, trenuj słuch muzyczny i alfabet Morse'a, utrwalaj 162 angielskie czasowniki nieregularne lub sprawdzaj wiedzę z fizyki i osi czasu!
 
-46 RÓŻNORODNYCH TYPÓW GIER
+48 GIER W 8 KATEGORIACH
 
-Rozwijaj wiedzę w 5 dziedzinach:
-• MATEMATYKA I LOGIKA: Dodawanie, Odejmowanie, Mnożenie, Dzielenie, Kolejność działań, Równania, Szeregi, Cyfry rzymskie, Potęgi i pierwiastki, Ułamki i procenty, Liczby pierwsze, Sito liczbowe, Sortowanie liczb, Błyskawica: Prawda / Fałsz, Geometria, Systemy liczbowe, Przeliczanie jednostek, Liczby ze słuchu oraz 3 tryby Liczenia w pamięci.
-• GEOGRAFIA I HISTORIA: Państwa - miasta, Flagi państw, Odwrócone flagi, Kontury państw, Granice państw, Waluty świata oraz Osie czasu – 203 kraje, waluty i daty!
-• NAUKI ŚCISŁE: Symbole i nazwy pierwiastków, Związki chemiczne, Rodziny pierwiastków, Fizyka, Alfabet grecki, Sekwencje naukowe oraz Astronomia.
-• MUZYKA, DŹWIĘK I JĘZYKI: Notacja muzyczna, Trening słuchu, Alfabet Morse'a (Audio) oraz Czasowniki nieregularne (162 angielskie czasowniki w losowych zdaniach).
-• CODZIENNE UMIEJĘTNOŚCI I PAMIĘĆ: Zegar analogowy, Znaki drogowe, Dopasowanie kolorów, Pamięć wzrokowa (figury i kolory) oraz Pamięć sekwencji.
+• MATEMATYKA: Dodawanie, Odejmowanie, Mnożenie, Dzielenie, Kolejność działań, Szeregi, Równania, Cyfry rzymskie, Potęgi i pierwiastki, Ułamki i procenty, Liczby pierwsze, Geometria, Sito liczbowe oraz Sortowanie liczb.
+• PAMIĘĆ I UMYSŁ: 3 tryby Liczenia w pamięci, Pamięć wzrokowa (figury i kolory), Pamięć sekwencji, Liczby ze słuchu oraz Błyskawica: Prawda / Fałsz.
+• GEOGRAFIA: Flagi państw, Odwrócone flagi, Państwa - miasta, Waluty świata, Kontury państw, Granice państw, Rzeki świata oraz Kształty rzek – 203 kraje i waluty oraz 96 rzek!
+• NAUKI ŚCISŁE: Symbole i nazwy pierwiastków, Związki chemiczne, Rodziny pierwiastków, Przeliczanie jednostek, Fizyka, Astronomia oraz Sekwencje naukowe.
+• INFORMATYKA I KODY: Systemy liczbowe (binarny i hex), Alfabet grecki oraz Alfabet Morse'a (Audio).
+• MUZYKA I SZTUKA: Notacja muzyczna, Trening słuchu oraz Dopasowanie kolorów.
+• JĘZYKI I HISTORIA: Czasowniki nieregularne (162 angielskie czasowniki w zdaniach) oraz Osie czasu.
+• UMIEJĘTNOŚCI CODZIENNE: Zegar analogowy oraz Znaki drogowe (pakiety Europejskie, Polskie i Amerykańskie (USA) — po 96 znaków).
 
 DYNAMICZNA ROZGRYWKA I INTELIGENTNA NAUKA
 
-• NOWE MECHANIKI: Klasyczne 4 opcje, wielokrotny wybór, układanie kolejności, kafelki graficzne (2–6 opcji) oraz zadania z natywnym dźwiękiem i mową!
-• EKRAN POSTĘPU: Śledź opanowanie flag, granic, konturów, stolic, walut, osi czasu, pierwiastków, związków, fizyki, astronomii, zegarów, nut, słuchu, Morse'a, znaków, kolorów, matematyki i czasowników – kliknij dowolny element, aby zobaczyć powiększenie, kolory lub odtworzyć dźwięk!
-• ADAPTACYJNE POWTÓRKI: Pytania są losowe, a algorytm częściej podsuwa wcześniejsze pomyłki, aż je opanujesz.
+• RÓŻNORODNE FORMATY: 4 opcje, wielokrotny wybór, układanie w kolejności, kafelki graficzne (2–6 opcji) oraz natywny dźwięk i mowa!
+• EKRAN POSTĘPU: Śledź opanowanie flag, granic, konturów, stolic, walut, rzek, kształtów rzek, osi czasu, pierwiastków, związków, fizyki, astronomii, zegarów, nut, słuchu, Morse'a, znaków, kolorów, matematyki i czasowników – kliknij dowolny element, aby zobaczyć powiększenie, kolory lub odtworzyć dźwięk.
+• HISTORIA PYTAŃ I ODZNAKI: Dyskretne znaczniki pokazują nowe i powtarzane pytania, a w każdej kategorii zdobywasz odznaki Brąz, Srebro, Złoto i Mistrz!
+• ADAPTACYJNE POWTÓRKI: Losowe pytania częściej podsuwają wcześniejsze pomyłki, aż je opanujesz.
 
 CODZIENNY POSTĘP I SERIE
 
-• Śledź aktywność w 46-dniowym wyzwaniu serii i obserwuj wzrost szybkości oraz celności.
+• Realizuj proporcjonalne 30-dniowe wyzwanie serii we wszystkich 8 kategoriach z przejrzystym harmonogramem odblokowań.
+
+NA WSZYSTKICH URZĄDZENIACH APPLE
+
+• Graj na iPhonie, iPadzie, Macu i Apple TV, wypróbuj 8 szybkich gier (Matematyka, Flagi, Pamięć) na Apple Watch oraz przestrzenną arenę na Apple Vision Pro.
 
 6 POZIOMÓW TRUDNOŚCI
 
-1. Początkujący – Łagodny start dla młodszych graczy.
-2. Łatwy – Budowanie tempa i pewności siebie.
-3. Średni – Zrównoważony test wiedzy i refleksu.
-4. Trudny – Szybkie tempo i wymagające zadania.
-5. Ostateczny – Prawdziwy test z większymi zakresami.
+1. Początkujący – Łagodny start dla młodszych.
+2. Łatwy – Budowanie tempa i pewności.
+3. Średni – Test wiedzy i refleksu.
+4. Trudny – Szybki i wymagający.
+5. Ostateczny – Większe zakresy i wyzwania.
 6. BOSKI – Ekstremalny tryb dla geniuszy!
 
-PODCHWYTLIWE PYTANIA
+GWIAZDKI I GAME CENTER
 
-Pytania są generowane proceduralnie z bliskimi zmyłkami – liczy się prawdziwa wiedza!
-
-SYSTEM GWIAZDEK
-
-• Min. 32% poprawnych odpowiedzi: 1 gwiazdka
-• Min. 50% poprawnych odpowiedzi: 2 gwiazdki
-• Min. 75% poprawnych odpowiedzi: 3 gwiazdki
-• Min. 90% poprawnych odpowiedzi: 4 gwiazdki
-• 100% BEZBŁĘDNY WYNIK: 4 gwiazdki ORAZ ZŁOTA GWIAZDKA!
-Zbieraj gwiazdki i odblokowuj poziomy we wszystkich 46 grach.
-
-GAMECENTER
-
-• 35 osiągnięć do odblokowania.
-• Tabele wyników dla każdego poziomu trudności.
-• Odpowiadaj szybciej po punkty bonusowe i rywalizuj ze światem!
+• 32%+: 1 gwiazdka • 50%+: 2 gwiazdki • 75%+: 3 gwiazdki • 90%+: 4 gwiazdki • 100%: 4 gwiazdki + ZŁOTA GWIAZDKA!
+• 35 osiągnięć Game Center, rankingi dla każdego poziomu oraz bonusy za szybkość.
 
 GRAJ ZA DARMO I SUBSKRYPCJA
 
-• Zacznij za darmo: zdobądź do 45 Złotych Gwiazdek na start oraz bonusowe gwiazdki za codzienne serie!
-• Odblokuj pełną grę dzięki przystępnej subskrypcji:
-  - Wszystkie poziomy we wszystkich 46 grach (w miarę zdobywania gwiazdek).
-  - Natychmiastowy dostęp do poziomu BOSKIEGO – bez zbierania gwiazdek!
+• Zacznij za darmo we wszystkich 48 grach na poziomie Początkujący! Odblokowuj poziomy Łatwy i Średni dzięki Złotym Gwiazdkom w kategorii i 30-dniowej serii.
+• Subskrypcja odblokowuje wszystko:
+  - Natychmiastowy dostęp do WSZYSTKICH 48 gier i WSZYSTKICH 6 poziomów trudności — w tym BOSKIEGO!
+  - Zero wymagań dotyczących gwiazdek i serii!
 
 Pobierz iFunSchool i uwolnij potencjał swojego umysłu!
 

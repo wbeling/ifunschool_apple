@@ -81,11 +81,11 @@
     "label": "One-Way Street"
   },
   "sign_pl_mandatory_straight": {
-    "wikimedia_file": "File:Zeichen 209-30 - Vorgeschriebene Fahrtrichtung, Geradeaus, StVO 2017.svg",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_209-30_-_Vorgeschriebene_Fahrtrichtung,_Geradeaus,_StVO_2017.svg",
-    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Zeichen_209-30_-_Vorgeschriebene_Fahrtrichtung%2C_Geradeaus%2C_StVO_2017.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "license": "Public domain",
-    "value_note": "",
+    "wikimedia_file": "File:PL road sign C-5.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-5.svg",
+    "svg_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-5.svg",
+    "license": "Public domain / official specification",
+    "value_note": "Rendered directly with CoreGraphics from official Polish C-5 specification (Załącznik nr 1, #003399, matching C-2/C-4/C-8) instead of German StVO chevron sign.",
     "level": "beginner",
     "label": "Ahead Only"
   },
@@ -342,11 +342,11 @@
     "label": "Minimum Speed 30"
   },
   "sign_pl_keep_right": {
-    "wikimedia_file": "File:Zeichen 222 - Vorgeschriebene Vorbeifahrt, Rechts vorbei, StVO 2017.svg",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_222_-_Vorgeschriebene_Vorbeifahrt,_Rechts_vorbei,_StVO_2017.svg",
-    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Zeichen_222_-_Vorgeschriebene_Vorbeifahrt%2C_Rechts_vorbei%2C_StVO_2017.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "license": "Public domain",
-    "value_note": "",
+    "wikimedia_file": "File:PL road sign C-9.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-9.svg",
+    "svg_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-9.svg",
+    "license": "Public domain / official specification",
+    "value_note": "Rendered directly with CoreGraphics from official Polish C-9 specification (Załącznik nr 1, #003399, C-5 arrow rotated 135° clockwise, matching C-2/C-4/C-5/C-8) instead of German StVO chevron sign.",
     "level": "medium",
     "label": "Keep Right"
   },
@@ -612,11 +612,11 @@
     "label": "Give Way to Oncoming Traffic"
   },
   "sign_pl_mandatory_straight_right": {
-    "wikimedia_file": "File:Zeichen 214 - Vorgeschriebene Fahrtrichtung, Geradeaus oder rechts, StVO 2017.svg",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Zeichen_214_-_Vorgeschriebene_Fahrtrichtung,_Geradeaus_oder_rechts,_StVO_2017.svg",
-    "svg_url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Zeichen_214_-_Vorgeschriebene_Fahrtrichtung%2C_Geradeaus_oder_rechts%2C_StVO_2017.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "license": "Public domain",
-    "value_note": "",
+    "wikimedia_file": "File:PL road sign C-6.svg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-6.svg",
+    "svg_url": "https://commons.wikimedia.org/wiki/File:PL_road_sign_C-6.svg",
+    "license": "Public domain / official specification",
+    "value_note": "Rendered directly with CoreGraphics from official Polish C-6 specification (Załącznik nr 1, #003399, solid triangular arrowheads matching C-2/C-4/C-5/C-8) instead of German StVO chevron sign.",
     "level": "ultimate",
     "label": "Ahead or Right Only"
   },

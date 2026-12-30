@@ -87,6 +87,7 @@ struct SettingsView: View {
     @ObservedObject private var audioService = AudioService.shared
     @ObservedObject private var gcPresenter = GameCenterPresenter.shared
     @ObservedObject private var signPackManager = TrafficSignPackManager.shared
+    @AppStorage(GameMenuDisplayMode.storageKey) private var displayMode: GameMenuDisplayMode = .grid
     @Environment(\.openURL) private var openURL
     @State private var activeGameCenterSheet: GameCenterSheetType? = nil
     @State private var isShowingStore: Bool = false
@@ -202,6 +203,46 @@ struct SettingsView: View {
                         }
                         .padding(.horizontal, 18)
                         .padding(.vertical, 14)
+                    }
+
+                    // Section 1.25: Display Mode (Grid / List)
+                    SettingsCardSection(
+                        titleKey: "settings_header_display",
+                        iconName: "square.grid.2x2.fill",
+                        iconColor: .purple,
+                        footerKey: "settings_footer_display"
+                    ) {
+                        ForEach(Array(GameMenuDisplayMode.allCases.enumerated()), id: \.element.id) { index, mode in
+                            if index > 0 {
+                                Divider().padding(.leading, 50)
+                            }
+                            Button(action: {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    displayMode = mode
+                                }
+                            }) {
+                                HStack {
+                                    Image(systemName: mode.systemIcon)
+                                        .foregroundColor(.purple)
+                                        .font(.headline)
+                                        .frame(width: 24)
+                                    Text(mode.titleKey)
+                                        .font(.body.weight(.medium))
+                                        .foregroundColor(.primary)
+                                    Spacer()
+                                    if displayMode == mode {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.headline)
+                                            .foregroundColor(.purple)
+                                    }
+                                }
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 14)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(FunActionButtonStyle(cornerRadius: 12, scaleOnFocus: false))
+                            .accessibilityIdentifier("btn_display_mode_\(mode.rawValue)")
+                        }
                     }
 
                     // Section 1.5: Road Sign Packs
@@ -531,6 +572,38 @@ struct SettingsView: View {
                             Image(systemName: audioService.isMusicEnabled ? "music.note" : "music.note.list")
                                 .foregroundColor(audioService.isMusicEnabled ? .purple : .gray)
                         }
+                    }
+                }
+
+                // Section 1.25: Display Mode (Grid / List)
+                Section(
+                    header: Text(LocalizedStringKey("settings_header_display")),
+                    footer: Text(LocalizedStringKey("settings_footer_display"))
+                ) {
+                    ForEach(GameMenuDisplayMode.allCases) { mode in
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                displayMode = mode
+                            }
+                        }) {
+                            HStack {
+                                Label {
+                                    Text(mode.titleKey)
+                                        .foregroundColor(.primary)
+                                } icon: {
+                                    Image(systemName: mode.systemIcon)
+                                        .foregroundColor(.purple)
+                                }
+                                Spacer()
+                                if displayMode == mode {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundColor(.purple)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("btn_display_mode_\(mode.rawValue)")
                     }
                 }
 

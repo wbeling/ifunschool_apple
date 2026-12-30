@@ -901,15 +901,13 @@ private struct GameGridDifficultyRow: View {
                     .foregroundColor(lockIconColor)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(lockReasonDescription)
+                    lockReasonText
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .lineLimit(2)
 
                     if let progressText = lockProgressText {
-                        Text(progressText)
-                            .font(.caption2.bold())
-                            .foregroundColor(.orange)
+                        lockProgressView(progressText)
                     }
                 }
             }
@@ -942,7 +940,7 @@ private struct GameGridDifficultyRow: View {
                     .font(.caption)
                     .foregroundColor(lockIconColor)
 
-                Text(lockReasonDescription)
+                lockReasonText
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -950,9 +948,7 @@ private struct GameGridDifficultyRow: View {
                 if let progressText = lockProgressText {
                     Spacer(minLength: 8)
 
-                    Text(progressText)
-                        .font(.caption2.bold())
-                        .foregroundColor(.orange)
+                    lockProgressView(progressText)
                         .fixedSize()
                 }
             }
@@ -1054,19 +1050,39 @@ private struct GameGridDifficultyRow: View {
         return nil
     }
 
-    private var lockReasonDescription: String {
+    @ViewBuilder
+    private func lockProgressView(_ progressText: String) -> some View {
+        if item.lockReason == .notEnoughStars && item.level != .godlike && item.requiredGoldStars > 0 {
+            HStack(spacing: 4) {
+                Image(systemName: "star.circle.fill")
+                    .font(.caption2)
+                    .foregroundColor(.yellow)
+                Text(progressText)
+                    .font(.caption2.bold())
+                    .foregroundColor(.orange)
+            }
+        } else {
+            Text(progressText)
+                .font(.caption2.bold())
+                .foregroundColor(.orange)
+        }
+    }
+
+    private var lockReasonText: Text {
         if item.lockReason == .requiresStreakDay {
             let formatStr = NSLocalizedString("lock_requires_day_msg", comment: "Unlocks on Day %d")
-            return String(format: formatStr, item.requiredStreakDay)
+            return Text(String(format: formatStr, item.requiredStreakDay))
         } else if item.level == .godlike && (item.lockReason == .requiresPurchase || item.lockReason == .godlikeLocked) {
-            return NSLocalizedString("lock_reason_godlike", comment: "Unlock Godlike difficulty in Shop")
+            return Text(NSLocalizedString("lock_reason_godlike", comment: "Unlock Godlike difficulty in Shop"))
         } else if item.lockReason == .requiresPurchase || item.lockReason == .requiresSubscription {
-            return NSLocalizedString("lock_reason_requires_purchase_msg", comment: "Unlock in Shop")
+            return Text(NSLocalizedString("lock_reason_requires_purchase_msg", comment: "Unlock in Shop"))
         } else if item.requiredGoldStars > 0 {
-            let formatStr = NSLocalizedString("lock_category_stars_req_msg", comment: "Requires %d stars in %@")
-            return String(format: formatStr, item.requiredGoldStars, item.gameType.category.title)
+            return Text.categoryGoldStarRequirement(
+                requiredStars: item.requiredGoldStars,
+                categoryTitle: item.gameType.category.title
+            )
         } else {
-            return NSLocalizedString("lock_reason_not_enough_stars", comment: "Collect more stars")
+            return Text(NSLocalizedString("lock_reason_not_enough_stars", comment: "Collect more stars"))
         }
     }
 }

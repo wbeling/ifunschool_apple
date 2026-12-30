@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "%@" : {
       "shouldTranslate" : false
     },
@@ -46184,6 +46187,47 @@
         }
       }
     },
+    "settings_footer_display" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle aus, ob Spiele als kompaktes Raster oder detaillierte Liste angezeigt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose whether games are shown as a compact grid or a detailed list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige si los juegos se muestran en cuadrícula compacta o en lista detallada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez d'afficher les jeux en grille compacte ou en liste détaillée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בחר אם המשחקים יוצגו כרשת קומפקטית או כרשימה מפורטת."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz, czy gry mają być wyświetlane jako zwarta siatka czy szczegółowa lista."
+          }
+        }
+      }
+    },
     "settings_footer_gamecenter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -46465,6 +46509,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dźwięk i Muzyka"
+          }
+        }
+      }
+    },
+    "settings_header_display" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affichage"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תצוגה"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widok"
           }
         }
       }
