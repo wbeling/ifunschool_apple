@@ -79,7 +79,7 @@ class StoreKitService: ObservableObject {
     }
 
     var goldStarsLimit: Int {
-        return 126
+        return GameType.availableCases.count * GameLevel.allCases.count
     }
 
     // MARK: - Product Fetching & Duration Sorting

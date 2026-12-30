@@ -1,0 +1,17 @@
+- dodano 12 nowych gier (łącznie 33!), w tym 11 ze śledzeniem postępów:
+ * Systemy liczbowe
+ * Waluty świata
+ * Alfabet grecki
+ * Fizyka
+ * Liczby pierwsze
+ * Pamięć sekwencji
+ * Geometria
+ * Astronomia
+ * Zegar analogowy
+ * Notacja muzyczna
+ * Znaki drogowe
+ * Kontury państw
+- nowa animowana celebracja zdobytych gwiazdek z efektami haptycznymi na ekranie końca gry
+- dzienna seria (streak) rozszerzona do 33 dni (dopasowana do wszystkich 33 gier)
+- ekran postępów automatycznie otwiera się i przewija do kategorii wybranej gry
+- poprawki wizualne i układu, w tym lepsze skalowanie obrazków na Apple TV

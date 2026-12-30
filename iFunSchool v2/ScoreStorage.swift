@@ -186,14 +186,16 @@ class ScoreStorage {
         if StoreKitService.shared.isStarLimitUnlocked {
             return raw
         } else {
-            let maxFreeStars = 20 + min(StreakTracker.shared.streakCount, 21)
+            let totalGames = GameType.availableCases.count
+            let maxFreeStars = (totalGames - 1) + min(StreakTracker.shared.streakCount, totalGames)
             return min(raw, maxFreeStars)
         }
     }
 
     @MainActor
     var isStarLimitReached: Bool {
-        let maxFreeStars = 20 + min(StreakTracker.shared.streakCount, 21)
+        let totalGames = GameType.availableCases.count
+        let maxFreeStars = (totalGames - 1) + min(StreakTracker.shared.streakCount, totalGames)
         return !StoreKitService.shared.isStarLimitUnlocked && totalGoldStars >= maxFreeStars
     }
 

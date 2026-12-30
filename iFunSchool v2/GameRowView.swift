@@ -261,7 +261,7 @@ struct GameRowView: View {
 
                             Spacer()
 
-                            if (game.level >= .medium || game.level == .godlike) && (game.lockReason == .requiresPurchase || game.lockReason == .requiresSubscription || game.lockReason == .godlikeLocked) {
+                            if game.isPurchaseGated {
                                 Button(action: onPlay) {
                                     Text(LocalizedStringKey("btn_buy"))
                                         .font(.subheadline.bold())
@@ -304,18 +304,7 @@ struct GameRowView: View {
     }
 
     private var iconBackgroundColor: Color {
-        switch game.gameType {
-        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions:
-            return .blue
-        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors:
-            return .purple
-        case .unitConversions:
-            return .teal
-        case .chemSymbols, .chemNames, .chemCompounds:
-            return .green
-        case .flags, .capitals:
-            return .orange
-        }
+        game.gameType.categoryColor
     }
 
     private var levelBadgeColor: Color {

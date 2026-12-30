@@ -46,6 +46,7 @@ class AudioService: ObservableObject {
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.ambient, mode: .default)
+            #if compiler(>=6.4)
             if #available(iOS 27.0, tvOS 27.0, *) {
                 Task {
                     do {
@@ -54,13 +55,14 @@ class AudioService: ObservableObject {
                         print("AudioSession setup error: \(error.localizedDescription)")
                     }
                 }
-            } else {
-                Task.detached(priority: .userInitiated) {
-                    do {
-                        try AVAudioSession.sharedInstance().setActive(true)
-                    } catch {
-                        print("AudioSession setup error: \(error.localizedDescription)")
-                    }
+                return
+            }
+            #endif
+            Task.detached(priority: .userInitiated) {
+                do {
+                    try AVAudioSession.sharedInstance().setActive(true)
+                } catch {
+                    print("AudioSession setup error: \(error.localizedDescription)")
                 }
             }
         } catch {

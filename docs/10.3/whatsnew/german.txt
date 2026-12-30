@@ -1,0 +1,17 @@
+- 12 neue Spiele hinzugefügt (insgesamt 33!), 11 davon mit visuellem Fortschritts-Tracker:
+ * Binär & Hex
+ * Weltwährungen
+ * Griechisch & Symbole
+ * Physik
+ * Primzahlen
+ * Sequenzgedächtnis
+ * Geometrie
+ * Astronomie
+ * Analoguhr
+ * Notenschrift
+ * Verkehrszeichen
+ * Länderumrisse
+- neue animierte Sterne-Feier mit haptischem Feedback auf dem Spielende-Bildschirm
+- tägliche Trainingsserie (Streak) auf 33 Tage erweitert (passend zu allen 33 Spielen)
+- die Fortschritts-Übersicht öffnet und scrollt jetzt automatisch zur Kategorie des gewählten Spiels
+- visuelle und Layout-Verbesserungen, darunter eine korrigierte Bildgröße auf Apple TV

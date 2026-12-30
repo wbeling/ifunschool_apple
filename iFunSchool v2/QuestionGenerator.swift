@@ -18,6 +18,10 @@ struct Question {
     let memorySteps: [String]?
     let memoryGridItems: [MemoryGridItem]?
     let memoryPreviewSeconds: Double?
+    let promptSymbolName: String?
+    let promptSymbolColorName: String?
+    let promptImageIsTemplate: Bool
+    let promptImageCaption: String?
 
     init(
         itemKey: String = "",
@@ -29,7 +33,11 @@ struct Question {
         flagImageName: String? = nil,
         memorySteps: [String]? = nil,
         memoryGridItems: [MemoryGridItem]? = nil,
-        memoryPreviewSeconds: Double? = nil
+        memoryPreviewSeconds: Double? = nil,
+        promptSymbolName: String? = nil,
+        promptSymbolColorName: String? = nil,
+        promptImageIsTemplate: Bool = false,
+        promptImageCaption: String? = nil
     ) {
         self.itemKey = itemKey
         self.text = text
@@ -41,6 +49,10 @@ struct Question {
         self.memorySteps = memorySteps
         self.memoryGridItems = memoryGridItems
         self.memoryPreviewSeconds = memoryPreviewSeconds
+        self.promptSymbolName = promptSymbolName
+        self.promptSymbolColorName = promptSymbolColorName
+        self.promptImageIsTemplate = promptImageIsTemplate
+        self.promptImageCaption = promptImageCaption
     }
 }
 
@@ -205,20 +217,23 @@ class QuestionGenerator {
         return englishName
     }
 
+    func currentPreferredLanguageCode() -> String {
+        if let bundleLang = Bundle.main.preferredLocalizations.first?.split(separator: "-").first.map(String.init)?.lowercased() {
+            return bundleLang
+        } else if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            return Locale.current.language.languageCode?.identifier.lowercased() ?? "en"
+        } else {
+            return Locale.current.languageCode?.lowercased() ?? "en"
+        }
+    }
+
     func localizedCompoundName(for compound: CompoundInfo) -> String {
         let key = "compound_\(compound.key)"
         let localized = NSLocalizedString(key, comment: "")
         if localized != key {
             return localized
         }
-        let preferredLang: String
-        if let bundleLang = Bundle.main.preferredLocalizations.first?.split(separator: "-").first.map(String.init)?.lowercased() {
-            preferredLang = bundleLang
-        } else if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            preferredLang = Locale.current.language.languageCode?.identifier.lowercased() ?? "en"
-        } else {
-            preferredLang = Locale.current.languageCode?.lowercased() ?? "en"
-        }
+        let preferredLang = currentPreferredLanguageCode()
         return compound.names[preferredLang] ?? compound.names["en"] ?? compound.formula
     }
 
@@ -613,6 +628,30 @@ class QuestionGenerator {
             return generateUnitConversions(level: level, maxTime: time)
         case .chemCompounds:
             return generateChemCompounds(level: level, maxTime: time)
+        case .binaryNumbers:
+            return generateBinaryNumbers(level: level, maxTime: time)
+        case .worldCurrencies:
+            return generateWorldCurrencies(level: level, maxTime: time)
+        case .greekAlphabet:
+            return generateGreekAlphabet(level: level, maxTime: time)
+        case .physicsFormulas:
+            return generatePhysicsFormulas(level: level, maxTime: time)
+        case .primesDivisibility:
+            return generatePrimesDivisibility(level: level, maxTime: time)
+        case .memorySequence:
+            return generateMemorySequence(level: level, maxTime: time, questionIndex: questionIndex)
+        case .geometry:
+            return generateGeometry(level: level, maxTime: time)
+        case .astronomy:
+            return generateAstronomy(level: level, maxTime: time)
+        case .analogClock:
+            return generateAnalogClock(level: level, maxTime: time)
+        case .musicNotation:
+            return generateMusicNotation(level: level, maxTime: time)
+        case .trafficSigns:
+            return generateTrafficSigns(level: level, maxTime: time)
+        case .countrySilhouettes:
+            return generateCountrySilhouettes(level: level, maxTime: time)
         }
     }
 
@@ -654,7 +693,7 @@ class QuestionGenerator {
     ]
 
     // Regional geographic clusters
-    private let regionalCountryPools: [[String]] = [
+    let regionalCountryPools: [[String]] = [
         ["Estonia", "Latvia", "Lithuania"],
         ["Croatia", "Serbia", "Bosnia and Herzegovina", "Montenegro", "Macedonia", "Albania", "Bulgaria", "Greece", "Slovenia"],
         ["Tuvalu", "Fiji", "Kiribati", "Nauru", "Palau", "Marshall Islands", "Solomon Islands", "Vanuatu", "Samoa", "Tonga", "Federated States of Micronesia"],
@@ -678,7 +717,7 @@ class QuestionGenerator {
         ["Austria", "Australia"]
     ]
 
-    private func pickCountryDistractors(targetCountry: String, level: GameLevel) -> [String] {
+    func pickCountryDistractors(targetCountry: String, level: GameLevel) -> [String] {
         var choicesSet = Set<String>([targetCountry])
 
         var visualCandidates: [String] = []
@@ -3266,7 +3305,7 @@ class QuestionGenerator {
         return makeCompoundQuestion(target: target, level: level, maxTime: maxTime)
     }
 
-    private func makeStringOptions(correct: String, distractors: [String]) -> [String] {
+    func makeStringOptions(correct: String, distractors: [String]) -> [String] {
         var set = Set<String>([correct])
         for cand in distractors.shuffled() {
             if set.count >= 4 { break }
@@ -3286,7 +3325,7 @@ class QuestionGenerator {
     }
 
     // Helper: generate 4 unique numeric choices using multiple anti-meta-gaming strategies
-    private func makeNumericOptions(
+    func makeNumericOptions(
         correct: Int,
         range: Int = 10,
         minVal: Int = 0,
@@ -3513,6 +3552,28 @@ class QuestionGenerator {
             return unitConversionPool(for: level).map { $0.key }
         } else if gameType == .chemCompounds {
             return compoundsPool(for: level).map { "comp_\($0.formula)" }
+        } else if gameType == .binaryNumbers {
+            return binaryNumberPool(for: level).map { $0.key }
+        } else if gameType == .worldCurrencies {
+            return currenciesPool(for: level).map { "curr_\($0.iso)" }
+        } else if gameType == .greekAlphabet {
+            return greekPool(for: level).map { $0.key }
+        } else if gameType == .physicsFormulas {
+            return physicsPool(for: level).map { $0.key }
+        } else if gameType == .primesDivisibility {
+            return primeDivisibilityPool(for: level).map { $0.key }
+        } else if gameType == .geometry {
+            return geometryPool(for: level).map { $0.key }
+        } else if gameType == .astronomy {
+            return astronomyPool(for: level).map { $0.key }
+        } else if gameType == .analogClock {
+            return analogClockPool(for: level).map { $0.key }
+        } else if gameType == .musicNotation {
+            return musicNotationPool(for: level).map { $0.key }
+        } else if gameType == .trafficSigns {
+            return trafficSignPool(for: level).map { $0.key }
+        } else if gameType == .countrySilhouettes {
+            return countrySilhouettePool(for: level).map { $0.key }
         }
         return []
     }
@@ -3553,6 +3614,45 @@ class QuestionGenerator {
         case .chemCompounds:
             let selected = selectPrioritizedItems(compoundsPool(for: level), keyForItem: { "comp_\($0.formula)" }, playerID: playerID, count: count)
             return selected.map { makeCompoundQuestion(target: $0, level: level, maxTime: maxTime) }
+        case .binaryNumbers:
+            if level == .godlike {
+                return generateGenericQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
+            }
+            let selected = selectPrioritizedItems(binaryNumberPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeBinaryNumberQuestion(from: $0, maxTime: maxTime) }
+        case .worldCurrencies:
+            let selected = selectPrioritizedItems(currenciesPool(for: level), keyForItem: { "curr_\($0.iso)" }, playerID: playerID, count: count)
+            return selected.map { makeCurrencyQuestion(target: $0, level: level, maxTime: maxTime) }
+        case .greekAlphabet:
+            let selected = selectPrioritizedItems(greekPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeGreekQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .physicsFormulas:
+            let selected = selectPrioritizedItems(physicsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makePhysicsQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .primesDivisibility:
+            if level == .godlike {
+                return generateGenericQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
+            }
+            let selected = selectPrioritizedItems(primeDivisibilityPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makePrimeDivisibilityQuestion(from: $0, maxTime: maxTime) }
+        case .geometry:
+            let selected = selectPrioritizedItems(geometryPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeGeometryQuestion(from: $0, maxTime: maxTime) }
+        case .astronomy:
+            let selected = selectPrioritizedItems(astronomyPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeAstronomyQuestion(from: $0, maxTime: maxTime) }
+        case .analogClock:
+            let selected = selectPrioritizedItems(analogClockPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeAnalogClockQuestion(from: $0, maxTime: maxTime) }
+        case .musicNotation:
+            let selected = selectPrioritizedItems(musicNotationPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeMusicNotationQuestion(from: $0, maxTime: maxTime) }
+        case .trafficSigns:
+            let selected = selectPrioritizedItems(trafficSignPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeTrafficSignQuestion(from: $0, maxTime: maxTime) }
+        case .countrySilhouettes:
+            let selected = selectPrioritizedItems(countrySilhouettePool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeCountrySilhouetteQuestion(from: $0, level: level, maxTime: maxTime) }
         case .addition, .subtraction, .multiplication, .division:
             if level == .beginner || level == .easy {
                 return generateMathProgressQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
@@ -3564,7 +3664,7 @@ class QuestionGenerator {
         }
     }
 
-    private func selectPrioritizedItems<T>(_ items: [T], keyForItem: (T) -> String, playerID: String, count: Int) -> [T] {
+    func selectPrioritizedItems<T>(_ items: [T], keyForItem: (T) -> String, playerID: String, count: Int) -> [T] {
         guard !items.isEmpty else { return [] }
         var priority1: [T] = []
         var priority2: [T] = []
@@ -3848,7 +3948,7 @@ class QuestionGenerator {
         }
     }
 
-    private func generateGenericQuestions(gameType: GameType, level: GameLevel, playerID: String, count: Int, maxTime: Double) -> [Question] {
+    func generateGenericQuestions(gameType: GameType, level: GameLevel, playerID: String, count: Int, maxTime: Double) -> [Question] {
         var questions: [Question] = []
         var usedSignatures = Set<String>()
 
@@ -3859,7 +3959,7 @@ class QuestionGenerator {
 
             let signature: String
             if let steps = q.memorySteps {
-                signature = steps.joined(separator: "_")
+                signature = "\(q.text)_\(steps.joined(separator: "_"))"
             } else if let grid = q.memoryGridItems {
                 let gridSig = grid.map { "\($0.shapeSymbol)_\($0.colorName)" }.joined(separator: ",")
                 signature = "\(q.text)_\(gridSig)"
@@ -3880,7 +3980,11 @@ class QuestionGenerator {
                     flagImageName: q.flagImageName,
                     memorySteps: q.memorySteps,
                     memoryGridItems: q.memoryGridItems,
-                    memoryPreviewSeconds: q.memoryPreviewSeconds
+                    memoryPreviewSeconds: q.memoryPreviewSeconds,
+                    promptSymbolName: q.promptSymbolName,
+                    promptSymbolColorName: q.promptSymbolColorName,
+                    promptImageIsTemplate: q.promptImageIsTemplate,
+                    promptImageCaption: q.promptImageCaption
                 )
                 questions.append(questionWithKey)
             }
@@ -3900,7 +4004,11 @@ class QuestionGenerator {
                 flagImageName: q.flagImageName,
                 memorySteps: q.memorySteps,
                 memoryGridItems: q.memoryGridItems,
-                memoryPreviewSeconds: q.memoryPreviewSeconds
+                memoryPreviewSeconds: q.memoryPreviewSeconds,
+                promptSymbolName: q.promptSymbolName,
+                promptSymbolColorName: q.promptSymbolColorName,
+                promptImageIsTemplate: q.promptImageIsTemplate,
+                promptImageCaption: q.promptImageCaption
             )
             questions.append(questionWithKey)
         }

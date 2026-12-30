@@ -1,0 +1,17 @@
+- 12 nouveaux jeux ajoutés (33 au total !), dont 11 avec suivi visuel de progression :
+ * Binaire & Hex
+ * Monnaies du monde
+ * Grec & Symboles
+ * Physique
+ * Nombres premiers
+ * Mémoire de séquence
+ * Géométrie
+ * Astronomie
+ * Horloge analogique
+ * Solfège et notes
+ * Panneaux routiers
+ * Silhouettes de pays
+- nouvelle animation de célébration des étoiles avec retour haptique sur l'écran de fin de partie
+- défi de série quotidienne étendu à 33 jours (pour les 33 jeux)
+- l'écran de progression s'ouvre et défile désormais automatiquement vers la catégorie du jeu sélectionné
+- améliorations visuelles et de mise en page, dont un meilleur dimensionnement des images sur Apple TV
