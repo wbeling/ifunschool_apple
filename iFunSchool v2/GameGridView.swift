@@ -261,6 +261,15 @@ struct GameGridView<Header: View>: View {
     #endif
     @FocusState private var focusedExpandedItemId: String?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #if os(tvOS)
+    @ScaledMetric(relativeTo: .headline) private var tvMinTileWidth: CGFloat = 240
+    #elseif os(macOS)
+    @ScaledMetric(relativeTo: .headline) private var compactMinTileWidth: CGFloat = 98
+    @ScaledMetric(relativeTo: .headline) private var regularMinTileWidth: CGFloat = 145
+    #else
+    @ScaledMetric(relativeTo: .subheadline) private var compactMinTileWidth: CGFloat = 98
+    @ScaledMetric(relativeTo: .subheadline) private var regularMinTileWidth: CGFloat = 145
+    #endif
     @State private var containerWidth: CGFloat = 0
 
     private var defaultContainerWidth: CGFloat {
@@ -349,7 +358,7 @@ struct GameGridView<Header: View>: View {
                                                             }
                                                         }
                                                     )
-                                                    .frame(maxWidth: .infinity)
+                                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                                                     .id("grid_tile_\(group.gameType.rawValue)")
                                                     #if os(tvOS)
                                                     .focused($focusedTileType, equals: group.gameType)
@@ -360,10 +369,12 @@ struct GameGridView<Header: View>: View {
                                                 if rowGroups.count < colCount {
                                                     ForEach(0..<(colCount - rowGroups.count), id: \.self) { _ in
                                                         Color.clear
+                                                            .frame(height: 1)
                                                             .frame(maxWidth: .infinity)
                                                     }
                                                 }
                                             }
+                                            .fixedSize(horizontal: false, vertical: true)
 
                                             if let expandedGroup = rowGroups.first(where: { $0.gameType == expandedGameType }) {
                                                 GameGridExpandedDetailView(
@@ -460,18 +471,18 @@ struct GameGridView<Header: View>: View {
     private func columnCount(for totalWidth: CGFloat) -> Int {
         let availableWidth = max(totalWidth - (horizontalPadding * 2), 200)
         #if os(tvOS)
-        let minTileWidth: CGFloat = 240
-        let rawCount = Int((availableWidth + colSpacing) / (minTileWidth + colSpacing))
-        return min(max(rawCount, 4), 6)
+        let minColumns = dynamicTypeSize.isAccessibilitySize ? 2 : (dynamicTypeSize > .large ? 3 : 4)
+        let rawCount = Int((availableWidth + colSpacing) / (tvMinTileWidth + colSpacing))
+        return min(max(rawCount, minColumns), 6)
         #else
         if totalWidth < 550 {
-            let minTileWidth: CGFloat = 98
-            let rawCount = Int((availableWidth + colSpacing) / (minTileWidth + colSpacing))
-            return min(max(rawCount, 3), 4)
+            let minColumns = dynamicTypeSize.isAccessibilitySize ? 1 : (dynamicTypeSize > .large ? 2 : 3)
+            let rawCount = Int((availableWidth + colSpacing) / (compactMinTileWidth + colSpacing))
+            return min(max(rawCount, minColumns), 4)
         } else {
-            let minTileWidth: CGFloat = 145
-            let rawCount = Int((availableWidth + colSpacing) / (minTileWidth + colSpacing))
-            return min(max(rawCount, 4), 6)
+            let minColumns = dynamicTypeSize.isAccessibilitySize ? 2 : (dynamicTypeSize > .large ? 3 : 4)
+            let rawCount = Int((availableWidth + colSpacing) / (regularMinTileWidth + colSpacing))
+            return min(max(rawCount, minColumns), 6)
         }
         #endif
     }
@@ -499,6 +510,15 @@ struct GameGridTileView: View {
     let onTap: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    #if os(tvOS)
+    @ScaledMetric(relativeTo: .headline) private var fallbackMinTitleHeight: CGFloat = 92
+    #elseif os(macOS)
+    @ScaledMetric(relativeTo: .headline) private var fallbackMinTitleHeight: CGFloat = 34
+    #else
+    @ScaledMetric(relativeTo: .subheadline) private var fallbackMinTitleHeight: CGFloat = 40
+    #endif
 
     private var iconSize: CGFloat {
         #if os(tvOS)
@@ -551,13 +571,8 @@ struct GameGridTileView: View {
                 .padding(.top, 2)
 
                 // Game Title
-                Text(group.gameType.title)
-                    .font(titleFont)
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-                    .frame(height: titleHeight, alignment: .center)
+                titleView
+                    .frame(maxHeight: .infinity, alignment: .center)
 
                 // 6-Segment Mini Difficulty Indicator
                 HStack(spacing: 3) {
@@ -569,7 +584,7 @@ struct GameGridTileView: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 12)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(
@@ -654,19 +669,31 @@ struct GameGridTileView: View {
         #endif
     }
 
-    private var titleFont: Font {
-        #if os(tvOS)
-        return .headline
-        #else
-        return .caption.bold()
-        #endif
+    @ViewBuilder
+    private var titleView: some View {
+        let lineLimit = dynamicTypeSize.isAccessibilitySize ? 3 : 2
+        let baseTitle = Text(group.gameType.title)
+            .font(titleFont)
+            .foregroundColor(.primary)
+            .multilineTextAlignment(.center)
+            .allowsTightening(true)
+            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.9 : 0.85)
+
+        if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            baseTitle
+                .lineLimit(lineLimit, reservesSpace: true)
+        } else {
+            baseTitle
+                .lineLimit(lineLimit)
+                .frame(minHeight: fallbackMinTitleHeight, alignment: .center)
+        }
     }
 
-    private var titleHeight: CGFloat {
-        #if os(tvOS)
-        return 56
+    private var titleFont: Font {
+        #if os(tvOS) || os(macOS)
+        return .headline
         #else
-        return 34
+        return .subheadline.bold()
         #endif
     }
 }

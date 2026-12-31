@@ -319,6 +319,20 @@ struct ProgressGridView: View {
         case .irregularVerbs: return "text.book.closed.fill"
         case .worldRivers: return "drop.fill"
         case .riverShapes: return "point.topleft.down.curvedto.point.bottomright.up"
+        case .seasCountries: return "globe.europe.africa.fill"
+        case .animalKingdom: return "pawprint.fill"
+        case .humanAnatomy: return "heart.fill"
+        case .foodChains: return "leaf.arrow.triangle.circlepath"
+        case .cellGenetics: return "allergens"
+        case .plantsTrees: return "leaf.fill"
+        case .wordRelations: return "character.book.closed.fill"
+        case .partsOfSpeech: return "text.badge.checkmark"
+        case .wordRoots: return "books.vertical.fill"
+        case .writingSystems: return "character.bubble.fill"
+        case .inventions: return "lightbulb.fill"
+        case .worldLandmarks: return "mappin.and.ellipse"
+        case .worldMythology: return "flame.fill"
+        case .booksArt: return "theatermasks.fill"
         }
     }
 
@@ -761,6 +775,214 @@ struct ProgressGridView: View {
                     detailItems: details,
                     detailImageAssetName: river.shapeAssetName,
                     detailSubtitle: "\(regionName) · \(lengthText)"
+                )
+            }
+        } else if selectedCategory == .seasCountries {
+            return generator.allSeaItems.map { sea in
+                let status = dict[sea.key]?.status ?? .notAsked
+                let seaName = generator.localizedSeaName(for: sea)
+                let regionName = generator.localizedSeaRegion(for: sea.region)
+                let localizedCountries = sea.coastalCountries.map { generator.localizedCountryName(for: $0) }
+                let preview = localizedCountries.prefix(2).joined(separator: ", ")
+                let summary = localizedCountries.count > 2
+                    ? "\(preview) +\(localizedCountries.count - 2)"
+                    : preview
+                let details = [
+                    String(
+                        format: NSLocalizedString("sea_detail_countries", comment: "Coastal countries (%d): %@"),
+                        localizedCountries.count,
+                        localizedCountries.joined(separator: ", ")
+                    )
+                ]
+                return MathProgressItem(
+                    key: sea.key,
+                    expression: seaName,
+                    resultStr: summary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: details,
+                    detailSubtitle: regionName
+                )
+            }
+        } else if selectedCategory == .animalKingdom {
+            return generator.allAnimalItems.map { animal in
+                let status = dict[animal.key]?.status ?? .notAsked
+                let animalName = generator.localizedAnimalName(for: animal)
+                let className = generator.localizedAnimalClass(for: animal.animalClass)
+                return MathProgressItem(
+                    key: animal.key,
+                    expression: animalName,
+                    resultStr: className,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedAnimalDetails(for: animal),
+                    detailSubtitle: className
+                )
+            }
+        } else if selectedCategory == .humanAnatomy {
+            return generator.allAnatomyItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let name = generator.localizedAnatomyName(for: item)
+                let systemName = generator.localizedBodySystem(for: item.system)
+                return MathProgressItem(
+                    key: item.key,
+                    expression: name,
+                    resultStr: systemName,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedAnatomyDetails(for: item),
+                    detailSubtitle: systemName
+                )
+            }
+        } else if selectedCategory == .foodChains {
+            return generator.allFoodChainItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let title = generator.localizedFoodChainTitle(for: item)
+                let steps = generator.localizedFoodChainSteps(for: item)
+                let summary = steps.count >= 2 ? "\(steps.first!) → \(steps.last!)" : ""
+                let numberedSteps = steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
+                return MathProgressItem(
+                    key: item.key,
+                    expression: title,
+                    resultStr: summary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: numberedSteps,
+                    detailSubtitle: generator.localizedBioTag(for: item.tag)
+                )
+            }
+        } else if selectedCategory == .cellGenetics {
+            return generator.allCellGeneticsItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let title = generator.localizedCellExpression(for: item)
+                let summary = generator.localizedCellSummary(for: item)
+                return MathProgressItem(
+                    key: item.key,
+                    expression: title,
+                    resultStr: summary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedCellDetails(for: item),
+                    detailSubtitle: generator.localizedCellTopic(for: item.topic)
+                )
+            }
+        } else if selectedCategory == .plantsTrees {
+            return generator.allPlantItems.map { plant in
+                let status = dict[plant.key]?.status ?? .notAsked
+                let name = generator.localizedPlantName(for: plant)
+                let groupName = generator.localizedPlantGroup(for: plant.group)
+                return MathProgressItem(
+                    key: plant.key,
+                    expression: name,
+                    resultStr: groupName,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedPlantDetails(for: plant),
+                    detailSubtitle: generator.localizedPlantClade(for: plant.clade)
+                )
+            }
+        } else if selectedCategory == .wordRelations {
+            return generator.allWordRelationItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: item.summaryAnswer,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedWordRelationDetails(for: item),
+                    detailSubtitle: generator.localizedWordRelationKind(for: item.kind)
+                )
+            }
+        } else if selectedCategory == .partsOfSpeech {
+            return generator.allGrammarItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: generator.localizedGrammarSummary(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedGrammarDetails(for: item),
+                    detailSubtitle: generator.localizedGrammarKind(for: item.kind)
+                )
+            }
+        } else if selectedCategory == .wordRoots {
+            return generator.allWordRootItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.rootDisplay,
+                    resultStr: generator.localizedRootMeaning(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedRootDetails(for: item),
+                    detailSubtitle: generator.localizedRootOrigin(for: item.origin)
+                )
+            }
+        } else if selectedCategory == .writingSystems {
+            return generator.allWritingSystemItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedWritingExpression(for: item),
+                    resultStr: generator.localizedWritingSummary(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedWritingDetails(for: item),
+                    detailSubtitle: generator.localizedWritingTopic(for: item.topic)
+                )
+            }
+        } else if selectedCategory == .inventions {
+            return generator.allInventionItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedInventionName(for: item),
+                    resultStr: item.yearLabel,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedInventionDetails(for: item),
+                    detailSubtitle: generator.localizedInventionField(for: item.field)
+                )
+            }
+        } else if selectedCategory == .worldLandmarks {
+            return generator.allLandmarkItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedLandmarkName(for: item),
+                    resultStr: generator.localizedCountryName(for: item.country),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedLandmarkDetails(for: item),
+                    detailSubtitle: generator.localizedLandmarkKind(for: item.kind)
+                )
+            }
+        } else if selectedCategory == .worldMythology {
+            return generator.allMythItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedMythName(for: item),
+                    resultStr: generator.localizedMythPantheon(for: item.pantheon),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedMythDetails(for: item),
+                    detailSubtitle: generator.localizedMythArchetype(for: item.archetype)
+                )
+            }
+        } else if selectedCategory == .booksArt {
+            return generator.allCultureItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedCultureTitle(for: item),
+                    resultStr: generator.localizedCultureCreator(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedCultureDetails(for: item),
+                    detailSubtitle: generator.localizedCultureMedium(for: item.medium)
                 )
             }
         }

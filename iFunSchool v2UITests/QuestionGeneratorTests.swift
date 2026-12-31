@@ -138,9 +138,10 @@ final class QuestionGeneratorTests: XCTestCase {
             for level in GameLevel.allCases {
                 for qIndex in [0, 7, 14] {
                     let q = QuestionGenerator.shared.generateQuestion(gameType: gameType, level: level, questionIndex: qIndex)
-                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil
+                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil || q.balanceScalePuzzle != nil
                     XCTAssertTrue(hasPrompt, "Question prompt empty for \(gameType) level \(level)")
-                    XCTAssertTrue([2, 4, 6].contains(q.options.count), "Options count should be 2, 4, or 6 for \(gameType) level \(level)")
+                    let allowedCounts = (gameType == .balanceScales) ? [3, 4, 5] : [2, 4, 6]
+                    XCTAssertTrue(allowedCounts.contains(q.options.count), "Options count \(q.options.count) not in \(allowedCounts) for \(gameType) level \(level)")
                     XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < q.options.count, "Invalid correctIndex for \(gameType) level \(level)")
                     if let visuals = q.optionVisuals {
                         XCTAssertEqual(visuals.count, q.options.count, "Visuals count mismatch for \(gameType) level \(level)")
@@ -602,12 +603,12 @@ final class QuestionGeneratorTests: XCTestCase {
     // MARK: - 20. Dynamic Game Count Scaling Tests
     @MainActor
     func testDynamicGameCountScaling() throws {
-        XCTAssertEqual(GameType.allCases.count, 48)
+        XCTAssertEqual(GameType.allCases.count, 63)
         if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            XCTAssertEqual(GameType.availableCases.count, 48)
+            XCTAssertEqual(GameType.availableCases.count, 63)
             XCTAssertTrue(GameType.astronomy.isAvailableOnCurrentOS)
         } else {
-            XCTAssertEqual(GameType.availableCases.count, 47)
+            XCTAssertEqual(GameType.availableCases.count, 62)
             XCTAssertFalse(GameType.astronomy.isAvailableOnCurrentOS)
         }
         let ios15NewGames: [GameType] = [
@@ -616,7 +617,7 @@ final class QuestionGeneratorTests: XCTestCase {
             .reverseFlags, .trueFalseBlitz, .colorMatching,
             .sortNumbers, .scienceSequences, .historicalTimelines,
             .earTraining, .audioMorse, .spokenMath,
-            .irregularVerbs, .worldRivers, .riverShapes
+            .irregularVerbs, .worldRivers, .riverShapes, .seasCountries, .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldLandmarks, .worldMythology, .booksArt, .balanceScales
         ]
         for game in ios15NewGames {
             XCTAssertTrue(game.isAvailableOnCurrentOS, "\(game) must be available on iOS 15.6+")
@@ -1399,7 +1400,7 @@ final class QuestionGeneratorTests: XCTestCase {
         let allGames = GameType.allCases
         let grouped = Dictionary(grouping: allGames, by: \.category)
 
-        XCTAssertEqual(allGames.count, 48, "Expected 48 GameType cases")
+        XCTAssertEqual(allGames.count, 63, "Expected 63 GameType cases")
         XCTAssertEqual(grouped.values.flatMap { $0 }.count, allGames.count, "All games must map to a single category with no duplicates")
         XCTAssertEqual(Set(grouped.keys), Set(GameCategory.allCases), "Every GameCategory must have at least one game")
 
@@ -1506,6 +1507,1456 @@ final class QuestionGeneratorTests: XCTestCase {
             lockReason: .requiresSubscription
         )
         XCTAssertTrue(subLocked.isPurchaseGated)
+    }
+
+    // MARK: - 43. Seas, Oceans & Coastlines (49)
+    func testSeasCountriesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let seas = gen.allSeaItems
+        XCTAssertEqual(seas.count, 90)
+        XCTAssertEqual(Set(seas.map { $0.key }).count, 90)
+
+        XCTAssertEqual(GameType.seasCountries.category, .geography)
+        XCTAssertEqual(GameType.seasCountries.categoryColor, GameType.flags.categoryColor)
+        XCTAssertEqual(GameType.seasCountries.progressCategory, .seasCountries)
+        XCTAssertFalse(GameType.seasCountries.requiresIOS16)
+
+        let allCountriesSet = Set(gen.allCountries)
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+
+        for sea in seas {
+            XCTAssertFalse(sea.coastalCountries.isEmpty, "Empty coastalCountries for \(sea.key)")
+            for lang in requiredLangs {
+                XCTAssertFalse((sea.names[lang] ?? "").isEmpty, "Missing \(lang) name for \(sea.key)")
+            }
+            for c in sea.coastalCountries {
+                XCTAssertTrue(allCountriesSet.contains(c), "Coastal country '\(c)' missing in allCountries for \(sea.key)")
+            }
+            for c in sea.decoyCountries {
+                XCTAssertTrue(allCountriesSet.contains(c), "Decoy country '\(c)' missing in allCountries for \(sea.key)")
+            }
+            for c in sea.ambiguousCountries {
+                XCTAssertTrue(allCountriesSet.contains(c), "Ambiguous country '\(c)' missing in allCountries for \(sea.key)")
+            }
+            let overlap = Set(sea.coastalCountries).intersection(Set(sea.ambiguousCountries))
+            XCTAssertTrue(overlap.isEmpty, "Overlap between coastal and ambiguous for \(sea.key): \(overlap)")
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .seasCountries, level: level).count, 15)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .seasCountries, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard case .multiSelect(let correctIndices) = q.interactionMode else {
+                    XCTFail("Expected multiSelect for seasCountries (\(q.itemKey))")
+                    continue
+                }
+                XCTAssertTrue((1...4).contains(correctIndices.count))
+                XCTAssertTrue(correctIndices.allSatisfy { (0..<4).contains($0) })
+
+                if let sea = gen.seaByKey(q.itemKey) {
+                    let validNames = Set(sea.coastalCountries.map { gen.localizedCountryName(for: $0).lowercased() })
+                    let ambiguousNames = Set(sea.ambiguousCountries.map { gen.localizedCountryName(for: $0).lowercased() })
+                    for idx in 0..<4 {
+                        let optLower = q.options[idx].lowercased()
+                        XCTAssertFalse(ambiguousNames.contains(optLower), "Ambiguous country '\(q.options[idx])' appeared in \(sea.key)")
+                        XCTAssertEqual(correctIndices.contains(idx), validNames.contains(optLower), "Mismatch for \(sea.key) option '\(q.options[idx])'")
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .seasCountries, level: level, playerID: "test_seas", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 44. Animal Kingdoms & Classification (50)
+    func testAnimalKingdomAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let animals = gen.allAnimalItems
+        XCTAssertEqual(animals.count, 96)
+        XCTAssertEqual(Set(animals.map { $0.key }).count, 96)
+
+        XCTAssertEqual(GameType.animalKingdom.category, .biology)
+        XCTAssertEqual(GameType.animalKingdom.categoryColor, .teal)
+        XCTAssertEqual(GameType.animalKingdom.progressCategory, .animalKingdom)
+        XCTAssertFalse(GameType.animalKingdom.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for lang in requiredLangs {
+            var seenNames = Set<String>()
+            for animal in animals {
+                let name = animal.names[lang] ?? ""
+                XCTAssertFalse(name.isEmpty, "Missing \(lang) name for \(animal.key)")
+                XCTAssertTrue(seenNames.insert(name.lowercased()).inserted, "Duplicate \(lang) animal name '\(name)' (\(animal.key))")
+            }
+            for cls in AnimalClass.allCases {
+                XCTAssertFalse((cls.singularNames[lang] ?? "").isEmpty, "Missing singular \(lang) for \(cls)")
+                XCTAssertFalse((cls.pluralNames[lang] ?? "").isEmpty, "Missing plural \(lang) for \(cls)")
+            }
+            for diet in AnimalDiet.allCases {
+                XCTAssertFalse((diet.names[lang] ?? "").isEmpty, "Missing \(lang) for diet \(diet)")
+            }
+            for habitat in AnimalHabitat.allCases {
+                XCTAssertFalse((habitat.names[lang] ?? "").isEmpty, "Missing \(lang) for habitat \(habitat)")
+            }
+            for sub in AnimalSubgroup.allCases {
+                XCTAssertFalse((sub.names[lang] ?? "").isEmpty, "Missing \(lang) for subgroup \(sub)")
+            }
+        }
+
+        // Verify tricky taxonomy facts
+        XCTAssertEqual(gen.animalByKey("animal_platypus")?.animalClass, .mammal)
+        XCTAssertEqual(gen.animalByKey("animal_platypus")?.laysEggs, true)
+        XCTAssertEqual(gen.animalByKey("animal_horseshoe_crab")?.animalClass, .chelicerate)
+        XCTAssertEqual(gen.animalByKey("animal_woodlouse")?.animalClass, .crustacean)
+        XCTAssertEqual(gen.animalByKey("animal_tardigrade")?.animalClass, .tardigrade)
+        XCTAssertEqual(gen.animalByKey("animal_tardigrade")?.animalClass.isArthropod, false)
+        XCTAssertNil(gen.animalByKey("animal_shark")?.laysEggs)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .animalKingdom, level: level).count, 16)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .animalKingdom, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                if case .multiSelect(let correctIndices) = q.interactionMode {
+                    XCTAssertTrue((1...4).contains(correctIndices.count))
+                    XCTAssertTrue(correctIndices.allSatisfy { (0..<4).contains($0) })
+                    if let challenge = gen.animalChallenge(matchingLocalizedTitle: q.text) {
+                        for idx in 0..<4 {
+                            let optLower = q.options[idx].lowercased()
+                            guard let matchedAnimal = animals.first(where: { gen.localizedAnimalName(for: $0).lowercased() == optLower }) else {
+                                XCTFail("Could not resolve animal option '\(q.options[idx])'")
+                                continue
+                            }
+                            let expected = challenge.matches(matchedAnimal)
+                            XCTAssertNotNil(expected, "Ambiguous animal '\(matchedAnimal.key)' appeared in challenge '\(q.text)'")
+                            XCTAssertEqual(correctIndices.contains(idx), expected == true, "Mismatch for \(matchedAnimal.key) in '\(q.text)'")
+                        }
+                    } else {
+                        XCTFail("Could not resolve animal challenge title '\(q.text)'")
+                    }
+                } else {
+                    XCTAssertTrue((0..<4).contains(q.correctIndex))
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .animalKingdom, level: level, playerID: "test_animals", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 45. Human Anatomy & Organs (51)
+    func testHumanAnatomyAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allAnatomyItems
+        XCTAssertEqual(items.count, 96)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 96)
+
+        XCTAssertEqual(GameType.humanAnatomy.category, .biology)
+        XCTAssertEqual(GameType.humanAnatomy.categoryColor, .teal)
+        XCTAssertEqual(GameType.humanAnatomy.progressCategory, .humanAnatomy)
+        XCTAssertFalse(GameType.humanAnatomy.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for lang in requiredLangs {
+            var seenNames = Set<String>()
+            for item in items {
+                let name = item.names[lang] ?? ""
+                XCTAssertFalse(name.isEmpty, "Missing \(lang) name for \(item.key)")
+                XCTAssertTrue(seenNames.insert(name.lowercased()).inserted, "Duplicate \(lang) anatomy name '\(name)' (\(item.key))")
+                XCTAssertFalse((item.functions[lang] ?? "").isEmpty, "Missing \(lang) function for \(item.key)")
+            }
+            for sys in BodySystem.allCases {
+                XCTAssertFalse((sys.names[lang] ?? "").isEmpty, "Missing \(lang) for BodySystem.\(sys)")
+            }
+            for region in AnatomyRegion.allCases {
+                XCTAssertFalse((region.names[lang] ?? "").isEmpty, "Missing \(lang) for AnatomyRegion.\(region)")
+            }
+        }
+
+        // Verify dual-system protections
+        XCTAssertTrue(gen.anatomyByKey("anatomy_pancreas")?.allSystems.contains(.endocrine) == true)
+        XCTAssertTrue(gen.anatomyByKey("anatomy_pancreas")?.allSystems.contains(.digestive) == true)
+        XCTAssertTrue(gen.anatomyByKey("anatomy_diaphragm")?.allSystems.contains(.muscular) == true)
+        XCTAssertTrue(gen.anatomyByKey("anatomy_stapes")?.allSystems.contains(.sensory) == true)
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .humanAnatomy, level: level).count, 16)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .humanAnatomy, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                if case .multiSelect(let correctIndices) = q.interactionMode {
+                    XCTAssertTrue((1...4).contains(correctIndices.count))
+                    XCTAssertTrue(correctIndices.allSatisfy { (0..<4).contains($0) })
+                    if let targetSystem = gen.bodySystem(matchingLocalizedTitle: q.text) {
+                        for idx in 0..<4 {
+                            let optLower = q.options[idx].lowercased()
+                            guard let matched = items.first(where: { gen.localizedAnatomyName(for: $0).lowercased() == optLower }) else {
+                                XCTFail("Could not resolve anatomy option '\(q.options[idx])'")
+                                continue
+                            }
+                            XCTAssertEqual(correctIndices.contains(idx), matched.allSystems.contains(targetSystem), "Mismatch for \(matched.key) in \(targetSystem)")
+                        }
+                    } else {
+                        XCTFail("Could not resolve body system title '\(q.text)'")
+                    }
+                } else {
+                    XCTAssertTrue((0..<4).contains(q.correctIndex))
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .humanAnatomy, level: level, playerID: "test_anatomy", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 46. Food Chains & Biological Scales (52)
+    func testFoodChainsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allFoodChainItems
+        XCTAssertEqual(items.count, 96)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 96)
+
+        XCTAssertEqual(GameType.foodChains.category, .biology)
+        XCTAssertEqual(GameType.foodChains.categoryColor, .teal)
+        XCTAssertEqual(GameType.foodChains.progressCategory, .foodChains)
+        XCTAssertFalse(GameType.foodChains.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for item in items {
+            XCTAssertEqual(item.steps.count, 4, "Expected 4 steps for \(item.key)")
+            for lang in requiredLangs {
+                XCTAssertFalse((item.titles[lang] ?? "").isEmpty, "Missing \(lang) title for \(item.key)")
+                let localized = item.steps.map { $0[lang] ?? "" }
+                XCTAssertTrue(localized.allSatisfy { !$0.isEmpty }, "Missing \(lang) step for \(item.key)")
+                XCTAssertEqual(Set(localized.map { $0.lowercased() }).count, 4, "Duplicate \(lang) steps in \(item.key): \(localized)")
+            }
+        }
+        for tag in BioSequenceTag.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((tag.names[lang] ?? "").isEmpty, "Missing \(lang) for BioSequenceTag.\(tag)")
+            }
+        }
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .foodChains, level: level).count, 16)
+
+            for _ in 0..<30 {
+                let q = gen.generateQuestion(gameType: .foodChains, level: level)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4)
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard case .tapToOrder(let correctOrder) = q.interactionMode else {
+                    XCTFail("Expected tapToOrder for foodChains (\(q.itemKey))")
+                    continue
+                }
+                XCTAssertEqual(Set(correctOrder), Set(0..<4))
+                if let item = gen.foodChainByKey(q.itemKey) {
+                    let reordered = correctOrder.map { q.options[$0] }
+                    XCTAssertEqual(reordered, gen.localizedFoodChainSteps(for: item), "Ordering mismatch for \(item.key)")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .foodChains, level: level, playerID: "test_foodchains", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 47. Cell Biology & Genetics (53)
+    func testCellGeneticsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allCellGeneticsItems
+        XCTAssertEqual(items.count, 96)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 96)
+
+        XCTAssertEqual(GameType.cellGenetics.category, .biology)
+        XCTAssertEqual(GameType.cellGenetics.categoryColor, .teal)
+        XCTAssertEqual(GameType.cellGenetics.progressCategory, .cellGenetics)
+        XCTAssertFalse(GameType.cellGenetics.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for topic in CellGeneticsTopic.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((topic.names[lang] ?? "").isEmpty, "Missing \(lang) for CellGeneticsTopic.\(topic)")
+            }
+        }
+
+        for item in items {
+            for lang in requiredLangs {
+                XCTAssertFalse((item.expression[lang] ?? "").isEmpty, "Missing expression[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.prompts[lang] ?? "").isEmpty, "Missing prompts[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.summaryAnswer[lang] ?? "").isEmpty, "Missing summaryAnswer[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.explanation[lang] ?? "").isEmpty, "Missing explanation[\(lang)] for \(item.key)")
+
+                switch item.mode {
+                case .singleChoice(let correct, let distractors):
+                    let c = (correct[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                    XCTAssertFalse(c.isEmpty, "Empty correct[\(lang)] for \(item.key)")
+                    let ds = distractors.map { ($0[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+                    XCTAssertGreaterThanOrEqual(ds.count, 3, "Need >=3 distractors for \(item.key)")
+                    XCTAssertTrue(ds.allSatisfy { !$0.isEmpty }, "Empty distractor[\(lang)] for \(item.key)")
+                    let allOpts = ([c] + ds).map { $0.lowercased() }
+                    XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate options in \(lang) for \(item.key): \(allOpts)")
+
+                case .multiSelect(let correctOptions, let distractorOptions):
+                    XCTAssertGreaterThanOrEqual(correctOptions.count, 1, "Need >=1 correct for \(item.key)")
+                    XCTAssertGreaterThanOrEqual(correctOptions.count + distractorOptions.count, 4, "Need >=4 total options for \(item.key)")
+                    let cs = correctOptions.map { ($0[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+                    let ds = distractorOptions.map { ($0[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+                    XCTAssertTrue(cs.allSatisfy { !$0.isEmpty }, "Empty multi correct[\(lang)] for \(item.key)")
+                    XCTAssertTrue(ds.allSatisfy { !$0.isEmpty }, "Empty multi distractor[\(lang)] for \(item.key)")
+                    let allOpts = (cs + ds).map { $0.lowercased() }
+                    XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate multi options in \(lang) for \(item.key): \(allOpts)")
+                }
+            }
+        }
+
+        let currentLang = gen.currentPreferredLanguageCode()
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .cellGenetics, level: level).count, 16)
+
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .cellGenetics, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.cellGeneticsByKey(q.itemKey) else {
+                    XCTFail("Unknown cellGenetics item key \(q.itemKey)")
+                    continue
+                }
+                switch item.mode {
+                case .singleChoice(let correct, _):
+                    let expected = correct[currentLang] ?? correct["en"] ?? ""
+                    XCTAssertEqual(q.options[q.correctIndex], expected, "Wrong single-choice answer for \(item.key)")
+                case .multiSelect(let correctOptions, _):
+                    let expectedSet = Set(correctOptions.map { ($0[currentLang] ?? $0["en"] ?? "").lowercased() })
+                    guard case .multiSelect(let indices) = q.interactionMode else {
+                        XCTFail("Expected multiSelect interaction mode for \(item.key)")
+                        continue
+                    }
+                    XCTAssertFalse(indices.isEmpty)
+                    for (idx, opt) in q.options.enumerated() {
+                        XCTAssertEqual(indices.contains(idx), expectedSet.contains(opt.lowercased()), "Predicate mismatch for \(item.key) opt \(opt)")
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .cellGenetics, level: level, playerID: "test_cellgenetics", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 48. Trees, Leaves & Plants (54)
+    func testPlantsTreesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let plants = gen.allPlantItems
+        XCTAssertEqual(plants.count, 96)
+        XCTAssertEqual(Set(plants.map { $0.key }).count, 96)
+
+        XCTAssertEqual(GameType.plantsTrees.category, .biology)
+        XCTAssertEqual(GameType.plantsTrees.categoryColor, .teal)
+        XCTAssertEqual(GameType.plantsTrees.progressCategory, .plantsTrees)
+        XCTAssertFalse(GameType.plantsTrees.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for lang in requiredLangs {
+            var seenNames = Set<String>()
+            for plant in plants {
+                let name = (plant.names[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let clue = (plant.clue[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                XCTAssertFalse(name.isEmpty, "Missing name[\(lang)] for \(plant.key)")
+                XCTAssertFalse(clue.isEmpty, "Missing clue[\(lang)] for \(plant.key)")
+                XCTAssertTrue(seenNames.insert(name.lowercased()).inserted, "Duplicate name[\(lang)] '\(name)' for \(plant.key)")
+            }
+        }
+
+        for group in PlantGroup.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((group.singularNames[lang] ?? "").isEmpty, "Missing singular \(lang) for PlantGroup.\(group)")
+                XCTAssertFalse((group.pluralNames[lang] ?? "").isEmpty, "Missing plural \(lang) for PlantGroup.\(group)")
+            }
+        }
+        for clade in PlantClade.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((clade.names[lang] ?? "").isEmpty, "Missing \(lang) for PlantClade.\(clade)")
+            }
+        }
+        for habit in LeafHabit.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((habit.names[lang] ?? "").isEmpty, "Missing \(lang) for LeafHabit.\(habit)")
+            }
+        }
+        let allChallenges: [PlantChallenge] =
+            PlantGroup.allCases.map { .byGroup($0) } +
+            [.evergreen, .deciduous, .gymnosperm, .monocot, .sporeReproducing, .woodyCones, .compoundLeaves, .droughtAdapted]
+        for ch in allChallenges {
+            for lang in requiredLangs {
+                XCTAssertFalse((ch.titles[lang] ?? "").isEmpty, "Missing \(lang) for PlantChallenge \(ch)")
+            }
+        }
+
+        // Botanical accuracy assertions
+        for key in ["plant_larch", "plant_bald_cypress", "plant_dawn_redwood"] {
+            let p = gen.plantByKey(key)
+            XCTAssertEqual(p?.group, .conifer, "\(key) must be conifer")
+            XCTAssertEqual(p?.leafHabit, .deciduous, "\(key) must be deciduous")
+        }
+        XCTAssertEqual(gen.plantByKey("plant_ginkgo")?.group, .ancientGymnosperm)
+        XCTAssertEqual(gen.plantByKey("plant_ginkgo")?.clade, .gymnosperm)
+        XCTAssertEqual(gen.plantByKey("plant_ginkgo")?.leafHabit, .deciduous)
+
+        for key in ["plant_olive", "plant_eucalyptus"] {
+            let p = gen.plantByKey(key)
+            XCTAssertEqual(p?.group, .broadleafTree, "\(key) must be broadleafTree")
+            XCTAssertEqual(p?.leafHabit, .evergreen, "\(key) must be evergreen")
+        }
+        XCTAssertEqual(gen.plantByKey("plant_venus_flytrap")?.group, .carnivorous)
+        XCTAssertNil(PlantChallenge.woodyCones.matches(gen.plantByKey("plant_yew")!))
+        XCTAssertNil(PlantChallenge.woodyCones.matches(gen.plantByKey("plant_juniper")!))
+
+        for level in GameLevel.allCases {
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .plantsTrees, level: level).count, 16)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .plantsTrees, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let plant = gen.plantByKey(q.itemKey) else {
+                    XCTFail("Unknown plant itemKey \(q.itemKey)")
+                    continue
+                }
+
+                switch q.interactionMode {
+                case .singleChoice:
+                    if q.subtext == NSLocalizedString("prompt_plant_which_group", comment: "") {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedPlantGroup(for: plant.group))
+                    } else {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedPlantName(for: plant))
+                    }
+                case .multiSelect(let indices):
+                    XCTAssertFalse(indices.isEmpty)
+                    guard let challenge = gen.plantChallenge(matchingLocalizedTitle: q.text) else {
+                        XCTFail("Unrecognized PlantChallenge title '\(q.text)' for \(q.itemKey)")
+                        continue
+                    }
+                    for (idx, optName) in q.options.enumerated() {
+                        guard let optPlant = plants.first(where: { gen.localizedPlantName(for: $0).lowercased() == optName.lowercased() }) else {
+                            XCTFail("Could not resolve plant option '\(optName)'")
+                            continue
+                        }
+                        guard let match = challenge.matches(optPlant) else {
+                            XCTFail("Ambiguous plant \(optPlant.key) appeared in challenge \(challenge)")
+                            continue
+                        }
+                        XCTAssertEqual(indices.contains(idx), match, "Predicate mismatch for \(optPlant.key) in \(challenge)")
+                    }
+                case .tapToOrder:
+                    XCTFail("Unexpected tapToOrder for plantsTrees (\(q.itemKey))")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .plantsTrees, level: level, playerID: "test_plants", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 49. Synonyms, Antonyms & Confusable Words (55)
+    func testWordRelationsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allWordRelationItems
+        XCTAssertEqual(items.count, 96)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 96)
+
+        XCTAssertEqual(GameType.wordRelations.category, .languagesHistory)
+        XCTAssertEqual(GameType.wordRelations.categoryColor, .brown)
+        XCTAssertEqual(GameType.wordRelations.progressCategory, .wordRelations)
+        XCTAssertFalse(GameType.wordRelations.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for kind in WordRelationKind.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((kind.names[lang] ?? "").isEmpty, "Missing \(lang) for WordRelationKind.\(kind)")
+            }
+        }
+
+        for item in items {
+            XCTAssertFalse(item.expression.isEmpty, "Empty expression for \(item.key)")
+            XCTAssertFalse(item.prompt.isEmpty, "Empty prompt for \(item.key)")
+            XCTAssertFalse(item.summaryAnswer.isEmpty, "Empty summaryAnswer for \(item.key)")
+            for lang in requiredLangs {
+                XCTAssertFalse((item.explanation[lang] ?? "").isEmpty, "Missing explanation[\(lang)] for \(item.key)")
+            }
+
+            switch item.mode {
+            case .singleChoice(let correct, let distractors):
+                XCTAssertFalse(correct.isEmpty, "Empty correct for \(item.key)")
+                XCTAssertGreaterThanOrEqual(distractors.count, 3, "Need >=3 distractors for \(item.key)")
+                let allOpts = ([correct] + distractors).map { $0.lowercased() }
+                XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate options for \(item.key): \(allOpts)")
+                if item.kind != .confusable {
+                    let targetLower = item.expression.lowercased()
+                    XCTAssertFalse(allOpts.contains(targetLower), "Target word leaked into options for \(item.key)")
+                }
+
+            case .multiSelect(let correctOptions, let distractorOptions):
+                XCTAssertGreaterThanOrEqual(correctOptions.count, 1, "Need >=1 correct for \(item.key)")
+                XCTAssertGreaterThanOrEqual(correctOptions.count + distractorOptions.count, 4, "Need >=4 total options for \(item.key)")
+                let allOpts = (correctOptions + distractorOptions).map { $0.lowercased() }
+                XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate multi options for \(item.key): \(allOpts)")
+                let targetLower = item.expression.lowercased()
+                XCTAssertFalse(allOpts.contains(targetLower), "Target word leaked into multi options for \(item.key)")
+            }
+        }
+
+        for level in GameLevel.allCases {
+            let levelItems = gen.wordRelationsPool(for: level)
+            XCTAssertEqual(levelItems.count, 16)
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .wordRelations, level: level).count, 16)
+            XCTAssertEqual(Set(levelItems.map { $0.kind }), Set(WordRelationKind.allCases), "Every kind must appear at level \(level)")
+
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .wordRelations, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.wordRelationByKey(q.itemKey) else {
+                    XCTFail("Unknown wordRelations itemKey \(q.itemKey)")
+                    continue
+                }
+                switch item.mode {
+                case .singleChoice(let correct, _):
+                    XCTAssertEqual(q.options[q.correctIndex], correct, "Wrong answer for \(item.key)")
+                case .multiSelect(let correctOptions, _):
+                    let expectedSet = Set(correctOptions.map { $0.lowercased() })
+                    guard case .multiSelect(let indices) = q.interactionMode else {
+                        XCTFail("Expected multiSelect interaction mode for \(item.key)")
+                        continue
+                    }
+                    XCTAssertFalse(indices.isEmpty)
+                    for (idx, opt) in q.options.enumerated() {
+                        XCTAssertEqual(indices.contains(idx), expectedSet.contains(opt.lowercased()), "Predicate mismatch for \(item.key) opt \(opt)")
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .wordRelations, level: level, playerID: "test_wordrel", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 50. Parts of Speech & Prepositions (56)
+    func testPartsOfSpeechAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allGrammarItems
+        XCTAssertEqual(items.count, 96)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 96)
+
+        XCTAssertEqual(GameType.partsOfSpeech.category, .languagesHistory)
+        XCTAssertEqual(GameType.partsOfSpeech.categoryColor, .brown)
+        XCTAssertEqual(GameType.partsOfSpeech.progressCategory, .partsOfSpeech)
+        XCTAssertFalse(GameType.partsOfSpeech.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for pos in PartOfSpeech.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((pos.names[lang] ?? "").isEmpty, "Missing name[\(lang)] for PartOfSpeech.\(pos)")
+                XCTAssertFalse((pos.pluralNames[lang] ?? "").isEmpty, "Missing plural[\(lang)] for PartOfSpeech.\(pos)")
+            }
+        }
+        for kind in GrammarItemKind.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((kind.names[lang] ?? "").isEmpty, "Missing \(lang) for GrammarItemKind.\(kind)")
+            }
+        }
+
+        for item in items {
+            XCTAssertFalse(item.expression.isEmpty, "Empty expression for \(item.key)")
+            for lang in requiredLangs {
+                XCTAssertFalse((item.summaryAnswer[lang] ?? "").isEmpty, "Missing summary[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.explanation[lang] ?? "").isEmpty, "Missing explanation[\(lang)] for \(item.key)")
+            }
+
+            switch item.mode {
+            case .prepositionBlank(let templates, _, let correct, let distractors),
+                 .wordFormBlank(let templates, _, let correct, let distractors):
+                XCTAssertFalse(templates.isEmpty, "Empty templates for \(item.key)")
+                XCTAssertGreaterThanOrEqual(distractors.count, 3, "Need >=3 distractors for \(item.key)")
+                let allOpts = ([correct] + distractors).map { $0.lowercased() }
+                XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate options for \(item.key): \(allOpts)")
+            case .identifyPOS(let templates, _, _):
+                XCTAssertFalse(templates.isEmpty, "Empty templates for \(item.key)")
+                XCTAssertTrue(templates.allSatisfy { $0.contains("[") && $0.contains("]") }, "Expected [word] highlight for \(item.key)")
+            case .posMultiSelect(_, let correctWords, let distractorWords):
+                XCTAssertGreaterThanOrEqual(correctWords.count, 1, "Need >=1 correct for \(item.key)")
+                XCTAssertGreaterThanOrEqual(correctWords.count + distractorWords.count, 4, "Need >=4 total options for \(item.key)")
+                let allOpts = (correctWords + distractorWords).map { $0.lowercased() }
+                XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate multi options for \(item.key): \(allOpts)")
+            }
+        }
+
+        for level in GameLevel.allCases {
+            let levelItems = gen.grammarPool(for: level)
+            XCTAssertEqual(levelItems.count, 16)
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .partsOfSpeech, level: level).count, 16)
+            XCTAssertEqual(Set(levelItems.map { $0.kind }), Set(GrammarItemKind.allCases), "Every kind must appear at level \(level)")
+
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .partsOfSpeech, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+                XCTAssertFalse(q.text.contains("{"), "Unresolved template '{' in '\(q.text)' for \(q.itemKey)")
+                XCTAssertFalse(q.text.contains("}"), "Unresolved template '}' in '\(q.text)' for \(q.itemKey)")
+
+                guard let item = gen.grammarItemByKey(q.itemKey) else {
+                    XCTFail("Unknown partsOfSpeech itemKey \(q.itemKey)")
+                    continue
+                }
+                switch item.mode {
+                case .prepositionBlank(_, _, let correct, _),
+                     .wordFormBlank(_, _, let correct, _):
+                    XCTAssertEqual(q.options[q.correctIndex], correct, "Wrong answer for \(item.key)")
+                case .identifyPOS(_, _, let targetPOS):
+                    XCTAssertEqual(q.options[q.correctIndex], gen.localizedPartOfSpeech(for: targetPOS), "Wrong POS for \(item.key)")
+                case .posMultiSelect(_, let correctWords, _):
+                    let expectedSet = Set(correctWords.map { $0.lowercased() })
+                    guard case .multiSelect(let indices) = q.interactionMode else {
+                        XCTFail("Expected multiSelect interaction mode for \(item.key)")
+                        continue
+                    }
+                    XCTAssertFalse(indices.isEmpty)
+                    for (idx, opt) in q.options.enumerated() {
+                        XCTAssertEqual(indices.contains(idx), expectedSet.contains(opt.lowercased()), "Predicate mismatch for \(item.key) opt \(opt)")
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .partsOfSpeech, level: level, playerID: "test_grammar", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 51. Greek & Latin Word Roots (57)
+    func testWordRootsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allWordRootItems
+        XCTAssertEqual(items.count, 180)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 180)
+        XCTAssertEqual(Set(items.map { $0.rootDisplay }).count, 180)
+
+        XCTAssertEqual(GameType.wordRoots.category, .languagesHistory)
+        XCTAssertEqual(GameType.wordRoots.categoryColor, .brown)
+        XCTAssertEqual(GameType.wordRoots.progressCategory, .wordRoots)
+        XCTAssertFalse(GameType.wordRoots.requiresIOS16)
+
+        let expectedPoolSizes: [GameLevel: Int] = [
+            .beginner: 30,
+            .easy: 46,
+            .medium: 45,
+            .hard: 47,
+            .ultimate: 44,
+            .godlike: 42
+        ]
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for origin in RootOrigin.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((origin.names[lang] ?? "").isEmpty, "Missing name[\(lang)] for RootOrigin.\(origin)")
+                XCTAssertFalse((origin.pluralChallengeTitles[lang] ?? "").isEmpty, "Missing plural[\(lang)] for RootOrigin.\(origin)")
+            }
+        }
+
+        for item in items {
+            XCTAssertFalse(item.levels.isEmpty, "Empty levels for \(item.key)")
+            XCTAssertGreaterThanOrEqual(item.examples.count, 2, "Need >=2 examples for \(item.key)")
+            XCTAssertEqual(Set(item.examples.map { $0.lowercased() }).count, item.examples.count, "Duplicate examples for \(item.key)")
+            XCTAssertTrue(item.examples.allSatisfy { !$0.isEmpty })
+            for lang in requiredLangs {
+                XCTAssertFalse((item.meanings[lang] ?? "").isEmpty, "Missing meaning[\(lang)] for \(item.key)")
+            }
+        }
+
+        let greekTitle = gen.localizedRootOriginChallenge(for: .greek).lowercased()
+        let latinTitle = gen.localizedRootOriginChallenge(for: .latin).lowercased()
+        let byDisplay = Dictionary(uniqueKeysWithValues: items.map { ($0.rootDisplay, $0) })
+
+        for level in GameLevel.allCases {
+            let pool = gen.wordRootsPool(for: level)
+            XCTAssertEqual(pool.count, expectedPoolSizes[level], "Unexpected pool size for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .wordRoots, level: level).count, pool.count)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .wordRoots, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.wordRootByKey(q.itemKey) else {
+                    XCTFail("Unknown wordRoots itemKey \(q.itemKey)")
+                    continue
+                }
+
+                switch q.interactionMode {
+                case .singleChoice:
+                    if q.subtext == NSLocalizedString("prompt_root_find", comment: "") {
+                        XCTAssertEqual(q.options[q.correctIndex], item.rootDisplay)
+                        for (idx, opt) in q.options.enumerated() where idx != q.correctIndex {
+                            if let other = byDisplay[opt] {
+                                XCTAssertNotEqual(other.conceptGroup, item.conceptGroup, "Synonym root collision: \(item.key) vs \(other.key)")
+                            }
+                        }
+                    } else {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedRootMeaning(for: item))
+                    }
+
+                case .multiSelect(let indices):
+                    XCTAssertFalse(indices.isEmpty)
+                    let lowerText = q.text.lowercased()
+                    if lowerText == greekTitle || lowerText == latinTitle {
+                        let expectedOrigin: RootOrigin = (lowerText == greekTitle) ? .greek : .latin
+                        for (idx, opt) in q.options.enumerated() {
+                            guard let optRoot = byDisplay[opt] else {
+                                XCTFail("Unknown root option '\(opt)'")
+                                continue
+                            }
+                            XCTAssertNotEqual(optRoot.origin, .both, "Dual-origin root \(optRoot.key) must not appear in origin multi-select")
+                            XCTAssertEqual(indices.contains(idx), optRoot.origin == expectedOrigin, "Origin mismatch for \(optRoot.key)")
+                        }
+                    } else {
+                        let exampleSet = Set(item.examples.map { $0.lowercased() })
+                        for (idx, opt) in q.options.enumerated() {
+                            if indices.contains(idx) {
+                                XCTAssertTrue(exampleSet.contains(opt.lowercased()), "Expected '\(opt)' in examples of \(item.key)")
+                            } else {
+                                XCTAssertFalse(gen.wordMatchesRoot(opt, root: item), "Distractor '\(opt)' falsely matches root \(item.key)")
+                            }
+                        }
+                    }
+
+                case .tapToOrder:
+                    XCTFail("Unexpected tapToOrder for wordRoots")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .wordRoots, level: level, playerID: "test_wordroots", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 52. World Writing Systems (58)
+    func testWritingSystemsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allWritingSystemItems
+        XCTAssertEqual(items.count, 100)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 100)
+        XCTAssertEqual(items.filter { $0.levels.count > 1 }.count, 20, "Expected 20 overlapping bridge items")
+
+        XCTAssertEqual(GameType.writingSystems.category, .languagesHistory)
+        XCTAssertEqual(GameType.writingSystems.categoryColor, .brown)
+        XCTAssertEqual(GameType.writingSystems.progressCategory, .writingSystems)
+        XCTAssertFalse(GameType.writingSystems.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for topic in WritingSystemTopic.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((topic.names[lang] ?? "").isEmpty, "Missing \(lang) for WritingSystemTopic.\(topic)")
+            }
+        }
+
+        for item in items {
+            XCTAssertFalse(item.levels.isEmpty, "Empty levels for \(item.key)")
+            for lang in requiredLangs {
+                XCTAssertFalse((item.expression[lang] ?? "").isEmpty, "Missing expression[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.prompts[lang] ?? "").isEmpty, "Missing prompts[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.summaryAnswer[lang] ?? "").isEmpty, "Missing summaryAnswer[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.note[lang] ?? "").isEmpty, "Missing note[\(lang)] for \(item.key)")
+
+                switch item.mode {
+                case .singleChoice(let correct, let distractors):
+                    let c = (correct[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                    XCTAssertFalse(c.isEmpty, "Empty correct[\(lang)] for \(item.key)")
+                    let ds = distractors.map { ($0[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+                    XCTAssertGreaterThanOrEqual(ds.count, 3, "Need >=3 distractors for \(item.key)")
+                    XCTAssertTrue(ds.allSatisfy { !$0.isEmpty }, "Empty distractor[\(lang)] for \(item.key)")
+                    let allOpts = ([c] + ds).map { $0.lowercased() }
+                    XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate options in \(lang) for \(item.key): \(allOpts)")
+
+                case .multiSelect(let correctOptions, let distractorOptions):
+                    XCTAssertGreaterThanOrEqual(correctOptions.count, 1, "Need >=1 correct for \(item.key)")
+                    XCTAssertGreaterThanOrEqual(correctOptions.count + distractorOptions.count, 4, "Need >=4 total options for \(item.key)")
+                    let cs = correctOptions.map { ($0[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+                    let ds = distractorOptions.map { ($0[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+                    XCTAssertTrue(cs.allSatisfy { !$0.isEmpty }, "Empty multi correct[\(lang)] for \(item.key)")
+                    XCTAssertTrue(ds.allSatisfy { !$0.isEmpty }, "Empty multi distractor[\(lang)] for \(item.key)")
+                    let allOpts = (cs + ds).map { $0.lowercased() }
+                    XCTAssertEqual(Set(allOpts).count, allOpts.count, "Duplicate multi options in \(lang) for \(item.key): \(allOpts)")
+                }
+            }
+        }
+
+        let currentLang = gen.currentPreferredLanguageCode()
+        for level in GameLevel.allCases {
+            let pool = gen.writingSystemsPool(for: level)
+            XCTAssertEqual(pool.count, 20, "Expected exactly 20 items for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .writingSystems, level: level).count, 20)
+
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .writingSystems, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.writingSystemByKey(q.itemKey) else {
+                    XCTFail("Unknown writingSystems itemKey \(q.itemKey)")
+                    continue
+                }
+                switch item.mode {
+                case .singleChoice(let correct, _):
+                    let expected = correct[currentLang] ?? correct["en"] ?? ""
+                    XCTAssertEqual(q.options[q.correctIndex], expected, "Wrong single-choice answer for \(item.key)")
+                case .multiSelect(let correctOptions, _):
+                    let expectedSet = Set(correctOptions.map { ($0[currentLang] ?? $0["en"] ?? "").lowercased() })
+                    guard case .multiSelect(let indices) = q.interactionMode else {
+                        XCTFail("Expected multiSelect interaction mode for \(item.key)")
+                        continue
+                    }
+                    XCTAssertFalse(indices.isEmpty)
+                    for (idx, opt) in q.options.enumerated() {
+                        XCTAssertEqual(indices.contains(idx), expectedSet.contains(opt.lowercased()), "Predicate mismatch for \(item.key) opt \(opt)")
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .writingSystems, level: level, playerID: "test_scripts", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 53. Inventions & Scientific Discoveries (59)
+    func testInventionsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allInventionItems
+        XCTAssertEqual(items.count, 100)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 100)
+        XCTAssertEqual(items.filter { $0.levels.count > 1 }.count, 20, "Expected 20 overlapping bridge items")
+
+        XCTAssertEqual(GameType.inventions.category, .languagesHistory)
+        XCTAssertEqual(GameType.inventions.categoryColor, .brown)
+        XCTAssertEqual(GameType.inventions.progressCategory, .inventions)
+        XCTAssertFalse(GameType.inventions.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for era in InventionEra.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((era.names[lang] ?? "").isEmpty, "Missing \(lang) for InventionEra.\(era)")
+            }
+        }
+        for field in InventionField.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((field.names[lang] ?? "").isEmpty, "Missing \(lang) for InventionField.\(field)")
+            }
+        }
+
+        for lang in requiredLangs {
+            var seenNames = Set<String>()
+            for item in items {
+                let name = (item.names[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let inventor = (item.inventors[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let summary = (item.summary[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                XCTAssertFalse(name.isEmpty, "Missing name[\(lang)] for \(item.key)")
+                XCTAssertFalse(inventor.isEmpty, "Missing inventor[\(lang)] for \(item.key)")
+                XCTAssertFalse(summary.isEmpty, "Missing summary[\(lang)] for \(item.key)")
+                XCTAssertTrue(seenNames.insert(name.lowercased()).inserted, "Duplicate name[\(lang)] '\(name)' for \(item.key)")
+            }
+        }
+
+        for era in InventionEra.allCases {
+            XCTAssertGreaterThanOrEqual(items.filter { $0.era == era }.count, 4, "Era \(era) needs >=4 items")
+        }
+        for field in InventionField.allCases {
+            XCTAssertGreaterThanOrEqual(items.filter { $0.field == field }.count, 4, "Field \(field) needs >=4 items")
+        }
+
+        let whoSubtext = NSLocalizedString("prompt_inv_who", comment: "")
+        let whatSubtext = NSLocalizedString("prompt_inv_what", comment: "")
+        let eraSubtext = NSLocalizedString("prompt_inv_era", comment: "")
+
+        for level in GameLevel.allCases {
+            let pool = gen.inventionsPool(for: level)
+            XCTAssertEqual(pool.count, 20, "Expected exactly 20 items for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .inventions, level: level).count, 20)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .inventions, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.inventionByKey(q.itemKey) else {
+                    XCTFail("Unknown inventions itemKey \(q.itemKey)")
+                    continue
+                }
+
+                switch q.interactionMode {
+                case .singleChoice:
+                    if q.subtext == whoSubtext {
+                        XCTAssertTrue(item.hasNamedInventor)
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedInventionInventor(for: item))
+                    } else if q.subtext == whatSubtext {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedInventionName(for: item))
+                    } else if q.subtext == eraSubtext {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedInventionEra(for: item.era))
+                    } else {
+                        XCTFail("Unexpected subtext '\(q.subtext ?? "")' for \(item.key)")
+                    }
+                case .multiSelect(let indices):
+                    XCTAssertFalse(indices.isEmpty)
+                    guard let challenge = gen.inventionChallenge(matchingLocalizedTitle: q.text) else {
+                        XCTFail("Unrecognized InventionChallenge title '\(q.text)' for \(item.key)")
+                        continue
+                    }
+                    for (idx, optName) in q.options.enumerated() {
+                        guard let optItem = items.first(where: { gen.localizedInventionName(for: $0).lowercased() == optName.lowercased() }) else {
+                            XCTFail("Could not resolve invention option '\(optName)'")
+                            continue
+                        }
+                        XCTAssertEqual(indices.contains(idx), challenge.matches(optItem), "Predicate mismatch for \(optItem.key) in \(challenge)")
+                    }
+                case .tapToOrder:
+                    XCTFail("Unexpected tapToOrder for inventions")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .inventions, level: level, playerID: "test_inv", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 54. World Landmarks & Wonders (60)
+    func testWorldLandmarksAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allLandmarkItems
+        XCTAssertEqual(items.count, 100)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 100)
+        XCTAssertEqual(items.filter { $0.levels.count > 1 }.count, 20, "Expected 20 overlapping bridge items")
+
+        XCTAssertEqual(GameType.worldLandmarks.category, .geography)
+        XCTAssertEqual(GameType.worldLandmarks.categoryColor, .orange)
+        XCTAssertEqual(GameType.worldLandmarks.progressCategory, .worldLandmarks)
+        XCTAssertFalse(GameType.worldLandmarks.requiresIOS16)
+
+        let countrySet = Set(gen.allCountries)
+        for item in items {
+            XCTAssertTrue(countrySet.contains(item.country), "Country '\(item.country)' for \(item.key) not in allCountries")
+        }
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for region in LandmarkRegion.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((region.names[lang] ?? "").isEmpty, "Missing \(lang) for LandmarkRegion.\(region)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.region == region && !$0.regionAmbiguous }.count, 4, "Region \(region) needs >=4 unambiguous items")
+        }
+        for kind in LandmarkKind.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((kind.names[lang] ?? "").isEmpty, "Missing \(lang) for LandmarkKind.\(kind)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.kind == kind }.count, 4, "Kind \(kind) needs >=4 items")
+        }
+        for lang in requiredLangs {
+            XCTAssertFalse((LandmarkChallenge.newSevenWondersTitles[lang] ?? "").isEmpty, "Missing \(lang) for newSevenWonders")
+        }
+
+        XCTAssertEqual(items.filter { $0.isNewSevenWonder == true }.count, 7, "Expected exactly 7 New 7 Wonders")
+        XCTAssertEqual(items.filter { $0.isNewSevenWonder == nil }.map(\.key), ["lmark_great_pyramid"], "Only Great Pyramid should be nil for New 7 Wonders")
+
+        for lang in requiredLangs {
+            var seenNames = Set<String>()
+            for item in items {
+                let name = (item.names[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let city = (item.cityOrArea[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let fact = (item.fact[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                XCTAssertFalse(name.isEmpty, "Missing name[\(lang)] for \(item.key)")
+                XCTAssertFalse(city.isEmpty, "Missing city[\(lang)] for \(item.key)")
+                XCTAssertFalse(fact.isEmpty, "Missing fact[\(lang)] for \(item.key)")
+                XCTAssertTrue(seenNames.insert(name.lowercased()).inserted, "Duplicate name[\(lang)] '\(name)' for \(item.key)")
+            }
+        }
+
+        let countrySubtext = NSLocalizedString("prompt_lmark_country", comment: "")
+        let citySubtext = NSLocalizedString("prompt_lmark_city", comment: "")
+        let inCountrySubtext = NSLocalizedString("prompt_lmark_in_country", comment: "")
+
+        for level in GameLevel.allCases {
+            let pool = gen.landmarksPool(for: level)
+            XCTAssertEqual(pool.count, 20, "Expected exactly 20 items for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .worldLandmarks, level: level).count, 20)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .worldLandmarks, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.landmarkByKey(q.itemKey) else {
+                    XCTFail("Unknown worldLandmarks itemKey \(q.itemKey)")
+                    continue
+                }
+
+                switch q.interactionMode {
+                case .singleChoice:
+                    if q.subtext == countrySubtext {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedCountryName(for: item.country))
+                    } else if q.subtext == citySubtext {
+                        XCTAssertTrue(item.hasDistinctCity, "City asked for non-distinct \(item.key)")
+                        let nameLower = gen.localizedLandmarkName(for: item).lowercased()
+                        let cityLower = gen.localizedLandmarkCity(for: item).lowercased()
+                        XCTAssertFalse(nameLower.contains(cityLower), "City giveaway '\(cityLower)' in '\(nameLower)' for \(item.key)")
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedLandmarkCity(for: item))
+                    } else if q.subtext == inCountrySubtext {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedLandmarkName(for: item))
+                        for (idx, optName) in q.options.enumerated() where idx != q.correctIndex {
+                            if let distItem = items.first(where: { gen.localizedLandmarkName(for: $0).lowercased() == optName.lowercased() }) {
+                                XCTAssertNotEqual(distItem.country, item.country, "Distractor \(distItem.key) shares country \(item.country) with \(item.key)")
+                            }
+                        }
+                    } else {
+                        XCTFail("Unexpected subtext '\(q.subtext ?? "")' for \(item.key)")
+                    }
+                case .multiSelect(let indices):
+                    XCTAssertFalse(indices.isEmpty)
+                    guard let challenge = gen.landmarkChallenge(matchingLocalizedTitle: q.text) else {
+                        XCTFail("Unrecognized LandmarkChallenge title '\(q.text)' for \(item.key)")
+                        continue
+                    }
+                    for (idx, optName) in q.options.enumerated() {
+                        guard let optItem = items.first(where: { gen.localizedLandmarkName(for: $0).lowercased() == optName.lowercased() }) else {
+                            XCTFail("Could not resolve landmark option '\(optName)'")
+                            continue
+                        }
+                        guard let matches = challenge.matches(optItem) else {
+                            XCTFail("Ambiguous item \(optItem.key) appeared in \(challenge) multi-select")
+                            continue
+                        }
+                        XCTAssertEqual(indices.contains(idx), matches, "Predicate mismatch for \(optItem.key) in \(challenge)")
+                    }
+                case .tapToOrder:
+                    XCTFail("Unexpected tapToOrder for worldLandmarks")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .worldLandmarks, level: level, playerID: "test_lmark", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 55. World Mythology (61)
+    func testWorldMythologyAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allMythItems
+        XCTAssertEqual(items.count, 100)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 100)
+        XCTAssertEqual(items.filter { $0.levels.count > 1 }.count, 20, "Expected 20 overlapping bridge items")
+
+        XCTAssertEqual(GameType.worldMythology.category, .languagesHistory)
+        XCTAssertEqual(GameType.worldMythology.categoryColor, .brown)
+        XCTAssertEqual(GameType.worldMythology.progressCategory, .worldMythology)
+        XCTAssertFalse(GameType.worldMythology.requiresIOS16)
+
+        // Symmetric 20 Greek <-> Roman pairs
+        let paired = items.filter { $0.counterpartKey != nil }
+        XCTAssertEqual(paired.count, 40, "Expected 20 symmetric Greek<->Roman pairs (40 items)")
+        for item in paired {
+            guard let pairKey = item.counterpartKey, let pair = gen.mythByKey(pairKey) else {
+                XCTFail("Broken counterpartKey on \(item.key)")
+                continue
+            }
+            XCTAssertEqual(pair.counterpartKey, item.key, "Asymmetric pair \(item.key) <-> \(pair.key)")
+            XCTAssertTrue(
+                (item.pantheon == .greek && pair.pantheon == .roman) ||
+                (item.pantheon == .roman && pair.pantheon == .greek),
+                "Pair \(item.key) <-> \(pair.key) must link Greek and Roman"
+            )
+        }
+
+        // Twelve Olympians tri-state & Apollo ambiguity
+        XCTAssertEqual(items.filter { $0.isOlympian == true }.count, 11, "Expected 11 undisputed Olympians")
+        XCTAssertEqual(Set(items.filter { $0.isOlympian == nil }.map(\.key)), Set(["myth_hestia", "myth_dionysus", "myth_hades"]))
+        XCTAssertEqual(items.filter { $0.pantheonAmbiguous }.map(\.key), ["myth_apollo"], "Only Apollo should be pantheonAmbiguous")
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for pantheon in MythPantheon.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((pantheon.names[lang] ?? "").isEmpty, "Missing \(lang) for MythPantheon.\(pantheon)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.pantheon == pantheon && !$0.pantheonAmbiguous }.count, 4)
+        }
+        for archetype in MythArchetype.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((archetype.names[lang] ?? "").isEmpty, "Missing \(lang) for MythArchetype.\(archetype)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.archetype == archetype }.count, 4)
+        }
+        for lang in requiredLangs {
+            XCTAssertFalse((MythChallenge.twelveOlympiansTitles[lang] ?? "").isEmpty, "Missing \(lang) for twelveOlympians")
+        }
+
+        for lang in requiredLangs {
+            var seenNames = Set<String>()
+            for item in items {
+                let name = (item.names[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let domain = (item.domain[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let symbol = (item.symbol[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                XCTAssertFalse(name.isEmpty, "Missing name[\(lang)] for \(item.key)")
+                XCTAssertFalse(domain.isEmpty, "Missing domain[\(lang)] for \(item.key)")
+                XCTAssertFalse(symbol.isEmpty, "Missing symbol[\(lang)] for \(item.key)")
+                XCTAssertTrue(seenNames.insert(name.lowercased()).inserted, "Duplicate name[\(lang)] '\(name)' for \(item.key)")
+            }
+        }
+
+        let domainSubtext = NSLocalizedString("prompt_myth_domain", comment: "")
+        let whoSubtext = NSLocalizedString("prompt_myth_who", comment: "")
+        let pantheonSubtext = NSLocalizedString("prompt_myth_pantheon", comment: "")
+        let romanPairSubtext = NSLocalizedString("prompt_myth_roman_pair", comment: "")
+        let greekPairSubtext = NSLocalizedString("prompt_myth_greek_pair", comment: "")
+
+        for level in GameLevel.allCases {
+            let pool = gen.mythsPool(for: level)
+            XCTAssertEqual(pool.count, 20, "Expected exactly 20 items for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .worldMythology, level: level).count, 20)
+
+            for _ in 0..<50 {
+                let q = gen.generateQuestion(gameType: .worldMythology, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.mythByKey(q.itemKey) else {
+                    XCTFail("Unknown worldMythology itemKey \(q.itemKey)")
+                    continue
+                }
+
+                switch q.interactionMode {
+                case .singleChoice:
+                    if q.subtext == domainSubtext {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedMythDomain(for: item))
+                    } else if q.subtext == whoSubtext {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedMythName(for: item))
+                        XCTAssertTrue(q.text.contains(gen.localizedMythPantheon(for: item.pantheon)))
+                        for (idx, optName) in q.options.enumerated() where idx != q.correctIndex {
+                            if let distItem = items.first(where: { gen.localizedMythName(for: $0).lowercased() == optName.lowercased() }) {
+                                XCTAssertEqual(distItem.pantheon, item.pantheon, "Distractor \(distItem.key) not in same pantheon as \(item.key)")
+                            }
+                        }
+                    } else if q.subtext == pantheonSubtext {
+                        XCTAssertFalse(item.pantheonAmbiguous, "Ambiguous item \(item.key) should not ask pantheon")
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedMythPantheon(for: item.pantheon))
+                    } else if q.subtext == romanPairSubtext || q.subtext == greekPairSubtext {
+                        guard let pairKey = item.counterpartKey, let pair = gen.mythByKey(pairKey) else {
+                            XCTFail("Pair asked for unpaired \(item.key)")
+                            continue
+                        }
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedMythName(for: pair))
+                        for (idx, optName) in q.options.enumerated() where idx != q.correctIndex {
+                            if let distItem = items.first(where: { gen.localizedMythName(for: $0).lowercased() == optName.lowercased() }) {
+                                XCTAssertEqual(distItem.pantheon, pair.pantheon, "Pair distractor \(distItem.key) must be in \(pair.pantheon)")
+                                XCTAssertFalse(distItem.pantheonAmbiguous, "Ambiguous \(distItem.key) should not be pair distractor")
+                            }
+                        }
+                    } else {
+                        XCTFail("Unexpected subtext '\(q.subtext ?? "")' for \(item.key)")
+                    }
+                case .multiSelect(let indices):
+                    XCTAssertFalse(indices.isEmpty)
+                    guard let challenge = gen.mythChallenge(matchingLocalizedTitle: q.text) else {
+                        XCTFail("Unrecognized MythChallenge title '\(q.text)' for \(item.key)")
+                        continue
+                    }
+                    for (idx, optName) in q.options.enumerated() {
+                        guard let optItem = items.first(where: { gen.localizedMythName(for: $0).lowercased() == optName.lowercased() }) else {
+                            XCTFail("Could not resolve myth option '\(optName)'")
+                            continue
+                        }
+                        guard let matches = challenge.matches(optItem) else {
+                            XCTFail("Ambiguous item \(optItem.key) appeared in \(challenge) multi-select")
+                            continue
+                        }
+                        XCTAssertEqual(indices.contains(idx), matches, "Predicate mismatch for \(optItem.key) in \(challenge)")
+                    }
+                case .tapToOrder:
+                    XCTFail("Unexpected tapToOrder for worldMythology")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .worldMythology, level: level, playerID: "test_myth", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 56. Classic Books, Authors & Art Movements (62)
+    func testBooksArtAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allCultureItems
+        XCTAssertEqual(items.count, 100)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 100)
+        XCTAssertEqual(items.filter { $0.levels.count > 1 }.count, 20, "Expected 20 overlapping bridge items")
+
+        XCTAssertEqual(GameType.booksArt.category, .musicArts)
+        XCTAssertEqual(GameType.booksArt.categoryColor, .pink)
+        XCTAssertEqual(GameType.booksArt.progressCategory, .booksArt)
+        XCTAssertFalse(GameType.booksArt.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for medium in CultureMedium.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((medium.names[lang] ?? "").isEmpty, "Missing \(lang) for CultureMedium.\(medium)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.medium == medium }.count, 10, "Medium \(medium) needs >=10 items")
+        }
+        for era in CultureEra.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((era.names[lang] ?? "").isEmpty, "Missing \(lang) for CultureEra.\(era)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.era == era && !$0.eraAmbiguous }.count, 8, "Era \(era) needs >=8 unambiguous items")
+        }
+        for movement in ArtMovement.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((movement.names[lang] ?? "").isEmpty, "Missing \(lang) for ArtMovement.\(movement)")
+            }
+        }
+
+        for lang in requiredLangs {
+            var seenTitles = Set<String>()
+            for item in items {
+                let title = (item.titles[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let creator = (item.creator[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let fact = (item.fact[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                XCTAssertFalse(title.isEmpty, "Missing title[\(lang)] for \(item.key)")
+                XCTAssertFalse(creator.isEmpty, "Missing creator[\(lang)] for \(item.key)")
+                XCTAssertFalse(fact.isEmpty, "Missing fact[\(lang)] for \(item.key)")
+                XCTAssertTrue(seenTitles.insert(title.lowercased()).inserted, "Duplicate title[\(lang)] '\(title)' for \(item.key)")
+            }
+        }
+
+        let whoSubtext = NSLocalizedString("prompt_cult_who", comment: "")
+        let workSubtext = NSLocalizedString("prompt_cult_work", comment: "")
+        let moveSubtext = NSLocalizedString("prompt_cult_movement", comment: "")
+        let eraSubtext = NSLocalizedString("prompt_cult_era", comment: "")
+
+        for level in GameLevel.allCases {
+            let pool = gen.culturePool(for: level)
+            XCTAssertEqual(pool.count, 20, "Expected exactly 20 items for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .booksArt, level: level).count, 20)
+
+            for _ in 0..<50 {
+                let q = gen.generateQuestion(gameType: .booksArt, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.cultureByKey(q.itemKey) else {
+                    XCTFail("Unknown booksArt itemKey \(q.itemKey)")
+                    continue
+                }
+
+                switch q.interactionMode {
+                case .singleChoice:
+                    if q.subtext == whoSubtext {
+                        XCTAssertTrue(item.hasNamedCreator, "Anonymous \(item.key) should not ask creator")
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedCultureCreator(for: item))
+                    } else if q.subtext == workSubtext {
+                        XCTAssertTrue(item.hasNamedCreator, "Anonymous \(item.key) should not ask work by creator")
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedCultureTitle(for: item))
+                        let itemCreatorEn = (item.creator["en"] ?? "").lowercased()
+                        for (idx, optTitle) in q.options.enumerated() where idx != q.correctIndex {
+                            if let distItem = items.first(where: { gen.localizedCultureTitle(for: $0).lowercased() == optTitle.lowercased() }) {
+                                XCTAssertNotEqual((distItem.creator["en"] ?? "").lowercased(), itemCreatorEn, "Distractor \(distItem.key) shares creator with \(item.key)")
+                            }
+                        }
+                    } else if q.subtext == moveSubtext {
+                        guard let mv = item.movement else {
+                            XCTFail("Movement asked for \(item.key) with nil movement")
+                            continue
+                        }
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedArtMovement(for: mv))
+                    } else if q.subtext == eraSubtext {
+                        XCTAssertFalse(item.eraAmbiguous, "Ambiguous item \(item.key) should not ask era")
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedCultureEra(for: item.era))
+                    } else {
+                        XCTFail("Unexpected subtext '\(q.subtext ?? "")' for \(item.key)")
+                    }
+                case .multiSelect(let indices):
+                    XCTAssertFalse(indices.isEmpty)
+                    guard let challenge = gen.cultureChallenge(matchingLocalizedTitle: q.text) else {
+                        XCTFail("Unrecognized CultureChallenge title '\(q.text)' for \(item.key)")
+                        continue
+                    }
+                    for (idx, optTitle) in q.options.enumerated() {
+                        guard let optItem = items.first(where: { gen.localizedCultureTitle(for: $0).lowercased() == optTitle.lowercased() }) else {
+                            XCTFail("Could not resolve culture option '\(optTitle)'")
+                            continue
+                        }
+                        guard let matches = challenge.matches(optItem) else {
+                            XCTFail("Ambiguous item \(optItem.key) appeared in \(challenge) multi-select")
+                            continue
+                        }
+                        XCTAssertEqual(indices.contains(idx), matches, "Predicate mismatch for \(optItem.key) in \(challenge)")
+                    }
+                case .tapToOrder:
+                    XCTFail("Unexpected tapToOrder for booksArt")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .booksArt, level: level, playerID: "test_cult", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+    }
+
+    // MARK: - 57. Balance Scale Logic (63)
+    func testBalanceScalesSolverAndAllLevels() throws {
+        XCTAssertEqual(GameType.balanceScales.category, .computing)
+        XCTAssertEqual(GameType.balanceScales.categoryColor, .indigo)
+        XCTAssertNil(GameType.balanceScales.progressCategory)
+        XCTAssertFalse(GameType.balanceScales.requiresIOS16)
+
+        // Direct solver verification
+        let t0 = ScaleToken(id: 0, shape: .circle, colorName: "RED")
+        let t1 = ScaleToken(id: 1, shape: .square, colorName: "BLUE")
+        let t2 = ScaleToken(id: 2, shape: .triangle, colorName: "GREEN")
+        let t3 = ScaleToken(id: 3, shape: .diamond, colorName: "ORANGE")
+
+        // 1. Disconnected scales: t0 > t1, t2 > t3 -> ambiguous!
+        let disconnected = [
+            BalanceScaleClue(left: [t0], right: [t1], relation: .leftHeavier),
+            BalanceScaleClue(left: [t2], right: [t3], relation: .leftHeavier)
+        ]
+        XCTAssertTrue(BalanceScaleSolver.isConsistent(tokenCount: 4, clues: disconnected))
+        XCTAssertNil(BalanceScaleSolver.uniqueSingleAnswer(for: BalanceScalePuzzle(tokens: [t0, t1, t2, t3], clues: disconnected, goal: .heaviest)))
+        XCTAssertNil(BalanceScaleSolver.uniqueSingleAnswer(for: BalanceScalePuzzle(tokens: [t0, t1, t2, t3], clues: disconnected, goal: .lightest)))
+
+        // 2. Contradictory cycle: t0 > t1 > t2 > t0
+        let cycle = [
+            BalanceScaleClue(left: [t0], right: [t1], relation: .leftHeavier),
+            BalanceScaleClue(left: [t1], right: [t2], relation: .leftHeavier),
+            BalanceScaleClue(left: [t2], right: [t0], relation: .leftHeavier)
+        ]
+        XCTAssertFalse(BalanceScaleSolver.isConsistent(tokenCount: 3, clues: cycle))
+
+        // 3. Transitive chain: t0 > t1 > t2
+        let chain = [
+            BalanceScaleClue(left: [t0], right: [t1], relation: .leftHeavier),
+            BalanceScaleClue(left: [t1], right: [t2], relation: .leftHeavier)
+        ]
+        XCTAssertEqual(BalanceScaleSolver.uniqueSingleAnswer(for: BalanceScalePuzzle(tokens: [t0, t1, t2], clues: chain, goal: .heaviest)), 0)
+        XCTAssertEqual(BalanceScaleSolver.uniqueSingleAnswer(for: BalanceScalePuzzle(tokens: [t0, t1, t2], clues: chain, goal: .lightest)), 2)
+        XCTAssertEqual(BalanceScaleSolver.uniqueLightToHeavyOrder(for: BalanceScalePuzzle(tokens: [t0, t1, t2], clues: chain, goal: .orderLightToHeavy)), [2, 1, 0])
+
+        // 4. Olympiad double-pan cancellation: t0 + t3 == t1 + t2, t0 + t2 > t1 + t3 => t0 > t1 and t2 > t3
+        let olympiad = [
+            BalanceScaleClue(left: [t0, t3], right: [t1, t2], relation: .balanced),
+            BalanceScaleClue(left: [t0, t2], right: [t1, t3], relation: .leftHeavier)
+        ]
+        XCTAssertTrue(BalanceScaleSolver.isConsistent(tokenCount: 4, clues: olympiad))
+        XCTAssertTrue(BalanceScaleSolver.isForcedHeavier(0, than: 1, tokenCount: 4, clues: olympiad))
+        XCTAssertTrue(BalanceScaleSolver.isForcedHeavier(2, than: 3, tokenCount: 4, clues: olympiad))
+        XCTAssertFalse(BalanceScaleSolver.isForcedHeavier(1, than: 2, tokenCount: 4, clues: olympiad))
+
+        // Generator verification across all 6 levels
+        let gen = QuestionGenerator.shared
+        for level in GameLevel.allCases {
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .balanceScales, level: level)
+                guard let puzzle = q.balanceScalePuzzle else {
+                    XCTFail("Expected non-nil balanceScalePuzzle for \(level)")
+                    continue
+                }
+                guard let visuals = q.optionVisuals else {
+                    XCTFail("Expected optionVisuals for balanceScales \(level)")
+                    continue
+                }
+                XCTAssertEqual(visuals.count, q.options.count)
+                XCTAssertEqual(q.options.count, puzzle.tokens.count)
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                // Unique shape AND unique color in every puzzle
+                XCTAssertEqual(Set(puzzle.tokens.map(\.shape)).count, puzzle.tokens.count, "Duplicate shapes in \(level)")
+                XCTAssertEqual(Set(puzzle.tokens.map(\.colorName)).count, puzzle.tokens.count, "Duplicate colors in \(level)")
+
+                // Every token appears on at least one scale
+                let usedIds = Set(puzzle.clues.flatMap { $0.left.map(\.id) + $0.right.map(\.id) })
+                XCTAssertEqual(usedIds, Set(puzzle.tokens.map(\.id)), "Unweighed token in \(level)")
+
+                // Independent solver verification
+                XCTAssertTrue(BalanceScaleSolver.isConsistent(tokenCount: puzzle.tokens.count, clues: puzzle.clues))
+                switch q.interactionMode {
+                case .singleChoice:
+                    guard let expectedId = BalanceScaleSolver.uniqueSingleAnswer(for: puzzle) else {
+                        XCTFail("Ambiguous single-choice puzzle in \(level): \(puzzle.signature)")
+                        continue
+                    }
+                    guard case .symbol(let sym, let color) = visuals[q.correctIndex] else {
+                        XCTFail("Expected symbol visual at correctIndex")
+                        continue
+                    }
+                    let expectedToken = puzzle.tokens.first { $0.id == expectedId }!
+                    XCTAssertEqual(sym, expectedToken.shape.symbolName)
+                    XCTAssertEqual(color, expectedToken.colorName)
+                case .tapToOrder(let optionOrder):
+                    guard let expectedIds = BalanceScaleSolver.uniqueLightToHeavyOrder(for: puzzle) else {
+                        XCTFail("Ambiguous tapToOrder puzzle in \(level): \(puzzle.signature)")
+                        continue
+                    }
+                    XCTAssertEqual(optionOrder.count, expectedIds.count)
+                    for (pos, optIdx) in optionOrder.enumerated() {
+                        guard case .symbol(let sym, let color) = visuals[optIdx] else {
+                            XCTFail("Expected symbol visual in tapToOrder")
+                            continue
+                        }
+                        let expectedToken = puzzle.tokens.first { $0.id == expectedIds[pos] }!
+                        XCTAssertEqual(sym, expectedToken.shape.symbolName)
+                        XCTAssertEqual(color, expectedToken.colorName)
+                    }
+                case .multiSelect:
+                    XCTFail("Unexpected multiSelect for balanceScales")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .balanceScales, level: level, playerID: "test_scales", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertTrue(session.allSatisfy { $0.balanceScalePuzzle != nil }, "Session questions must preserve balanceScalePuzzle")
+        }
     }
 }
 

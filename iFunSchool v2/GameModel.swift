@@ -120,6 +120,20 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
     case irregularVerbs = "Czasowniki nieregularne"
     case worldRivers = "Rzeki świata"
     case riverShapes = "Kształty rzek"
+    case seasCountries = "Morza i oceany"
+    case animalKingdom = "Królestwo zwierząt"
+    case humanAnatomy = "Anatomia człowieka"
+    case foodChains = "Łańcuchy pokarmowe"
+    case cellGenetics = "Biologia komórki i genetyka"
+    case plantsTrees = "Drzewa, liście i rośliny"
+    case wordRelations = "Synonimy, antonimy i mylące słowa"
+    case partsOfSpeech = "Części mowy i przyimki"
+    case wordRoots = "Rdzenie greckie i łacińskie"
+    case writingSystems = "Systemy pisma świata"
+    case inventions = "Wynalazki i odkrycia naukowe"
+    case worldLandmarks = "Zabytki i cuda świata"
+    case worldMythology = "Mitologia świata"
+    case booksArt = "Książki, autorzy i nurty sztuki"
 
     var id: String { rawValue }
 
@@ -178,6 +192,20 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
         case .irregularVerbs: return NSLocalizedString("progress_cat_irregular_verbs", comment: "Irregular Verbs")
         case .worldRivers: return NSLocalizedString("progress_cat_world_rivers", comment: "World Rivers")
         case .riverShapes: return NSLocalizedString("progress_cat_river_shapes", comment: "River Shapes")
+        case .seasCountries: return NSLocalizedString("progress_cat_seas_countries", comment: "Seas & Oceans")
+        case .animalKingdom: return NSLocalizedString("progress_cat_animal_kingdom", comment: "Animal Kingdoms")
+        case .humanAnatomy: return NSLocalizedString("progress_cat_human_anatomy", comment: "Human Anatomy")
+        case .foodChains: return NSLocalizedString("progress_cat_food_chains", comment: "Food Chains & Scales")
+        case .cellGenetics: return NSLocalizedString("progress_cat_cell_genetics", comment: "Cell Biology & Genetics")
+        case .plantsTrees: return NSLocalizedString("progress_cat_plants_trees", comment: "Trees, Leaves & Plants")
+        case .wordRelations: return NSLocalizedString("progress_cat_word_relations", comment: "Synonyms, Antonyms & Confusable Words")
+        case .partsOfSpeech: return NSLocalizedString("progress_cat_parts_of_speech", comment: "Parts of Speech & Prepositions")
+        case .wordRoots: return NSLocalizedString("progress_cat_word_roots", comment: "Greek & Latin Word Roots")
+        case .writingSystems: return NSLocalizedString("progress_cat_writing_systems", comment: "World Writing Systems")
+        case .inventions: return NSLocalizedString("progress_cat_inventions", comment: "Inventions & Scientific Discoveries")
+        case .worldLandmarks: return NSLocalizedString("progress_cat_world_landmarks", comment: "World Landmarks & Wonders")
+        case .worldMythology: return NSLocalizedString("progress_cat_world_mythology", comment: "World Mythology")
+        case .booksArt: return NSLocalizedString("progress_cat_books_art", comment: "Books, Authors & Art")
         }
     }
 }
@@ -241,6 +269,7 @@ enum GameCategory: String, CaseIterable, Identifiable, Hashable {
     case memory = "memory"
     case geography = "geography"
     case science = "science"
+    case biology = "biology"
     case computing = "computing"
     case musicArts = "music_arts"
     case languagesHistory = "languages_history"
@@ -262,6 +291,7 @@ enum GameCategory: String, CaseIterable, Identifiable, Hashable {
         case .memory: return "brain.head.profile"
         case .geography: return "globe"
         case .science: return "atom"
+        case .biology: return "leaf.fill"
         case .computing: return "cpu.fill"
         case .musicArts: return "music.note"
         case .languagesHistory: return "text.book.closed.fill"
@@ -275,6 +305,7 @@ enum GameCategory: String, CaseIterable, Identifiable, Hashable {
         case .memory: return .purple
         case .geography: return .orange
         case .science: return .green
+        case .biology: return .teal
         case .computing: return .indigo
         case .musicArts: return .pink
         case .languagesHistory: return .brown
@@ -413,6 +444,21 @@ enum GameType: Int, CaseIterable, Identifiable {
     case irregularVerbs = 46
     case worldRivers = 47
     case riverShapes = 48
+    case seasCountries = 49
+    case animalKingdom = 50
+    case humanAnatomy = 51
+    case foodChains = 52
+    case cellGenetics = 53
+    case plantsTrees = 54
+    case wordRelations = 55
+    case partsOfSpeech = 56
+    case wordRoots = 57
+    case writingSystems = 58
+    case inventions = 59
+    case worldLandmarks = 60
+    case worldMythology = 61
+    case booksArt = 62
+    case balanceScales = 63
 
     var id: Int { rawValue }
 
@@ -505,6 +551,21 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .irregularVerbs: return NSLocalizedString("game_irregular_verbs", comment: "Irregular Verbs")
         case .worldRivers: return NSLocalizedString("game_world_rivers", comment: "World Rivers")
         case .riverShapes: return NSLocalizedString("game_river_shapes", comment: "River Shapes")
+        case .seasCountries: return NSLocalizedString("game_seas_countries", comment: "Seas & Oceans")
+        case .animalKingdom: return NSLocalizedString("game_animal_kingdom", comment: "Animal Kingdoms")
+        case .humanAnatomy: return NSLocalizedString("game_human_anatomy", comment: "Human Anatomy")
+        case .foodChains: return NSLocalizedString("game_food_chains", comment: "Food Chains & Scales")
+        case .cellGenetics: return NSLocalizedString("game_cell_genetics", comment: "Cell Biology & Genetics")
+        case .plantsTrees: return NSLocalizedString("game_plants_trees", comment: "Trees, Leaves & Plants")
+        case .wordRelations: return NSLocalizedString("game_word_relations", comment: "Synonyms, Antonyms & Confusable Words")
+        case .partsOfSpeech: return NSLocalizedString("game_parts_of_speech", comment: "Parts of Speech & Prepositions")
+        case .wordRoots: return NSLocalizedString("game_word_roots", comment: "Greek & Latin Word Roots")
+        case .writingSystems: return NSLocalizedString("game_writing_systems", comment: "World Writing Systems")
+        case .inventions: return NSLocalizedString("game_inventions", comment: "Inventions & Scientific Discoveries")
+        case .worldLandmarks: return NSLocalizedString("game_world_landmarks", comment: "World Landmarks & Wonders")
+        case .worldMythology: return NSLocalizedString("game_world_mythology", comment: "World Mythology")
+        case .booksArt: return NSLocalizedString("game_books_art", comment: "Books, Authors & Art")
+        case .balanceScales: return NSLocalizedString("game_balance_scales", comment: "Balance Scale Logic")
         }
     }
 
@@ -558,6 +619,21 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .irregularVerbs: return "text.book.closed.fill"
         case .worldRivers: return "drop.fill"
         case .riverShapes: return "point.topleft.down.curvedto.point.bottomright.up"
+        case .seasCountries: return "globe.europe.africa.fill"
+        case .animalKingdom: return "pawprint.fill"
+        case .humanAnatomy: return "heart.fill"
+        case .foodChains: return "leaf.arrow.triangle.circlepath"
+        case .cellGenetics: return "allergens"
+        case .plantsTrees: return "leaf.fill"
+        case .wordRelations: return "character.book.closed.fill"
+        case .partsOfSpeech: return "text.badge.checkmark"
+        case .wordRoots: return "books.vertical.fill"
+        case .writingSystems: return "character.bubble.fill"
+        case .inventions: return "lightbulb.fill"
+        case .worldLandmarks: return "mappin.and.ellipse"
+        case .worldMythology: return "flame.fill"
+        case .booksArt: return "theatermasks.fill"
+        case .balanceScales: return "scalemass.fill"
         }
     }
 
@@ -567,15 +643,17 @@ enum GameType: Int, CaseIterable, Identifiable {
             return .math
         case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence, .spokenMath, .trueFalseBlitz:
             return .memory
-        case .flags, .reverseFlags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .worldRivers, .riverShapes:
+        case .flags, .reverseFlags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .worldRivers, .riverShapes, .seasCountries, .worldLandmarks:
             return .geography
         case .chemSymbols, .chemNames, .chemCompounds, .elementFamilies, .unitConversions, .physicsFormulas, .astronomy, .scienceSequences:
             return .science
-        case .binaryNumbers, .greekAlphabet, .audioMorse:
+        case .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees:
+            return .biology
+        case .binaryNumbers, .greekAlphabet, .audioMorse, .balanceScales:
             return .computing
-        case .musicNotation, .earTraining, .colorMatching:
+        case .musicNotation, .earTraining, .colorMatching, .booksArt:
             return .musicArts
-        case .irregularVerbs, .historicalTimelines:
+        case .irregularVerbs, .historicalTimelines, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldMythology:
             return .languagesHistory
         case .analogClock, .trafficSigns:
             return .everydaySkills
@@ -628,6 +706,20 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .irregularVerbs: return .irregularVerbs
         case .worldRivers: return .worldRivers
         case .riverShapes: return .riverShapes
+        case .seasCountries: return .seasCountries
+        case .animalKingdom: return .animalKingdom
+        case .humanAnatomy: return .humanAnatomy
+        case .foodChains: return .foodChains
+        case .cellGenetics: return .cellGenetics
+        case .plantsTrees: return .plantsTrees
+        case .wordRelations: return .wordRelations
+        case .partsOfSpeech: return .partsOfSpeech
+        case .wordRoots: return .wordRoots
+        case .writingSystems: return .writingSystems
+        case .inventions: return .inventions
+        case .worldLandmarks: return .worldLandmarks
+        case .worldMythology: return .worldMythology
+        case .booksArt: return .booksArt
         default: return nil
         }
     }

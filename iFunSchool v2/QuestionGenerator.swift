@@ -102,6 +102,7 @@ struct Question {
     let interactionMode: QuestionInteractionMode
     let optionVisuals: [OptionVisual]?
     let audioPrompt: AudioPrompt?
+    let balanceScalePuzzle: BalanceScalePuzzle?
 
     init(
         itemKey: String = "",
@@ -120,7 +121,8 @@ struct Question {
         promptImageCaption: String? = nil,
         interactionMode: QuestionInteractionMode = .singleChoice,
         optionVisuals: [OptionVisual]? = nil,
-        audioPrompt: AudioPrompt? = nil
+        audioPrompt: AudioPrompt? = nil,
+        balanceScalePuzzle: BalanceScalePuzzle? = nil
     ) {
         self.itemKey = itemKey
         self.text = text
@@ -139,6 +141,7 @@ struct Question {
         self.interactionMode = interactionMode
         self.optionVisuals = optionVisuals
         self.audioPrompt = audioPrompt
+        self.balanceScalePuzzle = balanceScalePuzzle
     }
 }
 
@@ -768,6 +771,36 @@ class QuestionGenerator {
             return generateWorldRivers(level: level, maxTime: time)
         case .riverShapes:
             return generateRiverShapes(level: level, maxTime: time)
+        case .seasCountries:
+            return generateSeasCountries(level: level, maxTime: time)
+        case .animalKingdom:
+            return generateAnimalKingdom(level: level, maxTime: time)
+        case .humanAnatomy:
+            return generateHumanAnatomy(level: level, maxTime: time)
+        case .foodChains:
+            return generateFoodChains(level: level, maxTime: time)
+        case .cellGenetics:
+            return generateCellGenetics(level: level, maxTime: time)
+        case .plantsTrees:
+            return generatePlantsTrees(level: level, maxTime: time)
+        case .wordRelations:
+            return generateWordRelations(level: level, maxTime: time)
+        case .partsOfSpeech:
+            return generatePartsOfSpeech(level: level, maxTime: time)
+        case .wordRoots:
+            return generateWordRoots(level: level, maxTime: time)
+        case .writingSystems:
+            return generateWritingSystems(level: level, maxTime: time)
+        case .inventions:
+            return generateInventions(level: level, maxTime: time)
+        case .worldLandmarks:
+            return generateWorldLandmarks(level: level, maxTime: time)
+        case .worldMythology:
+            return generateWorldMythology(level: level, maxTime: time)
+        case .booksArt:
+            return generateBooksArt(level: level, maxTime: time)
+        case .balanceScales:
+            return generateBalanceScales(level: level, maxTime: time)
         }
     }
 
@@ -3718,6 +3751,34 @@ class QuestionGenerator {
             return worldRiversPool(for: level).map { $0.key }
         } else if gameType == .riverShapes {
             return riverShapesPool(for: level).map { $0.shapeKey }
+        } else if gameType == .seasCountries {
+            return seasCountriesPool(for: level).map { $0.key }
+        } else if gameType == .animalKingdom {
+            return animalKingdomPool(for: level).map { $0.key }
+        } else if gameType == .humanAnatomy {
+            return humanAnatomyPool(for: level).map { $0.key }
+        } else if gameType == .foodChains {
+            return foodChainsPool(for: level).map { $0.key }
+        } else if gameType == .cellGenetics {
+            return cellGeneticsPool(for: level).map { $0.key }
+        } else if gameType == .plantsTrees {
+            return plantsPool(for: level).map { $0.key }
+        } else if gameType == .wordRelations {
+            return wordRelationsPool(for: level).map { $0.key }
+        } else if gameType == .partsOfSpeech {
+            return grammarPool(for: level).map { $0.key }
+        } else if gameType == .wordRoots {
+            return wordRootsPool(for: level).map { $0.key }
+        } else if gameType == .writingSystems {
+            return writingSystemsPool(for: level).map { $0.key }
+        } else if gameType == .inventions {
+            return inventionsPool(for: level).map { $0.key }
+        } else if gameType == .worldLandmarks {
+            return landmarksPool(for: level).map { $0.key }
+        } else if gameType == .worldMythology {
+            return mythsPool(for: level).map { $0.key }
+        } else if gameType == .booksArt {
+            return culturePool(for: level).map { $0.key }
         }
         return []
     }
@@ -3840,6 +3901,48 @@ class QuestionGenerator {
         case .riverShapes:
             let selected = selectPrioritizedItems(riverShapesPool(for: level), keyForItem: { $0.shapeKey }, playerID: playerID, count: count)
             return selected.map { makeRiverShapeQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .seasCountries:
+            let selected = selectPrioritizedItems(seasCountriesPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeSeasCountriesQuestion(from: $0, maxTime: maxTime) }
+        case .animalKingdom:
+            let selected = selectPrioritizedItems(animalKingdomPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeAnimalKingdomQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .humanAnatomy:
+            let selected = selectPrioritizedItems(humanAnatomyPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeHumanAnatomyQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .foodChains:
+            let selected = selectPrioritizedItems(foodChainsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeFoodChainQuestion(from: $0, maxTime: maxTime) }
+        case .cellGenetics:
+            let selected = selectPrioritizedItems(cellGeneticsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeCellGeneticsQuestion(from: $0, maxTime: maxTime) }
+        case .plantsTrees:
+            let selected = selectPrioritizedItems(plantsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makePlantsTreesQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .wordRelations:
+            let selected = selectPrioritizedItems(wordRelationsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeWordRelationQuestion(from: $0, maxTime: maxTime) }
+        case .partsOfSpeech:
+            let selected = selectPrioritizedItems(grammarPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makePartsOfSpeechQuestion(from: $0, maxTime: maxTime) }
+        case .wordRoots:
+            let selected = selectPrioritizedItems(wordRootsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeWordRootQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .writingSystems:
+            let selected = selectPrioritizedItems(writingSystemsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeWritingSystemQuestion(from: $0, maxTime: maxTime) }
+        case .inventions:
+            let selected = selectPrioritizedItems(inventionsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeInventionQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .worldLandmarks:
+            let selected = selectPrioritizedItems(landmarksPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeLandmarkQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .worldMythology:
+            let selected = selectPrioritizedItems(mythsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeMythQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .booksArt:
+            let selected = selectPrioritizedItems(culturePool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeCultureQuestion(from: $0, level: level, maxTime: maxTime) }
         case .addition, .subtraction, .multiplication, .division:
             if level == .beginner || level == .easy {
                 return generateMathProgressQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
@@ -4156,6 +4259,8 @@ class QuestionGenerator {
                 signature = "\(q.text)_\(gridSig)"
             } else if q.audioPrompt != nil, let caption = q.promptImageCaption {
                 signature = "\(q.text)_\(caption)"
+            } else if let scalePuzzle = q.balanceScalePuzzle {
+                signature = scalePuzzle.signature
             } else {
                 signature = q.text
             }
@@ -4180,7 +4285,8 @@ class QuestionGenerator {
                     promptImageCaption: q.promptImageCaption,
                     interactionMode: q.interactionMode,
                     optionVisuals: q.optionVisuals,
-                    audioPrompt: q.audioPrompt
+                    audioPrompt: q.audioPrompt,
+                    balanceScalePuzzle: q.balanceScalePuzzle
                 )
                 questions.append(questionWithKey)
             }
@@ -4207,7 +4313,8 @@ class QuestionGenerator {
                 promptImageCaption: q.promptImageCaption,
                 interactionMode: q.interactionMode,
                 optionVisuals: q.optionVisuals,
-                audioPrompt: q.audioPrompt
+                audioPrompt: q.audioPrompt,
+                balanceScalePuzzle: q.balanceScalePuzzle
             )
             questions.append(questionWithKey)
         }

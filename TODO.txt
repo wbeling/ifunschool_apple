@@ -22,4 +22,3 @@ TODO:
 - widget
  - with streak (if we achieved it already, if not)
  - on the notifications
-

@@ -579,6 +579,9 @@ struct GameView: View {
                         }
                     }
                     .padding(.vertical, 4)
+                } else if let balancePuzzle = question.balanceScalePuzzle {
+                    BalanceScalePuzzleView(puzzle: balancePuzzle, isCompact: isCompactLandscape)
+                        .padding(.vertical, isCompactLandscape ? 2 : 6)
                 } else if let symbolName = question.promptSymbolName {
                     // SF Symbol Visual Prompt
                     VStack(spacing: isCompactLandscape ? 6 : 12) {
@@ -794,7 +797,7 @@ struct GameView: View {
     // MARK: - Answer Grid (Variable 2 / 4 / 6 Grid)
     private func answerGrid(question: Question, isCompactLandscape: Bool = false) -> some View {
         let optionCount = question.options.count
-        let columnsPerRow = optionCount > 4 ? 3 : 2
+        let columnsPerRow = (optionCount == 3 || optionCount > 4) ? 3 : 2
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: columnsPerRow)
 
         return Group {
@@ -1371,330 +1374,26 @@ struct GameView: View {
 
     // MARK: - Game Over Summary View
     private var gameOverView: some View {
-        GeometryReader { proxy in
-            if isCompactLandscape(for: proxy.size) {
-                compactLandscapeGameOverView(size: proxy.size)
-            } else {
-                standardGameOverView
-                    .frame(width: proxy.size.width, height: proxy.size.height)
+        GameOverSummaryView(
+            earnedStars: viewModel.earnedStars,
+            gameScore: Int(viewModel.gameScore),
+            correctCount: viewModel.correctCount,
+            wrongCount: viewModel.wrongCount,
+            isNewHighScore: viewModel.isNewHighScore,
+            newlyUnlockedAchievements: viewModel.newlyUnlockedAchievements,
+            gameOverTitle: gameOverTitle,
+            gameOverButtonMinHeight: gameOverButtonMinHeight,
+            isCompactLandscapeCheck: { size in isCompactLandscape(for: size) },
+            onPlayAgain: {
+                viewModel.isGameOver = false
+                viewModel.startNewGame()
+            },
+            onMainMenu: {
+                viewModel.isGameOver = false
+                dismissView()
             }
-        }
+        )
         .background(FunColors.bgColor.ignoresSafeArea())
-    }
-
-    private var standardGameOverView: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            // Star Rating Header
-            VStack(spacing: 12) {
-                GameOverStarsView(
-                    earnedStars: viewModel.earnedStars,
-                    starSize: 36,
-                    goldStarSize: 40,
-                    spacing: 8
-                )
-
-                Text(gameOverTitle)
-                    .font(.largeTitle.bold())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-
-            // New High Score Badge
-            if viewModel.isNewHighScore {
-                HStack {
-                    Image(systemName: "crown.fill")
-                        .foregroundColor(.yellow)
-                    Text(NSLocalizedString("gameover_new_high_score", comment: "NEW HIGH SCORE!"))
-                        .font(.headline.bold())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundColor(.yellow)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.yellow.opacity(0.15))
-                .cornerRadius(20)
-            }
-
-            // Achievement Unlocked Banner
-            if !viewModel.newlyUnlockedAchievements.isEmpty {
-                VStack(spacing: 4) {
-                    HStack {
-                        Image(systemName: "trophy.fill")
-                            .foregroundColor(.orange)
-                        Text(NSLocalizedString("gameover_achievement_unlocked", comment: "Achievement Unlocked!"))
-                            .font(.subheadline.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .foregroundColor(.orange)
-                    }
-                    ForEach(viewModel.newlyUnlockedAchievements, id: \.self) { ach in
-                        Text(ach)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.orange.opacity(0.15))
-                .cornerRadius(12)
-                .transition(.scale(scale: 0.85).combined(with: .opacity))
-            }
-
-            // Score Details Boxes
-            gameOverStatBoxes(compact: false)
-
-            Spacer()
-
-            // Bottom Action Buttons
-            #if os(tvOS)
-            HStack(spacing: 40) {
-                gameOverPlayAgainButton
-                gameOverMainMenuButton
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-            #else
-            VStack(spacing: 12) {
-                gameOverPlayAgainButton
-                gameOverMainMenuButton
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-            #endif
-        }
-        .padding(.horizontal, 20)
-    }
-
-    private var gameOverPlayAgainButton: some View {
-        Button(action: {
-            viewModel.isGameOver = false
-            viewModel.startNewGame()
-        }) {
-            Text(NSLocalizedString("gameover_play_again", comment: "Play Again"))
-                .font(.headline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 16)
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity, minHeight: gameOverButtonMinHeight)
-                .background(Color.blue)
-                .cornerRadius(14)
-        }
-        .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
-    }
-
-    private var gameOverMainMenuButton: some View {
-        Button(action: {
-            viewModel.isGameOver = false
-            dismissView()
-        }) {
-            Text(NSLocalizedString("gameover_main_menu", comment: "Main Menu"))
-                .font(.headline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 16)
-                .foregroundColor(.blue)
-                .frame(maxWidth: .infinity, minHeight: gameOverButtonMinHeight)
-                .background(Color.blue.opacity(0.1))
-                .cornerRadius(14)
-        }
-        .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
-    }
-
-    private func compactLandscapeGameOverView(size: CGSize) -> some View {
-        HStack(spacing: 20) {
-            // Left: Stars, Title & Badges
-            VStack(spacing: 10) {
-                GameOverStarsView(
-                    earnedStars: viewModel.earnedStars,
-                    starSize: 30,
-                    goldStarSize: 34,
-                    spacing: 6
-                )
-
-                Text(gameOverTitle)
-                    .font(.title.bold())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-
-                if viewModel.isNewHighScore {
-                    HStack(spacing: 6) {
-                        Image(systemName: "crown.fill")
-                            .foregroundColor(.yellow)
-                        Text(NSLocalizedString("gameover_new_high_score", comment: "NEW HIGH SCORE!"))
-                            .font(.subheadline.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .foregroundColor(.yellow)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.yellow.opacity(0.15))
-                    .cornerRadius(16)
-                }
-
-                if !viewModel.newlyUnlockedAchievements.isEmpty {
-                    VStack(spacing: 3) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "trophy.fill")
-                                .foregroundColor(.orange)
-                            Text(NSLocalizedString("gameover_achievement_unlocked", comment: "Achievement Unlocked!"))
-                                .font(.caption.bold())
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                                .foregroundColor(.orange)
-                        }
-                        ForEach(viewModel.newlyUnlockedAchievements, id: \.self) { ach in
-                            Text(ach)
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.orange.opacity(0.15))
-                    .cornerRadius(10)
-                }
-            }
-            .frame(maxWidth: .infinity)
-
-            // Right: Score Details & Action Buttons
-            VStack(spacing: 12) {
-                gameOverStatBoxes(compact: true)
-
-                HStack(spacing: 10) {
-                    Button(action: {
-                        viewModel.isGameOver = false
-                        viewModel.startNewGame()
-                    }) {
-                        Text(NSLocalizedString("gameover_play_again", comment: "Play Again"))
-                            .font(.subheadline.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .background(Color.blue)
-                            .cornerRadius(12)
-                    }
-                    .buttonStyle(FunActionButtonStyle(cornerRadius: 12))
-
-                    Button(action: {
-                        viewModel.isGameOver = false
-                        dismissView()
-                    }) {
-                        Text(NSLocalizedString("gameover_main_menu", comment: "Main Menu"))
-                            .font(.subheadline.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .foregroundColor(.blue)
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .background(Color.blue.opacity(0.1))
-                            .cornerRadius(12)
-                    }
-                    .buttonStyle(FunActionButtonStyle(cornerRadius: 12))
-                }
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .frame(width: size.width, height: size.height, alignment: .center)
-    }
-
-    private func gameOverStatBoxes(compact: Bool) -> some View {
-        #if os(tvOS)
-        let spacing: CGFloat = 24
-        #else
-        let spacing: CGFloat = compact ? 8 : 12
-        #endif
-
-        return HStack(spacing: spacing) {
-            gameOverStatBox(
-                icon: "trophy.fill",
-                value: "\(Int(viewModel.gameScore)) pts",
-                title: NSLocalizedString("gameover_final_score", comment: "Final Score"),
-                color: .blue,
-                compact: compact
-            )
-
-            gameOverStatBox(
-                icon: "checkmark.circle.fill",
-                value: "\(viewModel.correctCount) / \(viewModel.totalQuestions)",
-                title: NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"),
-                color: .green,
-                compact: compact
-            )
-
-            gameOverStatBox(
-                icon: "xmark.circle.fill",
-                value: "\(viewModel.wrongCount)",
-                title: NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"),
-                color: .red,
-                compact: compact
-            )
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func gameOverStatBox(
-        icon: String,
-        value: String,
-        title: String,
-        color: Color,
-        compact: Bool
-    ) -> some View {
-        #if os(tvOS)
-        let cornerRadius: CGFloat = 20
-        let iconFont: Font = .title2
-        let valueFont: Font = .title2.bold()
-        let titleFont: Font = .callout.weight(.medium)
-        let verticalPadding: CGFloat = 20
-        let horizontalPadding: CGFloat = 14
-        let stackSpacing: CGFloat = 10
-        #else
-        let cornerRadius: CGFloat = compact ? 14 : 16
-        let iconFont: Font = compact ? .body : .title3
-        let valueFont: Font = compact ? .headline.bold() : .title3.bold()
-        let titleFont: Font = compact ? .caption2.weight(.medium) : .caption.weight(.medium)
-        let verticalPadding: CGFloat = compact ? 10 : 14
-        let horizontalPadding: CGFloat = compact ? 6 : 8
-        let stackSpacing: CGFloat = compact ? 4 : 8
-        #endif
-
-        return VStack(spacing: stackSpacing) {
-            Image(systemName: icon)
-                .font(iconFont)
-                .foregroundColor(color)
-
-            Text(value)
-                .font(valueFont)
-                .monospacedDigit()
-                .foregroundColor(color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-
-            Text(title)
-                .font(titleFont)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-        }
-        .padding(.vertical, verticalPadding)
-        .padding(.horizontal, horizontalPadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(color.opacity(0.14))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .stroke(color.opacity(0.32), lineWidth: 1.25)
-        )
     }
 
     private var gameOverTitle: String {
@@ -1865,6 +1564,643 @@ struct GameView: View {
     }
 }
 
+// MARK: - Game Over Animation Coordinator
+
+@MainActor
+final class GameOverAnimationCoordinator: ObservableObject {
+    @Published var showTitle: Bool = false
+    @Published var showHighScore: Bool = false
+    @Published var showAchievements: Bool = false
+
+    @Published var showScoreBox: Bool = false
+    @Published var displayedScore: Int = 0
+    @Published var showScoreMeta: Bool = false
+    @Published var scoreBoxBounce: Bool = false
+
+    @Published var showCorrectBox: Bool = false
+    @Published var displayedCorrect: Int = 0
+    @Published var showCorrectMeta: Bool = false
+    @Published var correctBoxBounce: Bool = false
+
+    @Published var showWrongBox: Bool = false
+    @Published var displayedWrong: Int = 0
+    @Published var showWrongMeta: Bool = false
+    @Published var wrongBoxBounce: Bool = false
+
+    private var sequenceTask: Task<Void, Never>?
+    private var hasStarted: Bool = false
+
+    func cancel() {
+        sequenceTask?.cancel()
+        sequenceTask = nil
+    }
+
+    func startPostStarSequence(
+        targetScore: Int,
+        targetCorrect: Int,
+        targetWrong: Int,
+        earnedStars: Int,
+        isNewHighScore: Bool,
+        hasAchievements: Bool,
+        reduceMotion: Bool
+    ) {
+        guard !hasStarted else { return }
+        hasStarted = true
+
+        if reduceMotion {
+            displayedScore = targetScore
+            displayedCorrect = targetCorrect
+            displayedWrong = targetWrong
+            withAnimation(.easeOut(duration: 0.25)) {
+                showTitle = true
+                showHighScore = isNewHighScore
+                showAchievements = hasAchievements
+                showScoreBox = true
+                showScoreMeta = true
+                showCorrectBox = true
+                showCorrectMeta = true
+                showWrongBox = true
+                showWrongMeta = true
+            }
+            return
+        }
+
+        sequenceTask = Task { [weak self] in
+            guard let self = self else { return }
+
+            // 1. Title
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                self.showTitle = true
+            }
+            try? await Task.sleep(nanoseconds: 260_000_000)
+            guard !Task.isCancelled else { return }
+
+            // 2. High Score & Achievements
+            if isNewHighScore {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) {
+                    self.showHighScore = true
+                }
+                HapticService.shared.playLightImpact()
+                try? await Task.sleep(nanoseconds: 360_000_000)
+                guard !Task.isCancelled else { return }
+            }
+
+            if hasAchievements {
+                withAnimation(.spring(response: 0.44, dampingFraction: 0.62)) {
+                    self.showAchievements = true
+                }
+                HapticService.shared.playSuccess()
+                try? await Task.sleep(nanoseconds: 520_000_000)
+                guard !Task.isCancelled else { return }
+            } else if !isNewHighScore {
+                try? await Task.sleep(nanoseconds: 180_000_000)
+                guard !Task.isCancelled else { return }
+            }
+
+            // 3. Box 1: Final Score (points first, then icon & label)
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                self.showScoreBox = true
+            }
+            try? await Task.sleep(nanoseconds: 240_000_000)
+            guard !Task.isCancelled else { return }
+
+            if targetScore > 0 {
+                let steps = min(max(24, targetScore), 42)
+                for step in 1...steps {
+                    guard !Task.isCancelled else { return }
+                    let progress = Double(step) / Double(steps)
+                    let eased = 1.0 - pow(1.0 - progress, 2.3)
+                    let value = (step == steps) ? targetScore : min(targetScore, Int((Double(targetScore) * eased).rounded()))
+                    self.displayedScore = value
+                    if step % 6 == 0 || step == steps {
+                        HapticService.shared.playSelection()
+                    }
+                    let delayMs: UInt64 = UInt64(22.0 + (20.0 * progress * progress))
+                    try? await Task.sleep(nanoseconds: delayMs * 1_000_000)
+                }
+            } else {
+                try? await Task.sleep(nanoseconds: 340_000_000)
+            }
+            guard !Task.isCancelled else { return }
+
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.62)) {
+                self.showScoreMeta = true
+            }
+            HapticService.shared.playLightImpact()
+            try? await Task.sleep(nanoseconds: 380_000_000)
+            guard !Task.isCancelled else { return }
+
+            // 4. Box 2: Correct Answers (0, 1, 2... omitting "/15", then icon & label)
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                self.showCorrectBox = true
+            }
+            try? await Task.sleep(nanoseconds: 240_000_000)
+            guard !Task.isCancelled else { return }
+
+            if targetCorrect > 0 {
+                for n in 1...targetCorrect {
+                    guard !Task.isCancelled else { return }
+                    self.displayedCorrect = n
+                    if targetCorrect <= 8 || n.isMultiple(of: 2) || n == targetCorrect {
+                        HapticService.shared.playSelection()
+                    }
+                    let delayMs: UInt64
+                    if n == targetCorrect {
+                        delayMs = 120
+                    } else if n >= targetCorrect - 2 {
+                        delayMs = 95
+                    } else {
+                        delayMs = 62
+                    }
+                    try? await Task.sleep(nanoseconds: delayMs * 1_000_000)
+                }
+            } else {
+                try? await Task.sleep(nanoseconds: 340_000_000)
+            }
+            guard !Task.isCancelled else { return }
+
+            try? await Task.sleep(nanoseconds: 160_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.62)) {
+                self.showCorrectMeta = true
+            }
+            HapticService.shared.playLightImpact()
+            try? await Task.sleep(nanoseconds: 380_000_000)
+            guard !Task.isCancelled else { return }
+
+            // 5. Box 3: Wrong / Missed (0, 1, 2..., then icon & label)
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                self.showWrongBox = true
+            }
+            try? await Task.sleep(nanoseconds: 240_000_000)
+            guard !Task.isCancelled else { return }
+
+            if targetWrong > 0 {
+                for n in 1...targetWrong {
+                    guard !Task.isCancelled else { return }
+                    self.displayedWrong = n
+                    if targetWrong <= 8 || n.isMultiple(of: 2) || n == targetWrong {
+                        HapticService.shared.playSelection()
+                    }
+                    let delayMs: UInt64 = (n >= targetWrong - 1) ? 105 : 75
+                    try? await Task.sleep(nanoseconds: delayMs * 1_000_000)
+                }
+            } else {
+                try? await Task.sleep(nanoseconds: 360_000_000)
+            }
+            guard !Task.isCancelled else { return }
+
+            try? await Task.sleep(nanoseconds: 160_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.62)) {
+                self.showWrongMeta = true
+            }
+            HapticService.shared.playLightImpact()
+            try? await Task.sleep(nanoseconds: 260_000_000)
+            guard !Task.isCancelled else { return }
+
+            // 6. Celebratory staggered wave bounce across all 3 boxes
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.42)) {
+                self.scoreBoxBounce = true
+            }
+            if earnedStars == 5 {
+                HapticService.shared.playSuccess()
+            } else {
+                HapticService.shared.playLightImpact()
+            }
+            try? await Task.sleep(nanoseconds: 85_000_000)
+            guard !Task.isCancelled else { return }
+
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.42)) {
+                self.correctBoxBounce = true
+            }
+            try? await Task.sleep(nanoseconds: 85_000_000)
+            guard !Task.isCancelled else { return }
+
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.42)) {
+                self.wrongBoxBounce = true
+            }
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard !Task.isCancelled else { return }
+
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.48)) {
+                self.scoreBoxBounce = false
+            }
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            guard !Task.isCancelled else { return }
+
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.48)) {
+                self.correctBoxBounce = false
+            }
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            guard !Task.isCancelled else { return }
+
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.48)) {
+                self.wrongBoxBounce = false
+            }
+        }
+    }
+}
+
+// MARK: - Animated Game Over Summary View
+
+private struct GameOverSummaryView: View {
+    let earnedStars: Int
+    let gameScore: Int
+    let correctCount: Int
+    let wrongCount: Int
+    let isNewHighScore: Bool
+    let newlyUnlockedAchievements: [String]
+    let gameOverTitle: String
+    let gameOverButtonMinHeight: CGFloat
+    let isCompactLandscapeCheck: (CGSize) -> Bool
+    let onPlayAgain: () -> Void
+    let onMainMenu: () -> Void
+
+    @StateObject private var animator = GameOverAnimationCoordinator()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { proxy in
+            if isCompactLandscapeCheck(proxy.size) {
+                compactLandscapeGameOverView(size: proxy.size)
+            } else {
+                standardGameOverView
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+        }
+        .onDisappear {
+            animator.cancel()
+        }
+    }
+
+    private func triggerPostStarSequence() {
+        animator.startPostStarSequence(
+            targetScore: gameScore,
+            targetCorrect: correctCount,
+            targetWrong: wrongCount,
+            earnedStars: earnedStars,
+            isNewHighScore: isNewHighScore,
+            hasAchievements: !newlyUnlockedAchievements.isEmpty,
+            reduceMotion: reduceMotion
+        )
+    }
+
+    private var standardGameOverView: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            // Star Rating Header
+            VStack(spacing: 12) {
+                GameOverStarsView(
+                    earnedStars: earnedStars,
+                    starSize: 36,
+                    goldStarSize: 40,
+                    spacing: 8,
+                    onSequenceFinished: triggerPostStarSequence
+                )
+
+                Text(gameOverTitle)
+                    .font(.largeTitle.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .opacity(animator.showTitle ? 1 : 0)
+                    .scaleEffect(animator.showTitle ? 1 : 0.88)
+            }
+
+            // New High Score Badge
+            if isNewHighScore {
+                HStack {
+                    Image(systemName: "crown.fill")
+                        .foregroundColor(.yellow)
+                    Text(NSLocalizedString("gameover_new_high_score", comment: "NEW HIGH SCORE!"))
+                        .font(.headline.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundColor(.yellow)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Color.yellow.opacity(0.15))
+                .cornerRadius(20)
+                .opacity(animator.showHighScore ? 1 : 0)
+                .scaleEffect(animator.showHighScore ? 1 : 0.72)
+                .offset(y: animator.showHighScore ? 0 : 10)
+            }
+
+            // Achievement Unlocked Banner
+            if !newlyUnlockedAchievements.isEmpty {
+                VStack(spacing: 4) {
+                    HStack {
+                        Image(systemName: "trophy.fill")
+                            .foregroundColor(.orange)
+                        Text(NSLocalizedString("gameover_achievement_unlocked", comment: "Achievement Unlocked!"))
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .foregroundColor(.orange)
+                    }
+                    ForEach(newlyUnlockedAchievements, id: \.self) { ach in
+                        Text(ach)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Color.orange.opacity(0.15))
+                .cornerRadius(12)
+                .opacity(animator.showAchievements ? 1 : 0)
+                .scaleEffect(animator.showAchievements ? 1 : 0.76)
+                .offset(y: animator.showAchievements ? 0 : 12)
+            }
+
+            // Score Details Boxes
+            gameOverStatBoxes(compact: false)
+
+            Spacer()
+
+            // Bottom Action Buttons
+            #if os(tvOS)
+            HStack(spacing: 40) {
+                gameOverPlayAgainButton
+                gameOverMainMenuButton
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+            #else
+            VStack(spacing: 12) {
+                gameOverPlayAgainButton
+                gameOverMainMenuButton
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+            #endif
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private var gameOverPlayAgainButton: some View {
+        Button(action: {
+            animator.cancel()
+            onPlayAgain()
+        }) {
+            Text(NSLocalizedString("gameover_play_again", comment: "Play Again"))
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 16)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, minHeight: gameOverButtonMinHeight)
+                .background(Color.blue)
+                .cornerRadius(14)
+        }
+        .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
+    }
+
+    private var gameOverMainMenuButton: some View {
+        Button(action: {
+            animator.cancel()
+            onMainMenu()
+        }) {
+            Text(NSLocalizedString("gameover_main_menu", comment: "Main Menu"))
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 16)
+                .foregroundColor(.blue)
+                .frame(maxWidth: .infinity, minHeight: gameOverButtonMinHeight)
+                .background(Color.blue.opacity(0.1))
+                .cornerRadius(14)
+        }
+        .buttonStyle(FunActionButtonStyle(cornerRadius: 14))
+    }
+
+    private func compactLandscapeGameOverView(size: CGSize) -> some View {
+        HStack(spacing: 20) {
+            // Left: Stars, Title & Badges
+            VStack(spacing: 10) {
+                GameOverStarsView(
+                    earnedStars: earnedStars,
+                    starSize: 30,
+                    goldStarSize: 34,
+                    spacing: 6,
+                    onSequenceFinished: triggerPostStarSequence
+                )
+
+                Text(gameOverTitle)
+                    .font(.title.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .opacity(animator.showTitle ? 1 : 0)
+                    .scaleEffect(animator.showTitle ? 1 : 0.88)
+
+                if isNewHighScore {
+                    HStack(spacing: 6) {
+                        Image(systemName: "crown.fill")
+                            .foregroundColor(.yellow)
+                        Text(NSLocalizedString("gameover_new_high_score", comment: "NEW HIGH SCORE!"))
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .foregroundColor(.yellow)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.yellow.opacity(0.15))
+                    .cornerRadius(16)
+                    .opacity(animator.showHighScore ? 1 : 0)
+                    .scaleEffect(animator.showHighScore ? 1 : 0.72)
+                    .offset(y: animator.showHighScore ? 0 : 10)
+                }
+
+                if !newlyUnlockedAchievements.isEmpty {
+                    VStack(spacing: 3) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "trophy.fill")
+                                .foregroundColor(.orange)
+                            Text(NSLocalizedString("gameover_achievement_unlocked", comment: "Achievement Unlocked!"))
+                                .font(.caption.bold())
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .foregroundColor(.orange)
+                        }
+                        ForEach(newlyUnlockedAchievements, id: \.self) { ach in
+                            Text(ach)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.orange.opacity(0.15))
+                    .cornerRadius(10)
+                    .opacity(animator.showAchievements ? 1 : 0)
+                    .scaleEffect(animator.showAchievements ? 1 : 0.76)
+                    .offset(y: animator.showAchievements ? 0 : 12)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            // Right: Score Details & Action Buttons
+            VStack(spacing: 12) {
+                gameOverStatBoxes(compact: true)
+
+                HStack(spacing: 10) {
+                    Button(action: {
+                        animator.cancel()
+                        onPlayAgain()
+                    }) {
+                        Text(NSLocalizedString("gameover_play_again", comment: "Play Again"))
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(Color.blue)
+                            .cornerRadius(12)
+                    }
+                    .buttonStyle(FunActionButtonStyle(cornerRadius: 12))
+
+                    Button(action: {
+                        animator.cancel()
+                        onMainMenu()
+                    }) {
+                        Text(NSLocalizedString("gameover_main_menu", comment: "Main Menu"))
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundColor(.blue)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(Color.blue.opacity(0.1))
+                            .cornerRadius(12)
+                    }
+                    .buttonStyle(FunActionButtonStyle(cornerRadius: 12))
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(width: size.width, height: size.height, alignment: .center)
+    }
+
+    private func gameOverStatBoxes(compact: Bool) -> some View {
+        #if os(tvOS)
+        let spacing: CGFloat = 24
+        #else
+        let spacing: CGFloat = compact ? 8 : 12
+        #endif
+
+        return HStack(spacing: spacing) {
+            gameOverStatBox(
+                icon: "trophy.fill",
+                value: "\(animator.displayedScore) pts",
+                title: NSLocalizedString("gameover_final_score", comment: "Final Score"),
+                color: .blue,
+                compact: compact,
+                isBoxVisible: animator.showScoreBox,
+                isMetaVisible: animator.showScoreMeta,
+                isBouncing: animator.scoreBoxBounce
+            )
+
+            gameOverStatBox(
+                icon: "checkmark.circle.fill",
+                value: "\(animator.displayedCorrect)",
+                title: NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"),
+                color: .green,
+                compact: compact,
+                isBoxVisible: animator.showCorrectBox,
+                isMetaVisible: animator.showCorrectMeta,
+                isBouncing: animator.correctBoxBounce
+            )
+
+            gameOverStatBox(
+                icon: "xmark.circle.fill",
+                value: "\(animator.displayedWrong)",
+                title: NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"),
+                color: .red,
+                compact: compact,
+                isBoxVisible: animator.showWrongBox,
+                isMetaVisible: animator.showWrongMeta,
+                isBouncing: animator.wrongBoxBounce
+            )
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func gameOverStatBox(
+        icon: String,
+        value: String,
+        title: String,
+        color: Color,
+        compact: Bool,
+        isBoxVisible: Bool,
+        isMetaVisible: Bool,
+        isBouncing: Bool
+    ) -> some View {
+        #if os(tvOS)
+        let cornerRadius: CGFloat = 20
+        let iconFont: Font = .title2
+        let valueFont: Font = .title2.bold()
+        let titleFont: Font = .callout.weight(.medium)
+        let verticalPadding: CGFloat = 20
+        let horizontalPadding: CGFloat = 14
+        let stackSpacing: CGFloat = 10
+        #else
+        let cornerRadius: CGFloat = compact ? 14 : 16
+        let iconFont: Font = compact ? .body : .title3
+        let valueFont: Font = compact ? .headline.bold() : .title3.bold()
+        let titleFont: Font = compact ? .caption2.weight(.medium) : .caption.weight(.medium)
+        let verticalPadding: CGFloat = compact ? 10 : 14
+        let horizontalPadding: CGFloat = compact ? 6 : 8
+        let stackSpacing: CGFloat = compact ? 4 : 8
+        #endif
+
+        return VStack(spacing: stackSpacing) {
+            Image(systemName: icon)
+                .font(iconFont)
+                .foregroundColor(color)
+                .opacity(isMetaVisible ? 1 : 0)
+                .scaleEffect(isMetaVisible ? 1 : 0.45)
+
+            Text(value)
+                .font(valueFont)
+                .monospacedDigit()
+                .foregroundColor(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .scaleEffect(isMetaVisible ? 1.0 : 1.18)
+
+            Text(title)
+                .font(titleFont)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+                .opacity(isMetaVisible ? 1 : 0)
+                .offset(y: isMetaVisible ? 0 : 6)
+        }
+        .padding(.vertical, verticalPadding)
+        .padding(.horizontal, horizontalPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(color.opacity(0.14))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .stroke(color.opacity(0.32), lineWidth: 1.25)
+        )
+        .opacity(isBoxVisible ? 1 : 0)
+        .scaleEffect(isBoxVisible ? (isBouncing ? 1.07 : 1.0) : 0.80)
+        .offset(y: isBoxVisible ? (isBouncing ? -8 : 0) : 16)
+    }
+}
+
 // MARK: - Animated Game Over Stars View
 
 struct GameOverStarsView: View {
@@ -1872,6 +2208,7 @@ struct GameOverStarsView: View {
     let starSize: CGFloat
     let goldStarSize: CGFloat
     let spacing: CGFloat
+    var onSequenceFinished: (() -> Void)? = nil
 
     private enum LastStarPhase {
         case hidden
@@ -2097,7 +2434,14 @@ struct GameOverStarsView: View {
     private func runStarSequence() async {
         resetAnimationState()
 
-        guard clampedStars > 0 else { return }
+        guard clampedStars > 0 else {
+            if !reduceMotion {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                guard !Task.isCancelled else { return }
+            }
+            onSequenceFinished?()
+            return
+        }
 
         if reduceMotion {
             withAnimation(.easeOut(duration: 0.25)) {
@@ -2108,6 +2452,9 @@ struct GameOverStarsView: View {
                 lastStarPhase = .settled
                 goldGlowActive = (clampedStars == 5)
             }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard !Task.isCancelled else { return }
+            onSequenceFinished?()
             return
         }
 
@@ -2217,6 +2564,10 @@ struct GameOverStarsView: View {
         withAnimation(.spring(response: 0.22, dampingFraction: 0.6)) {
             rowShakeOffset = .zero
         }
+
+        try? await Task.sleep(nanoseconds: 180_000_000)
+        guard !Task.isCancelled else { return }
+        onSequenceFinished?()
     }
 }
 

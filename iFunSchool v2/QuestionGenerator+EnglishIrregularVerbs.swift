@@ -30,7 +30,7 @@ struct IrregularVerbItem {
 
 extension QuestionGenerator {
 
-    fileprivate func verbLTR(_ s: String) -> String {
+    func verbLTR(_ s: String) -> String {
         "\u{2066}\(s)\u{2069}"
     }
 
@@ -63,11 +63,16 @@ extension QuestionGenerator {
         "already", "just", "recently", "finally", "already", "just"
     ]
 
-    private struct SubjectChoice {
+    struct SubjectChoice {
         let capitalized: String
         let lowercased: String
         let isPluralOrI: Bool // uses "have" in Present Perfect (true for I/We/They/plural, false for 3rd singular)
         let usesWere: Bool    // strictly for `be` agreement
+
+        var presentBe: String { capitalized == "I" ? "am" : (usesWere ? "are" : "is") }
+        var pastBe: String { usesWere ? "were" : "was" }
+        var presentHave: String { isPluralOrI ? "have" : "has" }
+        func agree(_ base: String, _ thirdSingular: String) -> String { isPluralOrI ? base : thirdSingular }
     }
 
     private static let humanSubjects: [SubjectChoice] = [
@@ -138,7 +143,7 @@ extension QuestionGenerator {
         SubjectChoice(capitalized: "The old walls", lowercased: "the old walls", isPluralOrI: true, usesWere: true)
     ]
 
-    private func pickSubject(for group: VerbSubjectGroup) -> SubjectChoice {
+    func pickSubject(for group: VerbSubjectGroup) -> SubjectChoice {
         switch group {
         case .human:
             return Self.humanSubjects.randomElement()!
