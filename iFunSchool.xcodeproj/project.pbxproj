@@ -46,8 +46,6 @@
 		V20000000000000000000033 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V20000000000000000000042 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V20000000000000000000043 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
-		V2TSPMBLDIOS000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
-		V2TSPMSBLDIOS00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V20000000000000000000055 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V20000000000000000000056 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V20000000000000000000057 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
@@ -69,12 +67,6 @@
 		V2ENGVRBBUILDTMAC000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
 		V2ENGVRBBUILDTTVO000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
 		V2ENGVRBBUILDTVO0000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
-		V2RIVERSBUILD0100000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
-		V2RIVERSBUILDMAC0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
-		V2RIVERSBUILDT010000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
-		V2RIVERSBUILDTMAC000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
-		V2RIVERSBUILDTTVO000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
-		V2RIVERSBUILDTVO0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
 		V2GEOSHAPEBUILD010000001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
 		V2GEOSHAPEBUILDMAC000001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
 		V2GEOSHAPEBUILDT01000001 /* GeometryShapeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */; };
@@ -104,8 +96,6 @@
 		V2MSRC000000000000000009 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V2MSRC000000000000000010 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2MSRC000000000000000011 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
-		V2TSPMBLDMAC000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
-		V2TSPMSBLDMAC00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V2MSRC000000000000000012 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V2MSRC000000000000000013 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2MSRC000000000000000014 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
@@ -131,6 +121,14 @@
 		V2REVTESTBUILD01 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2REVTESTBUILDMAC /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2REVTESTBUILDTVO /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
+		V2RIVERSBUILD0100000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
+		V2RIVERSBUILDMAC0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
+		V2RIVERSBUILDT010000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
+		V2RIVERSBUILDTMAC000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
+		V2RIVERSBUILDTTVO000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
+		V2RIVERSBUILDTVO0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
+		V2RIVERSBUILDVIS0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
+		V2RIVERSBUILDWCH0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
 		V2SKSTESTBUILD01 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
 		V2SKSTESTBUILDMAC /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
 		V2SKSTESTBUILDTVO /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
@@ -182,6 +180,14 @@
 		V2TBVISBUILDTMAC0000001 /* QuestionGenerator+TrackBVisual.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBVISFILEREF0000000001 /* QuestionGenerator+TrackBVisual.swift */; };
 		V2TBVISBUILDTTVO0000001 /* QuestionGenerator+TrackBVisual.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBVISFILEREF0000000001 /* QuestionGenerator+TrackBVisual.swift */; };
 		V2TBVISBUILDTVO00000001 /* QuestionGenerator+TrackBVisual.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBVISFILEREF0000000001 /* QuestionGenerator+TrackBVisual.swift */; };
+		V2TSPMBLDIOS000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMBLDMAC000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMBLDTVO000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMBLDVIS000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
+		V2TSPMSBLDIOS00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
+		V2TSPMSBLDMAC00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
+		V2TSPMSBLDTVO00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
+		V2TSPMSBLDVIS00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V2TSRC000000000000000000 /* iFunSchoolv2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000002 /* iFunSchoolv2App.swift */; };
 		V2TSRC000000000000000001 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B733D2DA3018073600D648AE /* Colors.swift */; };
 		V2TSRC000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000003 /* ContentView.swift */; };
@@ -194,8 +200,6 @@
 		V2TSRC000000000000000009 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V2TSRC000000000000000010 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2TSRC000000000000000011 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
-		V2TSPMBLDTVO000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
-		V2TSPMSBLDTVO00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V2TSRC000000000000000012 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V2TSRC000000000000000013 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2TSRC000000000000000014 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
@@ -205,28 +209,6 @@
 		V2TVOSTESTBUILD0000 /* iFunSchoolv2SnapshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2UITESTFILE00000000002 /* iFunSchoolv2SnapshotUITests.swift */; };
 		V2UITESTBUILDFILE000001 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2UITESTFILE00000000001 /* SnapshotHelper.swift */; };
 		V2UITESTBUILDFILE000002 /* iFunSchoolv2SnapshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2UITESTFILE00000000002 /* iFunSchoolv2SnapshotUITests.swift */; };
-		V2WATCHBLDAPP00000000001 /* iFunSchool Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = V2PRODUCTWATCH0000000000 /* iFunSchool Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		V2WATCHBLD00000000000001 /* iFunSchoolWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */; };
-		V2WATCHBLD00000000000002 /* WatchGameListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000002 /* WatchGameListView.swift */; };
-		V2WATCHBLD00000000000003 /* WatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000003 /* WatchGameView.swift */; };
-		V2WATCHBLD00000000000004 /* WatchGameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000004 /* WatchGameOverView.swift */; };
-		V2WATCHBLD00000000000005 /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000010 /* GameModel.swift */; };
-		V2WATCHBLD00000000000006 /* GameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000021 /* GameViewModel.swift */; };
-		V2WATCHBLD00000000000007 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B733D2DA3018073600D648AE /* Colors.swift */; };
-		V2WATCHBLD00000000000008 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
-		V2WATCHBLD00000000000009 /* ItemProgressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1672FE6893D74518BA6C8251 /* ItemProgressTracker.swift */; };
-		V2WATCHBLD00000000000010 /* QuestionGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000020 /* QuestionGenerator.swift */; };
-		V2WATCHBLD00000000000011 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
-		V2WATCHBLD00000000000012 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
-		V2WATCHBLD00000000000013 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
-		V2WATCHBLD00000000000014 /* QuestionGenerator+TrackBVisual.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBVISFILEREF0000000001 /* QuestionGenerator+TrackBVisual.swift */; };
-		V2WATCHBLD00000000000015 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBMSFILEREF00000000001 /* QuestionGenerator+TrackBMultiSelect.swift */; };
-		V2WATCHBLD00000000000016 /* QuestionGenerator+TrackBOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBORDFILEREF0000000001 /* QuestionGenerator+TrackBOrder.swift */; };
-		V2WATCHBLD00000000000017 /* QuestionGenerator+TrackBAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBAUDFILEREF0000000001 /* QuestionGenerator+TrackBAudio.swift */; };
-		V2WATCHBLD00000000000018 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
-		V2RIVERSBUILDWCH0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
-		V2WATCHRES00000000000001 /* Assets-watchOS.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */; };
-		V2WATCHRES00000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
 		V2VISBLD0000000000000001 /* StreakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1032C12345600000002 /* StreakView.swift */; };
 		V2VISBLD0000000000000002 /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
 		V2VISBLD0000000000000003 /* GameRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B789F50F308B5C9200C4C7B8 /* GameRowView.swift */; };
@@ -252,15 +234,12 @@
 		V2VISBLD0000000000000023 /* QuestionGenerator+TrackBOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBORDFILEREF0000000001 /* QuestionGenerator+TrackBOrder.swift */; };
 		V2VISBLD0000000000000024 /* QuestionGenerator+TrackBAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBAUDFILEREF0000000001 /* QuestionGenerator+TrackBAudio.swift */; };
 		V2VISBLD0000000000000025 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
-		V2RIVERSBUILDVIS0000001 /* QuestionGenerator+Rivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */; };
 		V2VISBLD0000000000000026 /* GameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000021 /* GameViewModel.swift */; };
 		V2VISBLD0000000000000027 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000022 /* GameView.swift */; };
 		V2VISBLD0000000000000028 /* ScoreStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000030 /* ScoreStorage.swift */; };
 		V2VISBLD0000000000000029 /* AchievementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000031 /* AchievementService.swift */; };
 		V2VISBLD0000000000000030 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2VISBLD0000000000000031 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000041 /* SettingsView.swift */; };
-		V2TSPMBLDVIS000000000001 /* TrafficSignPackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */; };
-		V2TSPMSBLDVIS00000000001 /* TrafficSignPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */; };
 		V2VISBLD0000000000000032 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
 		V2VISBLD0000000000000033 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000051 /* ReviewPromptService.swift */; };
 		V2VISBLD0000000000000034 /* StoreKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000060 /* StoreKitService.swift */; };
@@ -275,6 +254,27 @@
 		V2VISRES0000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
 		V2VISRES0000000000000003 /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
 		V2VISRES0000000000000004 /* iFunSchool.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B7D191743017E942008DE2C2 /* iFunSchool.storekit */; };
+		V2WATCHBLD00000000000001 /* iFunSchoolWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */; };
+		V2WATCHBLD00000000000002 /* WatchGameListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000002 /* WatchGameListView.swift */; };
+		V2WATCHBLD00000000000003 /* WatchGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000003 /* WatchGameView.swift */; };
+		V2WATCHBLD00000000000004 /* WatchGameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000004 /* WatchGameOverView.swift */; };
+		V2WATCHBLD00000000000005 /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000010 /* GameModel.swift */; };
+		V2WATCHBLD00000000000006 /* GameViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000021 /* GameViewModel.swift */; };
+		V2WATCHBLD00000000000007 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B733D2DA3018073600D648AE /* Colors.swift */; };
+		V2WATCHBLD00000000000008 /* HapticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000050 /* HapticService.swift */; };
+		V2WATCHBLD00000000000009 /* ItemProgressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1672FE6893D74518BA6C8251 /* ItemProgressTracker.swift */; };
+		V2WATCHBLD00000000000010 /* QuestionGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000020 /* QuestionGenerator.swift */; };
+		V2WATCHBLD00000000000011 /* QuestionGenerator+TrackAText.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */; };
+		V2WATCHBLD00000000000012 /* QuestionGenerator+TrackASymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */; };
+		V2WATCHBLD00000000000013 /* QuestionGenerator+TrackAGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */; };
+		V2WATCHBLD00000000000014 /* QuestionGenerator+TrackBVisual.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBVISFILEREF0000000001 /* QuestionGenerator+TrackBVisual.swift */; };
+		V2WATCHBLD00000000000015 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBMSFILEREF00000000001 /* QuestionGenerator+TrackBMultiSelect.swift */; };
+		V2WATCHBLD00000000000016 /* QuestionGenerator+TrackBOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBORDFILEREF0000000001 /* QuestionGenerator+TrackBOrder.swift */; };
+		V2WATCHBLD00000000000017 /* QuestionGenerator+TrackBAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2TBAUDFILEREF0000000001 /* QuestionGenerator+TrackBAudio.swift */; };
+		V2WATCHBLD00000000000018 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
+		V2WATCHBLDAPP00000000001 /* iFunSchool Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = V2PRODUCTWATCH0000000000 /* iFunSchool Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		V2WATCHRES00000000000001 /* Assets-watchOS.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */; };
+		V2WATCHRES00000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -348,8 +348,6 @@
 		V20000000000000000000031 /* AchievementService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AchievementService.swift; sourceTree = "<group>"; };
 		V20000000000000000000040 /* AudioService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioService.swift; sourceTree = "<group>"; };
 		V20000000000000000000041 /* SettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TrafficSignPackManager.swift; sourceTree = "<group>"; };
-		V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TrafficSignPickerSheet.swift; sourceTree = "<group>"; };
 		V20000000000000000000050 /* HapticService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HapticService.swift; sourceTree = "<group>"; };
 		V20000000000000000000051 /* ReviewPromptService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReviewPromptService.swift; sourceTree = "<group>"; };
 		V20000000000000000000052 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -358,13 +356,15 @@
 		V20000000000000000000070 /* LoadingView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ButtonStyles.swift; sourceTree = "<group>"; };
 		V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+EnglishIrregularVerbs.swift"; sourceTree = "<group>"; };
-		V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Rivers.swift"; sourceTree = "<group>"; };
 		V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeometryShapeView.swift; sourceTree = "<group>"; };
 		V2PMFILE000000000000000 /* ProfileManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfileManager.swift; sourceTree = "<group>"; };
 		V2PRODUCTMAC0000000000 /* iFunSchool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iFunSchool.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		V2PRODUCTTV00000000000 /* iFunSchool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iFunSchool.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		V2PRODUCTVISION000000000 /* iFunSchool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iFunSchool.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		V2PRODUCTWATCH0000000000 /* iFunSchool Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "iFunSchool Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		V2PVFILE000000000000000 /* ProfileView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		V2QGUNITTESTFILE0001 /* QuestionGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionGeneratorTests.swift; sourceTree = "<group>"; };
+		V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Rivers.swift"; sourceTree = "<group>"; };
 		V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAGraphics.swift"; sourceTree = "<group>"; };
 		V2TASYMFILEREF0000000001 /* QuestionGenerator+TrackASymbols.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackASymbols.swift"; sourceTree = "<group>"; };
 		V2TATXTFILEREF0000000001 /* QuestionGenerator+TrackAText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAText.swift"; sourceTree = "<group>"; };
@@ -372,16 +372,10 @@
 		V2TBMSFILEREF00000000001 /* QuestionGenerator+TrackBMultiSelect.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackBMultiSelect.swift"; sourceTree = "<group>"; };
 		V2TBORDFILEREF0000000001 /* QuestionGenerator+TrackBOrder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackBOrder.swift"; sourceTree = "<group>"; };
 		V2TBVISFILEREF0000000001 /* QuestionGenerator+TrackBVisual.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackBVisual.swift"; sourceTree = "<group>"; };
+		V2TSPMFILEREF00000000001 /* TrafficSignPackManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TrafficSignPackManager.swift; sourceTree = "<group>"; };
+		V2TSPSFILEREF00000000001 /* TrafficSignPickerSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TrafficSignPickerSheet.swift; sourceTree = "<group>"; };
 		V2UITESTFILE00000000001 /* SnapshotHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotHelper.swift; sourceTree = "<group>"; };
 		V2UITESTFILE00000000002 /* iFunSchoolv2SnapshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iFunSchoolv2SnapshotUITests.swift; sourceTree = "<group>"; };
-		V2PRODUCTWATCH0000000000 /* iFunSchool Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "iFunSchool Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iFunSchoolWatchApp.swift; sourceTree = "<group>"; };
-		V2WATCHFIL00000000000002 /* WatchGameListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameListView.swift; sourceTree = "<group>"; };
-		V2WATCHFIL00000000000003 /* WatchGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameView.swift; sourceTree = "<group>"; };
-		V2WATCHFIL00000000000004 /* WatchGameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameOverView.swift; sourceTree = "<group>"; };
-		V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets-watchOS.xcassets"; sourceTree = "<group>"; };
-		V2WATCHFIL00000000000006 /* iFunSchool_v2_watchOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iFunSchool_v2_watchOS-Info.plist"; sourceTree = "<group>"; };
-		V2PRODUCTVISION000000000 /* iFunSchool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iFunSchool.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		V2VISFIL00000000000001 /* SpatialGameCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialGameCoordinator.swift; sourceTree = "<group>"; };
 		V2VISFIL00000000000002 /* SpatialArenaController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialArenaController.swift; sourceTree = "<group>"; };
 		V2VISFIL00000000000003 /* SpatialGameBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialGameBoardView.swift; sourceTree = "<group>"; };
@@ -389,7 +383,13 @@
 		V2VISFIL00000000000005 /* SpatialGameImmersiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialGameImmersiveView.swift; sourceTree = "<group>"; };
 		V2VISFIL00000000000006 /* AppIcon-visionOS.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "AppIcon-visionOS.xcassets"; sourceTree = "<group>"; };
 		V2VISFIL00000000000007 /* iFunSchool_v2_visionOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iFunSchool_v2_visionOS-Info.plist"; sourceTree = "<group>"; };
-		V2VISFIL00000000000008 /* iFunSchool_v2_visionOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iFunSchool_v2_visionOS.entitlements"; sourceTree = "<group>"; };
+		V2VISFIL00000000000008 /* iFunSchool_v2_visionOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iFunSchool_v2_visionOS.entitlements; sourceTree = "<group>"; };
+		V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iFunSchoolWatchApp.swift; sourceTree = "<group>"; };
+		V2WATCHFIL00000000000002 /* WatchGameListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameListView.swift; sourceTree = "<group>"; };
+		V2WATCHFIL00000000000003 /* WatchGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameView.swift; sourceTree = "<group>"; };
+		V2WATCHFIL00000000000004 /* WatchGameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameOverView.swift; sourceTree = "<group>"; };
+		V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets-watchOS.xcassets"; sourceTree = "<group>"; };
+		V2WATCHFIL00000000000006 /* iFunSchool_v2_watchOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iFunSchool_v2_watchOS-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -510,14 +510,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		V2WATCHFRM00000000000000 /* Frameworks */ = {
+		V2VISFRM00000000000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		V2VISFRM00000000000000 /* Frameworks */ = {
+		V2WATCHFRM00000000000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -662,19 +662,6 @@
 			path = "iFunSchool v2UITests";
 			sourceTree = "<group>";
 		};
-		V2WATCHGROUP000000000000 /* iFunSchool v2 watchOS */ = {
-			isa = PBXGroup;
-			children = (
-				V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */,
-				V2WATCHFIL00000000000002 /* WatchGameListView.swift */,
-				V2WATCHFIL00000000000003 /* WatchGameView.swift */,
-				V2WATCHFIL00000000000004 /* WatchGameOverView.swift */,
-				V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */,
-				V2WATCHFIL00000000000006 /* iFunSchool_v2_watchOS-Info.plist */,
-			);
-			path = "iFunSchool v2 watchOS";
-			sourceTree = "<group>";
-		};
 		V2VISGROUP00000000000000 /* iFunSchool v2 visionOS */ = {
 			isa = PBXGroup;
 			children = (
@@ -688,6 +675,19 @@
 				V2VISFIL00000000000008 /* iFunSchool_v2_visionOS.entitlements */,
 			);
 			path = "iFunSchool v2 visionOS";
+			sourceTree = "<group>";
+		};
+		V2WATCHGROUP000000000000 /* iFunSchool v2 watchOS */ = {
+			isa = PBXGroup;
+			children = (
+				V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */,
+				V2WATCHFIL00000000000002 /* WatchGameListView.swift */,
+				V2WATCHFIL00000000000003 /* WatchGameView.swift */,
+				V2WATCHFIL00000000000004 /* WatchGameOverView.swift */,
+				V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */,
+				V2WATCHFIL00000000000006 /* iFunSchool_v2_watchOS-Info.plist */,
+			);
+			path = "iFunSchool v2 watchOS";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -780,6 +780,44 @@
 			productReference = V2PRODUCTTV00000000000 /* iFunSchool.app */;
 			productType = "com.apple.product-type.application";
 		};
+		V2TARGETVISION000000000 /* iFunSchool v2 visionOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = V2CFGVISIONLIST0000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2 visionOS" */;
+			buildPhases = (
+				V2VISRESPHASE0000000000 /* Resources */,
+				V2VISSRCPHASE0000000000 /* Sources */,
+				V2VISFRM00000000000000 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B76E1046306C5A1200EA0133 /* Sounds */,
+				B7E4D53D30815AF000833CED /* Imagea */,
+			);
+			name = "iFunSchool v2 visionOS";
+			productName = "iFunSchool v2 visionOS";
+			productReference = V2PRODUCTVISION000000000 /* iFunSchool.app */;
+			productType = "com.apple.product-type.application";
+		};
+		V2TARGETWATCH00000000000 /* iFunSchool v2 watchOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = V2CFGWATCHLIST00000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2 watchOS" */;
+			buildPhases = (
+				V2WATCHRESPHASE000000000 /* Resources */,
+				V2WATCHSRCPHASE000000000 /* Sources */,
+				V2WATCHFRM00000000000000 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "iFunSchool v2 watchOS";
+			productName = "iFunSchool Watch App";
+			productReference = V2PRODUCTWATCH0000000000 /* iFunSchool Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
 		V2TVOSUITESTTARGET000 /* iFunSchool v2 tvOSUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = B7014146301D65320079DFCF /* Build configuration list for PBXNativeTarget "iFunSchool v2 tvOSUITests" */;
@@ -812,44 +850,6 @@
 			productReference = B7014141301D3E960079DFCF /* iFunSchool v2UITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		V2TARGETWATCH00000000000 /* iFunSchool v2 watchOS */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = V2CFGWATCHLIST00000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2 watchOS" */;
-			buildPhases = (
-				V2WATCHRESPHASE000000000 /* Resources */,
-				V2WATCHSRCPHASE000000000 /* Sources */,
-				V2WATCHFRM00000000000000 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = "iFunSchool v2 watchOS";
-			productName = "iFunSchool Watch App";
-			productReference = V2PRODUCTWATCH0000000000 /* iFunSchool Watch App.app */;
-			productType = "com.apple.product-type.application";
-		};
-		V2TARGETVISION000000000 /* iFunSchool v2 visionOS */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = V2CFGVISIONLIST0000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2 visionOS" */;
-			buildPhases = (
-				V2VISRESPHASE0000000000 /* Resources */,
-				V2VISSRCPHASE0000000000 /* Sources */,
-				V2VISFRM00000000000000 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				B76E1046306C5A1200EA0133 /* Sounds */,
-				B7E4D53D30815AF000833CED /* Imagea */,
-			);
-			name = "iFunSchool v2 visionOS";
-			productName = "iFunSchool v2 visionOS";
-			productReference = V2PRODUCTVISION000000000 /* iFunSchool.app */;
-			productType = "com.apple.product-type.application";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -872,11 +872,11 @@
 						DevelopmentTeam = SP4XNG9W4N;
 						ProvisioningStyle = Automatic;
 					};
-					V2TARGETWATCH00000000000 = {
+					V2TARGETVISION000000000 = {
 						DevelopmentTeam = SP4XNG9W4N;
 						ProvisioningStyle = Automatic;
 					};
-					V2TARGETVISION000000000 = {
+					V2TARGETWATCH00000000000 = {
 						DevelopmentTeam = SP4XNG9W4N;
 						ProvisioningStyle = Automatic;
 					};
@@ -951,15 +951,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		V2WATCHRESPHASE000000000 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				V2WATCHRES00000000000001 /* Assets-watchOS.xcassets in Resources */,
-				V2WATCHRES00000000000002 /* Localizable.xcstrings in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		V2VISRESPHASE0000000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -968,6 +959,15 @@
 				V2VISRES0000000000000002 /* Localizable.xcstrings in Resources */,
 				V2VISRES0000000000000003 /* GameCenterResources.gamekit in Resources */,
 				V2VISRES0000000000000004 /* iFunSchool.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		V2WATCHRESPHASE000000000 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				V2WATCHRES00000000000001 /* Assets-watchOS.xcassets in Resources */,
+				V2WATCHRES00000000000002 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1205,32 +1205,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		V2WATCHSRCPHASE000000000 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				V2WATCHBLD00000000000001 /* iFunSchoolWatchApp.swift in Sources */,
-				V2WATCHBLD00000000000002 /* WatchGameListView.swift in Sources */,
-				V2WATCHBLD00000000000003 /* WatchGameView.swift in Sources */,
-				V2WATCHBLD00000000000004 /* WatchGameOverView.swift in Sources */,
-				V2WATCHBLD00000000000005 /* GameModel.swift in Sources */,
-				V2WATCHBLD00000000000006 /* GameViewModel.swift in Sources */,
-				V2WATCHBLD00000000000007 /* Colors.swift in Sources */,
-				V2WATCHBLD00000000000008 /* HapticService.swift in Sources */,
-				V2WATCHBLD00000000000009 /* ItemProgressTracker.swift in Sources */,
-				V2WATCHBLD00000000000010 /* QuestionGenerator.swift in Sources */,
-				V2WATCHBLD00000000000011 /* QuestionGenerator+TrackAText.swift in Sources */,
-				V2WATCHBLD00000000000012 /* QuestionGenerator+TrackASymbols.swift in Sources */,
-				V2WATCHBLD00000000000013 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
-				V2WATCHBLD00000000000014 /* QuestionGenerator+TrackBVisual.swift in Sources */,
-				V2WATCHBLD00000000000015 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
-				V2WATCHBLD00000000000016 /* QuestionGenerator+TrackBOrder.swift in Sources */,
-				V2WATCHBLD00000000000017 /* QuestionGenerator+TrackBAudio.swift in Sources */,
-				V2WATCHBLD00000000000018 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */,
-				V2RIVERSBUILDWCH0000001 /* QuestionGenerator+Rivers.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		V2VISSRCPHASE0000000000 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1279,6 +1253,32 @@
 				V2VISBLD0000000000000039 /* SpatialGameBoardView.swift in Sources */,
 				V2VISBLD0000000000000040 /* SpatialAnswerTileView.swift in Sources */,
 				V2VISBLD0000000000000041 /* SpatialGameImmersiveView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		V2WATCHSRCPHASE000000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				V2WATCHBLD00000000000001 /* iFunSchoolWatchApp.swift in Sources */,
+				V2WATCHBLD00000000000002 /* WatchGameListView.swift in Sources */,
+				V2WATCHBLD00000000000003 /* WatchGameView.swift in Sources */,
+				V2WATCHBLD00000000000004 /* WatchGameOverView.swift in Sources */,
+				V2WATCHBLD00000000000005 /* GameModel.swift in Sources */,
+				V2WATCHBLD00000000000006 /* GameViewModel.swift in Sources */,
+				V2WATCHBLD00000000000007 /* Colors.swift in Sources */,
+				V2WATCHBLD00000000000008 /* HapticService.swift in Sources */,
+				V2WATCHBLD00000000000009 /* ItemProgressTracker.swift in Sources */,
+				V2WATCHBLD00000000000010 /* QuestionGenerator.swift in Sources */,
+				V2WATCHBLD00000000000011 /* QuestionGenerator+TrackAText.swift in Sources */,
+				V2WATCHBLD00000000000012 /* QuestionGenerator+TrackASymbols.swift in Sources */,
+				V2WATCHBLD00000000000013 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
+				V2WATCHBLD00000000000014 /* QuestionGenerator+TrackBVisual.swift in Sources */,
+				V2WATCHBLD00000000000015 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
+				V2WATCHBLD00000000000016 /* QuestionGenerator+TrackBOrder.swift in Sources */,
+				V2WATCHBLD00000000000017 /* QuestionGenerator+TrackBAudio.swift in Sources */,
+				V2WATCHBLD00000000000018 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */,
+				V2RIVERSBUILDWCH0000001 /* QuestionGenerator+Rivers.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1773,127 +1773,6 @@
 			};
 			name = Release;
 		};
-		V2UITESTCFGDBG0000000000 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGNING_REQUIRED = NO;
-				CODE_SIGN_IDENTITY = "";
-				GCC_OPTIMIZATION_LEVEL = 0;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "iFunSchool v2UITests";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.v2UITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = "iFunSchool v2 iOS";
-			};
-			name = Debug;
-		};
-		V2UITESTCFGREL0000000000 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGNING_REQUIRED = NO;
-				CODE_SIGN_IDENTITY = "";
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "iFunSchool v2UITests";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.v2UITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = "iFunSchool v2 iOS";
-			};
-			name = Release;
-		};
-		V2CFGWATCHDBG000000000 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 109;
-				DEVELOPMENT_TEAM = SP4XNG9W4N;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "iFunSchool v2 watchOS/iFunSchool_v2_watchOS-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 10.4;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.watchkitapp;
-				PRODUCT_NAME = "iFunSchool Watch App";
-				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "watchos watchsimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
-			};
-			name = Debug;
-		};
-		V2CFGWATCHREL000000000 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 109;
-				DEVELOPMENT_TEAM = SP4XNG9W4N;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "iFunSchool v2 watchOS/iFunSchool_v2_watchOS-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 10.4;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.watchkitapp;
-				PRODUCT_NAME = "iFunSchool Watch App";
-				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "watchos watchsimulator";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
-			};
-			name = Release;
-		};
 		V2CFGVISIONDBG00000000 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1962,6 +1841,127 @@
 			};
 			name = Release;
 		};
+		V2CFGWATCHDBG000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 109;
+				DEVELOPMENT_TEAM = SP4XNG9W4N;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "iFunSchool v2 watchOS/iFunSchool_v2_watchOS-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 10.4;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.watchkitapp;
+				PRODUCT_NAME = "iFunSchool Watch App";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		V2CFGWATCHREL000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 109;
+				DEVELOPMENT_TEAM = SP4XNG9W4N;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "iFunSchool v2 watchOS/iFunSchool_v2_watchOS-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 10.4;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.watchkitapp;
+				PRODUCT_NAME = "iFunSchool Watch App";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		V2UITESTCFGDBG0000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "iFunSchool v2UITests";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.v2UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "iFunSchool v2 iOS";
+			};
+			name = Debug;
+		};
+		V2UITESTCFGREL0000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "iFunSchool v2UITests";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.v2UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "iFunSchool v2 iOS";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -2019,11 +2019,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		V2UITESTCFGLIST0000000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2UITests" */ = {
+		V2CFGVISIONLIST0000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2 visionOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				V2UITESTCFGDBG0000000000 /* Debug */,
-				V2UITESTCFGREL0000000000 /* Release */,
+				V2CFGVISIONDBG00000000 /* Debug */,
+				V2CFGVISIONREL00000000 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -2037,11 +2037,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		V2CFGVISIONLIST0000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2 visionOS" */ = {
+		V2UITESTCFGLIST0000000000 /* Build configuration list for PBXNativeTarget "iFunSchool v2UITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				V2CFGVISIONDBG00000000 /* Debug */,
-				V2CFGVISIONREL00000000 /* Release */,
+				V2UITESTCFGDBG0000000000 /* Debug */,
+				V2UITESTCFGREL0000000000 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
