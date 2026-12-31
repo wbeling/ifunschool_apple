@@ -390,6 +390,7 @@
 		V2WATCHFIL00000000000004 /* WatchGameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameOverView.swift; sourceTree = "<group>"; };
 		V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets-watchOS.xcassets"; sourceTree = "<group>"; };
 		V2WATCHFIL00000000000006 /* iFunSchool_v2_watchOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iFunSchool_v2_watchOS-Info.plist"; sourceTree = "<group>"; };
+		V2WATCHFIL00000000000007 /* iFunSchool v2 watchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iFunSchool v2 watchOS.entitlements"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -686,6 +687,7 @@
 				V2WATCHFIL00000000000004 /* WatchGameOverView.swift */,
 				V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */,
 				V2WATCHFIL00000000000006 /* iFunSchool_v2_watchOS-Info.plist */,
+				V2WATCHFIL00000000000007 /* iFunSchool v2 watchOS.entitlements */,
 			);
 			path = "iFunSchool v2 watchOS";
 			sourceTree = "<group>";
@@ -1848,6 +1850,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = "iFunSchool v2 watchOS/iFunSchool v2 watchOS.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 109;
@@ -1880,6 +1883,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = "iFunSchool v2 watchOS/iFunSchool v2 watchOS.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 109;
