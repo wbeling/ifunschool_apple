@@ -5,54 +5,65 @@ struct BalanceScalePuzzleView: View {
     var isCompact: Bool = false
     var isSpatial: Bool = false
 
+    private var scaleHeight: CGFloat {
+        if isSpatial { return 155 }
+        #if os(tvOS)
+        return 140
+        #else
+        return isCompact ? 92 : 112
+        #endif
+    }
+
+    private var maxScaleWidth: CGFloat {
+        if isSpatial { return 300 }
+        #if os(tvOS)
+        return 320
+        #else
+        return isCompact ? 195 : 210
+        #endif
+    }
+
     var body: some View {
         let count = puzzle.clues.count
         let spacing: CGFloat = isSpatial ? 18 : (isCompact ? 8 : 10)
+        let isSingleRow = count <= 2 || (count == 3 && (isSpatial || isCompact))
+        let cols = (count == 3 && (isSpatial || isCompact)) ? 3 : 2
+        let rows = isSingleRow ? 1 : 2
+        let totalHeight = CGFloat(rows) * scaleHeight + CGFloat(rows - 1) * spacing
 
-        Group {
-            if count <= 2 {
-                HStack(spacing: spacing) {
-                    ForEach(Array(puzzle.clues.enumerated()), id: \.offset) { _, clue in
-                        SingleBalanceScaleView(clue: clue, isCompact: isCompact, isSpatial: isSpatial)
-                    }
-                }
-            } else if count == 3 {
-                if isSpatial || isCompact {
+        GeometryReader { geo in
+            let availableForCard = (geo.size.width - spacing * CGFloat(cols - 1)) / CGFloat(cols)
+            let cardWidth = max(110, min(maxScaleWidth, availableForCard))
+
+            Group {
+                if isSingleRow {
                     HStack(spacing: spacing) {
                         ForEach(Array(puzzle.clues.enumerated()), id: \.offset) { _, clue in
                             SingleBalanceScaleView(clue: clue, isCompact: isCompact, isSpatial: isSpatial)
+                                .frame(width: cardWidth, height: scaleHeight)
                         }
                     }
                 } else {
                     VStack(spacing: spacing) {
                         HStack(spacing: spacing) {
-                            SingleBalanceScaleView(clue: puzzle.clues[0], isCompact: false, isSpatial: false)
-                            SingleBalanceScaleView(clue: puzzle.clues[1], isCompact: false, isSpatial: false)
+                            ForEach(0..<min(2, count), id: \.self) { idx in
+                                SingleBalanceScaleView(clue: puzzle.clues[idx], isCompact: isCompact, isSpatial: isSpatial)
+                                    .frame(width: cardWidth, height: scaleHeight)
+                            }
                         }
-                        HStack {
-                            Spacer(minLength: 0)
-                            SingleBalanceScaleView(clue: puzzle.clues[2], isCompact: false, isSpatial: false)
-                                .frame(maxWidth: 230)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                }
-            } else {
-                VStack(spacing: spacing) {
-                    HStack(spacing: spacing) {
-                        ForEach(0..<min(2, count), id: \.self) { idx in
-                            SingleBalanceScaleView(clue: puzzle.clues[idx], isCompact: isCompact, isSpatial: isSpatial)
-                        }
-                    }
-                    HStack(spacing: spacing) {
-                        ForEach(2..<min(4, count), id: \.self) { idx in
-                            SingleBalanceScaleView(clue: puzzle.clues[idx], isCompact: isCompact, isSpatial: isSpatial)
+                        HStack(spacing: spacing) {
+                            ForEach(2..<min(4, count), id: \.self) { idx in
+                                SingleBalanceScaleView(clue: puzzle.clues[idx], isCompact: isCompact, isSpatial: isSpatial)
+                                    .frame(width: cardWidth, height: scaleHeight)
+                            }
                         }
                     }
                 }
             }
+            .frame(width: geo.size.width, height: totalHeight, alignment: .center)
         }
         .frame(maxWidth: .infinity)
+        .frame(height: totalHeight)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("balance_scale_puzzle_view")
     }
@@ -82,11 +93,6 @@ struct SingleBalanceScaleView: View {
         case .balanced: degrees = 0.0
         }
         return degrees * .pi / 180.0
-    }
-
-    private var scaleHeight: CGFloat {
-        if isSpatial { return 155 }
-        return isCompact ? 92 : 112
     }
 
     private var tokenPointSize: CGFloat {
@@ -196,8 +202,6 @@ struct SingleBalanceScaleView: View {
                 .background(Capsule().fill(Color.green))
                 .tag("EQ")
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: scaleHeight)
         .padding(.horizontal, isSpatial ? 8 : 4)
         .padding(.vertical, isSpatial ? 6 : 2)
         .background(
