@@ -2958,5 +2958,35 @@ final class QuestionGeneratorTests: XCTestCase {
             XCTAssertTrue(session.allSatisfy { $0.balanceScalePuzzle != nil }, "Session questions must preserve balanceScalePuzzle")
         }
     }
+
+    @MainActor
+    func testBalanceScalesLevelStartsAndRenders() throws {
+        // 1. Beginner (2 scales, 3 answer options)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=63_0"]
+        app.launch()
+
+        let answer0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(answer0.waitForExistence(timeout: 10), "Balance Scale Logic Beginner failed to start or crashed on render")
+        XCTAssertTrue(app.buttons["btn_answer_1"].exists)
+        XCTAssertTrue(app.buttons["btn_answer_2"].exists)
+
+        // Tap an answer and confirm the app remains responsive in foreground (no hang/crash on feedback/advance)
+        answer0.tap()
+        Thread.sleep(forTimeInterval: 1.0)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        // 2. Godlike (4 scales with balanced '=' badges & multi-token pans, 4-5 options or tapToOrder)
+        let godlikeApp = XCUIApplication()
+        godlikeApp.launchArguments = ["-UITestOpenGame=63_5"]
+        godlikeApp.launch()
+
+        let gAnswer0 = godlikeApp.buttons["btn_answer_0"]
+        XCTAssertTrue(gAnswer0.waitForExistence(timeout: 10), "Balance Scale Logic Godlike failed to start or crashed on render")
+        XCTAssertTrue(godlikeApp.buttons["btn_answer_3"].exists)
+        XCTAssertEqual(godlikeApp.state, .runningForeground)
+        godlikeApp.terminate()
+    }
 }
 

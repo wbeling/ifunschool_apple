@@ -75,7 +75,30 @@ struct ContentView: View {
                 requiredGoldStars: 0,
                 requiredSilverStars: 0
             ))
+        } else if let customItem = Self.parseUITestGameItem(from: args) {
+            _activeGameItem = State(initialValue: customItem)
         }
+    }
+
+    private static func parseUITestGameItem(from args: [String]) -> GameItem? {
+        let prefix = "-UITestOpenGame="
+        guard let arg = args.first(where: { $0.hasPrefix(prefix) }) else { return nil }
+        let value = String(arg.dropFirst(prefix.count))
+        let parts = value.split(separator: "_")
+        guard parts.count == 2,
+              let typeRaw = Int(parts[0]),
+              let levelRaw = Int(parts[1]),
+              let gameType = GameType(rawValue: typeRaw),
+              let level = GameLevel(rawValue: levelRaw) else {
+            return nil
+        }
+        return GameItem(
+            id: "\(typeRaw)_\(levelRaw)",
+            gameType: gameType,
+            level: level,
+            requiredGoldStars: 0,
+            requiredSilverStars: 0
+        )
     }
 
     var body: some View {
@@ -227,6 +250,8 @@ struct ContentView: View {
                 requiredGoldStars: 0,
                 requiredSilverStars: 0
             )
+        } else if let customItem = Self.parseUITestGameItem(from: args) {
+            activeGameItem = customItem
         }
     }
 

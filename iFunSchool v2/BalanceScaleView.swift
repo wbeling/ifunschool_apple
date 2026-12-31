@@ -53,13 +53,26 @@ struct BalanceScalePuzzleView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("balance_scale_puzzle_view")
     }
 }
 
 struct SingleBalanceScaleView: View {
+    private struct PanSymbolItem: Identifiable {
+        let id: String
+        let token: ScaleToken
+    }
+
     let clue: BalanceScaleClue
     var isCompact: Bool = false
     var isSpatial: Bool = false
+
+    private var panSymbolItems: [PanSymbolItem] {
+        let leftItems = clue.left.enumerated().map { PanSymbolItem(id: "L_\($0.offset)", token: $0.element) }
+        let rightItems = clue.right.enumerated().map { PanSymbolItem(id: "R_\($0.offset)", token: $0.element) }
+        return leftItems + rightItems
+    }
 
     private var tiltRadians: CGFloat {
         let degrees: CGFloat
@@ -169,17 +182,11 @@ struct SingleBalanceScaleView: View {
                 context.draw(eqSym, at: CGPoint(x: centerX, y: max(12, pivotY - (isSpatial ? 24 : 16))), anchor: .center)
             }
         } symbols: {
-            ForEach(Array(clue.left.enumerated()), id: \.offset) { idx, token in
-                Image(systemName: token.shape.symbolName)
+            ForEach(panSymbolItems) { entry in
+                Image(systemName: entry.token.shape.symbolName)
                     .font(.system(size: tokenPointSize, weight: .semibold))
-                    .foregroundColor(Self.color(for: token.colorName))
-                    .tag("L_\(idx)")
-            }
-            ForEach(Array(clue.right.enumerated()), id: \.offset) { idx, token in
-                Image(systemName: token.shape.symbolName)
-                    .font(.system(size: tokenPointSize, weight: .semibold))
-                    .foregroundColor(Self.color(for: token.colorName))
-                    .tag("R_\(idx)")
+                    .foregroundColor(Self.color(for: entry.token.colorName))
+                    .tag(entry.id)
             }
             Text("=")
                 .font(.system(size: isSpatial ? 20 : 13, weight: .black, design: .rounded))
