@@ -343,6 +343,13 @@ class AudioService: ObservableObject {
                     let framesLeft = endFrame - frame
                     let release = releaseFrames > 0 && framesLeft < releaseFrames ? Double(framesLeft) / Double(releaseFrames) : 1.0
                     envelope = attack * exp(-t * 2.2) * release
+                } else if event.waveform == .woodblock {
+                    let wbAttackFrames = max(1, Int(0.0015 * synthSampleRate))
+                    let attack = localFrame < wbAttackFrames ? Double(localFrame) / Double(wbAttackFrames) : 1.0
+                    let releaseFrames = min(eventFrames / 3, Int(0.008 * synthSampleRate))
+                    let framesLeft = endFrame - frame
+                    let release = releaseFrames > 0 && framesLeft < releaseFrames ? Double(framesLeft) / Double(releaseFrames) : 1.0
+                    envelope = attack * exp(-t * 48.0) * release
                 } else {
                     let attack = fadeFrames > 0 && localFrame < fadeFrames
                         ? 0.5 * (1.0 - cos(Double.pi * Double(localFrame) / Double(fadeFrames)))
@@ -370,6 +377,10 @@ class AudioService: ObservableObject {
                         mix += 4.0 * abs(normPhase - 0.5) - 1.0
                     case .square:
                         mix += sin(phase) >= 0 ? 0.65 : -0.65
+                    case .woodblock:
+                        mix += sin(phase)
+                            + 0.42 * sin(2.76 * phase) * exp(-t * 70.0)
+                            + 0.18 * sin(5.40 * phase) * exp(-t * 95.0)
                     }
                 }
                 samples[frame] += Float(mix * chordScale * envelope * Double(event.gain))
@@ -410,14 +421,26 @@ class AudioService: ObservableObject {
 
         bridge.currentToken = token
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: languageCode)
-            ?? AVSpeechSynthesisVoice(language: "en-US")
+        utterance.voice = resolveSpeechVoice(for: languageCode)
         let clampedRate = min(AVSpeechUtteranceMaximumSpeechRate, max(AVSpeechUtteranceMinimumSpeechRate, rate))
         utterance.rate = clampedRate
         utterance.volume = 1.0
 
         schedulePromptWatchdog(after: min(6.0, estimatedDuration + 1.5), token: token)
         synth.speak(utterance)
+    }
+
+    private func resolveSpeechVoice(for languageCode: String) -> AVSpeechSynthesisVoice? {
+        if let exact = AVSpeechSynthesisVoice(language: languageCode) {
+            return exact
+        }
+        let lowered = languageCode.lowercased()
+        let basePrefix = lowered.split(separator: "-").first.map(String.init) ?? lowered
+        let allVoices = AVSpeechSynthesisVoice.speechVoices()
+        if let prefixMatch = allVoices.first(where: { $0.language.lowercased().hasPrefix(basePrefix + "-") }) {
+            return prefixMatch
+        }
+        return AVSpeechSynthesisVoice(language: "en-US")
     }
 }
 

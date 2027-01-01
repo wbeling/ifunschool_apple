@@ -1,0 +1,12 @@
+Geography
+- IATA Airport Codes & Country Calling Codes — JFK, WAW, NRT, +48, +81
+
+Music & Visual Arts
+- Color Theory & Mixing — complementary/analogous colors and RYB vs RGB using existing .colorSwatch tiles
+- Rhythm & Meter — AVAudioEngine metronome clicks (2/4, 3/4, 4/4, 6/8)
+- Sound & Acoustics — AVAudioEngine waveforms, Hz comparisons, octaves
+- Audio Melody Memory — AVAudioEngine Simon-says note sequences
+
+Languages & History
+- Foreign Numbers Listening — AVSpeechSynthesizer spoken numbers in ES/FR/DE/PL/EN
+- Spelling Dictation — AVSpeechSynthesizer tricky homophones/words

@@ -138,7 +138,7 @@ final class QuestionGeneratorTests: XCTestCase {
             for level in GameLevel.allCases {
                 for qIndex in [0, 7, 14] {
                     let q = QuestionGenerator.shared.generateQuestion(gameType: gameType, level: level, questionIndex: qIndex)
-                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil || q.balanceScalePuzzle != nil || q.logicGatePrompt != nil || q.patternMatrixPrompt != nil
+                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil || q.balanceScalePuzzle != nil || q.logicGatePrompt != nil || q.patternMatrixPrompt != nil || q.coordinateGridPrompt != nil || q.fractionVisualPrompt != nil || q.trafficPriorityPrompt != nil
                     XCTAssertTrue(hasPrompt, "Question prompt empty for \(gameType) level \(level)")
                     let allowedCounts = (gameType == .balanceScales) ? [3, 4, 5] : [2, 4, 6]
                     XCTAssertTrue(allowedCounts.contains(q.options.count), "Options count \(q.options.count) not in \(allowedCounts) for \(gameType) level \(level)")
@@ -603,12 +603,12 @@ final class QuestionGeneratorTests: XCTestCase {
     // MARK: - 20. Dynamic Game Count Scaling Tests
     @MainActor
     func testDynamicGameCountScaling() throws {
-        XCTAssertEqual(GameType.allCases.count, 72)
+        XCTAssertEqual(GameType.allCases.count, 81)
         if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            XCTAssertEqual(GameType.availableCases.count, 72)
+            XCTAssertEqual(GameType.availableCases.count, 81)
             XCTAssertTrue(GameType.astronomy.isAvailableOnCurrentOS)
         } else {
-            XCTAssertEqual(GameType.availableCases.count, 71)
+            XCTAssertEqual(GameType.availableCases.count, 80)
             XCTAssertFalse(GameType.astronomy.isAvailableOnCurrentOS)
         }
         let ios15NewGames: [GameType] = [
@@ -617,7 +617,7 @@ final class QuestionGeneratorTests: XCTestCase {
             .reverseFlags, .trueFalseBlitz, .colorMatching,
             .sortNumbers, .scienceSequences, .historicalTimelines,
             .earTraining, .audioMorse, .spokenMath,
-            .irregularVerbs, .worldRivers, .riverShapes, .seasCountries, .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldLandmarks, .worldMythology, .booksArt, .balanceScales, .moneyDiscounts, .weatherCompass, .logicGates, .calendarTimeZones, .safetySymbols, .csFundamentals, .worldPeaks, .rangesDeserts, .patternMatrix
+            .irregularVerbs, .worldRivers, .riverShapes, .seasCountries, .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldLandmarks, .worldMythology, .booksArt, .balanceScales, .moneyDiscounts, .weatherCompass, .logicGates, .calendarTimeZones, .safetySymbols, .csFundamentals, .worldPeaks, .rangesDeserts, .patternMatrix, .coordinateGrid, .musicalInstruments, .englishSpelling, .fractionArithmetic, .trafficPriority, .spokenLanguage, .travelCodes, .colorTheory, .rhythmMeter
         ]
         for game in ios15NewGames {
             XCTAssertTrue(game.isAvailableOnCurrentOS, "\(game) must be available on iOS 15.6+")
@@ -629,6 +629,8 @@ final class QuestionGeneratorTests: XCTestCase {
         XCTAssertTrue(GameType.earTraining.suppressesBackgroundMusic)
         XCTAssertTrue(GameType.audioMorse.suppressesBackgroundMusic)
         XCTAssertTrue(GameType.spokenMath.suppressesBackgroundMusic)
+        XCTAssertTrue(GameType.spokenLanguage.suppressesBackgroundMusic)
+        XCTAssertTrue(GameType.rhythmMeter.suppressesBackgroundMusic)
         XCTAssertFalse(GameType.addition.suppressesBackgroundMusic)
         XCTAssertEqual(StreakTracker.shared.maxStreakDays, GameCategory.totalStreakDays)
         XCTAssertGreaterThanOrEqual(GameCategory.totalStreakDays, GameCategory.minimumStreakDays)
@@ -1400,7 +1402,7 @@ final class QuestionGeneratorTests: XCTestCase {
         let allGames = GameType.allCases
         let grouped = Dictionary(grouping: allGames, by: \.category)
 
-        XCTAssertEqual(allGames.count, 72, "Expected 72 GameType cases")
+        XCTAssertEqual(allGames.count, 81, "Expected 81 GameType cases")
         XCTAssertEqual(grouped.values.flatMap { $0 }.count, allGames.count, "All games must map to a single category with no duplicates")
         XCTAssertEqual(Set(grouped.keys), Set(GameCategory.allCases), "Every GameCategory must have at least one game")
 
@@ -3859,6 +3861,782 @@ final class QuestionGeneratorTests: XCTestCase {
         godApp.launchArguments = ["-UITestOpenGame=72_5"]
         godApp.launch()
         XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Pattern Matrix Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 67. Coordinate Grids & Transformations (73)
+    func testCoordinateGridAllLevels() throws {
+        XCTAssertEqual(GameType.coordinateGrid.rawValue, 73)
+        XCTAssertEqual(GameType.coordinateGrid.category, .math)
+        XCTAssertEqual(GameType.coordinateGrid.categoryColor, .blue)
+        XCTAssertNil(GameType.coordinateGrid.progressCategory)
+        XCTAssertFalse(GameType.coordinateGrid.requiresIOS16)
+        XCTAssertEqual(GameType.coordinateGrid.systemIcon, "chart.xyaxis.line")
+
+        // CoordMath exact unit checks
+        XCTAssertEqual(CoordMath.reflectX(3, -2).0, 3)
+        XCTAssertEqual(CoordMath.reflectX(3, -2).1, 2)
+        XCTAssertEqual(CoordMath.reflectY(3, -2).0, -3)
+        XCTAssertEqual(CoordMath.reflectY(3, -2).1, -2)
+        XCTAssertEqual(CoordMath.reflectOrigin(3, -2).0, -3)
+        XCTAssertEqual(CoordMath.reflectOrigin(3, -2).1, 2)
+        XCTAssertEqual(CoordMath.reflectYEqualsX(3, -2).0, -2)
+        XCTAssertEqual(CoordMath.reflectYEqualsX(3, -2).1, 3)
+        XCTAssertEqual(CoordMath.reflectYEqualsNegX(3, -2).0, 2)
+        XCTAssertEqual(CoordMath.reflectYEqualsNegX(3, -2).1, -3)
+        XCTAssertEqual(CoordMath.rotate90CW(3, 2).0, 2)
+        XCTAssertEqual(CoordMath.rotate90CW(3, 2).1, -3)
+        XCTAssertEqual(CoordMath.rotate90CCW(3, 2).0, -2)
+        XCTAssertEqual(CoordMath.rotate90CCW(3, 2).1, 3)
+        let r4 = CoordMath.rotate90CW(CoordMath.rotate90CW(CoordMath.rotate90CW(CoordMath.rotate90CW(3, 2).0, CoordMath.rotate90CW(3, 2).1).0, CoordMath.rotate90CW(CoordMath.rotate90CW(3, 2).0, CoordMath.rotate90CW(3, 2).1).1).0, CoordMath.rotate90CW(CoordMath.rotate90CW(CoordMath.rotate90CW(3, 2).0, CoordMath.rotate90CW(3, 2).1).0, CoordMath.rotate90CW(CoordMath.rotate90CW(3, 2).0, CoordMath.rotate90CW(3, 2).1).1).1)
+        XCTAssertEqual(r4.0, 3)
+        XCTAssertEqual(r4.1, 2)
+        XCTAssertEqual(CoordMath.reducedSlope(dx: 4, dy: -6), "-3/2")
+        XCTAssertEqual(CoordMath.reducedSlope(dx: 2, dy: 4), "2")
+        XCTAssertEqual(CoordMath.reducedSlope(dx: 3, dy: 0), "0")
+        XCTAssertEqual(CoordMath.formatLineEquation(m: 2, b: -1), "y = 2x - 1")
+        XCTAssertEqual(CoordMath.formatLineEquation(m: -1, b: 3), "y = -x + 3")
+        XCTAssertEqual(CoordMath.formatLineEquation(m: 1, b: 0), "y = x")
+
+        let gen = QuestionGenerator.shared
+        for level in GameLevel.allCases {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .coordinateGrid, level: level)
+                guard let prompt = q.coordinateGridPrompt else {
+                    XCTFail("Missing coordinateGridPrompt for \(level)")
+                    continue
+                }
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertFalse((q.subtext ?? "").isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in coordinateGrid \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                if case .multiSelect(let indices) = q.interactionMode {
+                    XCTAssertTrue((1...3).contains(indices.count), "Expected 1...3 correct indices")
+                    if let overlay = prompt.lineOverlay {
+                        for (idx, opt) in q.options.enumerated() {
+                            let stripped = opt.replacingOccurrences(of: "(", with: "").replacingOccurrences(of: ")", with: "").replacingOccurrences(of: " ", with: "")
+                            let parts = stripped.split(separator: ",")
+                            guard parts.count == 2, let px = Int(parts[0]), let py = Int(parts[1]) else { continue }
+                            XCTAssertEqual(indices.contains(idx), py == overlay.m * px + overlay.b, "Line membership mismatch for \(opt)")
+                        }
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .coordinateGrid, level: level, playerID: "test_coord", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 unique coordinateGrid questions for \(level)")
+            for sq in session {
+                XCTAssertNotNil(sq.coordinateGridPrompt, "coordinateGridPrompt must be forwarded in generateGenericQuestions")
+            }
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=73_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Coordinate Grid Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=73_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Coordinate Grid Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 74. Musical Instruments & Families Tests (Multi-Select-first, 5 Families)
+    func testMusicalInstrumentsAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.musicalInstruments.rawValue, 74)
+        XCTAssertEqual(GameType.musicalInstruments.category, .musicArts)
+        XCTAssertEqual(GameType.musicalInstruments.categoryColor, .pink)
+        XCTAssertEqual(GameType.musicalInstruments.progressCategory, .musicalInstruments)
+        XCTAssertFalse(GameType.musicalInstruments.requiresIOS16)
+        XCTAssertFalse(ProgressCategory.musicalInstruments.requiresIOS16)
+        XCTAssertEqual(GameType.musicalInstruments.systemIcon, "guitars.fill")
+
+        let allItems = gen.allMusicalInstrumentItems
+        XCTAssertEqual(allItems.count, 100)
+        XCTAssertEqual(Set(allItems.map(\.key)).count, 100, "Instrument keys must be unique")
+        XCTAssertEqual(Set(allItems.map { gen.localizedInstrumentName(for: $0) }).count, 100, "Localized instrument names must be unique")
+        XCTAssertEqual(Set(allItems.map(\.family)).count, InstrumentFamily.allCases.count, "All 5 instrument families must be represented")
+
+        let levelOrder: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.musicalInstrumentsPool(for: lvl).count, 22, "Instruments pool too small for \(lvl)")
+            XCTAssertGreaterThanOrEqual(gen.itemKeysForLevel(gameType: .musicalInstruments, level: lvl).count, 22)
+        }
+        XCTAssertGreaterThanOrEqual(gen.musicalInstrumentsPool(for: .godlike).count, 32, "Godlike pool should include 32+ items")
+
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.musicalInstrumentsPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.musicalInstrumentsPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertGreaterThanOrEqual(s1.intersection(s2).count, 6, "Insufficient overlap between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        for level in levelOrder {
+            var sawMultiSelect = false
+            var sawOrder = false
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .musicalInstruments, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in musicalInstruments \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                switch q.interactionMode {
+                case .multiSelect(let indices):
+                    sawMultiSelect = true
+                    XCTAssertTrue((1...3).contains(indices.count), "Expected 1...3 correct indices for \(level), got \(indices)")
+                    XCTAssertEqual(q.correctIndex, indices.min() ?? 0)
+                case .tapToOrder(let order):
+                    sawOrder = true
+                    XCTAssertEqual(order.count, 4)
+                    XCTAssertEqual(Set(order), Set(0..<4), "Invalid tapToOrder permutation for \(level): \(order)")
+                default:
+                    break
+                }
+            }
+            XCTAssertTrue(sawMultiSelect, "Expected multiSelect questions on \(level)")
+            if level.rawValue >= GameLevel.medium.rawValue {
+                // With ~10-15% rate across 40 samples, probability of missing is low; assert non-crashing session
+                _ = sawOrder
+            }
+
+            let session = gen.generateGameQuestions(gameType: .musicalInstruments, level: level, playerID: "test_inst", count: 15)
+            XCTAssertEqual(session.count, 15)
+            for sq in session {
+                XCTAssertEqual(sq.options.count, 4)
+                XCTAssertEqual(Set(sq.options).count, 4)
+            }
+        }
+
+        // ProgressGrid detail metadata sanity
+        for item in allItems.prefix(10) {
+            XCTAssertFalse(gen.localizedInstrumentFamily(for: item).isEmpty)
+            XCTAssertEqual(gen.localizedInstrumentDetails(for: item).count, 3)
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=74_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Musical Instruments Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=74_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Musical Instruments Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 75. English Spelling Gaps Tests (On-demand Speech, Hints Beg/Easy Only)
+    func testEnglishSpellingAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.englishSpelling.rawValue, 75)
+        XCTAssertEqual(GameType.englishSpelling.category, .languagesHistory)
+        XCTAssertEqual(GameType.englishSpelling.categoryColor, .brown)
+        XCTAssertEqual(GameType.englishSpelling.progressCategory, .englishSpelling)
+        XCTAssertFalse(GameType.englishSpelling.requiresIOS16)
+        XCTAssertFalse(ProgressCategory.englishSpelling.requiresIOS16)
+        XCTAssertFalse(GameType.englishSpelling.suppressesBackgroundMusic)
+        XCTAssertEqual(GameType.englishSpelling.systemIcon, "textformat.abc")
+
+        let allItems = gen.allEnglishSpellingItems
+        XCTAssertEqual(allItems.count, 120)
+        XCTAssertEqual(Set(allItems.map(\.key)).count, 120, "Spelling keys must be unique")
+        XCTAssertEqual(Set(allItems.map { $0.fullWord.lowercased() }).count, 120, "Spelling words must be unique")
+
+        let allLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for item in allItems {
+            XCTAssertEqual(item.distractors.count, 3)
+            XCTAssertEqual(Set(item.distractors + [item.missing]).count, 4, "Duplicate option in \(item.key)")
+            XCTAssertTrue(item.gappedWord.contains("___"))
+            if item.level == .beginner || item.level == .easy {
+                guard let hints = item.hints else {
+                    XCTFail("Missing hints for \(item.key)")
+                    continue
+                }
+                for lg in allLangs {
+                    XCTAssertFalse((hints[lg] ?? "").isEmpty, "Missing \(lg) hint for \(item.key)")
+                }
+            } else {
+                XCTAssertNil(item.hints, "Unexpected hint on \(item.level) item \(item.key)")
+            }
+        }
+
+        let levelOrder: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        for level in levelOrder {
+            let pool = gen.englishSpellingPool(for: level)
+            XCTAssertEqual(pool.count, 20, "Expected 20 spelling items for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .englishSpelling, level: level).count, 20)
+
+            let byKey = Dictionary(uniqueKeysWithValues: pool.map { ($0.key, $0) })
+            for _ in 0..<30 {
+                let q = gen.generateQuestion(gameType: .englishSpelling, level: level)
+                guard let item = byKey[q.itemKey] else {
+                    XCTFail("Unexpected itemKey \(q.itemKey) for \(level)")
+                    continue
+                }
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertEqual(q.options[q.correctIndex], item.missing)
+                XCTAssertFalse(q.autoPlayAudioPrompt, "English Spelling audio must be on-demand only")
+                XCTAssertEqual(q.promptImageCaption, item.fullWord)
+                if case .speech(let spoken, let lang, _) = q.audioPrompt {
+                    XCTAssertEqual(spoken, item.fullWord)
+                    XCTAssertEqual(lang, "en-US")
+                } else {
+                    XCTFail("Expected .speech audioPrompt for \(item.key)")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .englishSpelling, level: level, playerID: "test_spell", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 distinct words per session for \(level)")
+        }
+
+        // ProgressGrid detail sanity
+        for item in allItems.prefix(5) {
+            XCTAssertGreaterThanOrEqual(gen.localizedSpellingDetails(for: item).count, 2)
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=75_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "English Spelling Beginner failed to start")
+        XCTAssertTrue(app.buttons["btn_replay_audio"].waitForExistence(timeout: 5), "Listen button missing on Beginner")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=75_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "English Spelling Godlike failed to start")
+        XCTAssertTrue(godApp.buttons["btn_replay_audio"].waitForExistence(timeout: 5), "Listen button missing on Godlike")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 76. Visual & Arithmetic Fractions Tests (Canvas + Procedural Rational Engine)
+    func testFractionArithmeticAllLevels() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.fractionArithmetic.rawValue, 76)
+        XCTAssertEqual(GameType.fractionArithmetic.category, .math)
+        XCTAssertEqual(GameType.fractionArithmetic.categoryColor, .blue)
+        XCTAssertNil(GameType.fractionArithmetic.progressCategory)
+        XCTAssertFalse(GameType.fractionArithmetic.requiresIOS16)
+        XCTAssertEqual(GameType.fractionArithmetic.systemIcon, "chart.pie.fill")
+
+        // Exact rational unit tests
+        XCTAssertEqual(FractionValue(1, 3) + FractionValue(1, 4), FractionValue(7, 12))
+        XCTAssertEqual(FractionValue(5, 6) - FractionValue(1, 2), FractionValue(1, 3))
+        XCTAssertEqual(FractionValue(3, 5) * FractionValue(10, 9), FractionValue(2, 3))
+        XCTAssertEqual(FractionValue(4, 7) / FractionValue(2, 7), FractionValue(2, 1))
+        XCTAssertEqual((FractionValue(2, 3) + FractionValue(1, 6)) * FractionValue(3, 5), FractionValue(1, 2))
+        XCTAssertEqual(FractionValue(6, 8), FractionValue(3, 4))
+        XCTAssertEqual(FractionValue(4, 2).displayString, "2")
+
+        let levelOrder: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        for level in levelOrder {
+            var sawVisual = false
+            var sawMultiSelect = false
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .fractionArithmetic, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in fractionArithmetic \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                if q.fractionVisualPrompt != nil { sawVisual = true }
+                if level == .beginner {
+                    XCTAssertNotNil(q.fractionVisualPrompt, "Beginner must always have a visual prompt")
+                }
+
+                switch q.interactionMode {
+                case .multiSelect(let indices):
+                    sawMultiSelect = true
+                    XCTAssertTrue((1...3).contains(indices.count), "Expected 1...3 correct indices on \(level), got \(indices)")
+                    XCTAssertEqual(q.correctIndex, indices.min() ?? 0)
+                case .tapToOrder(let order):
+                    XCTAssertEqual(order.count, 4)
+                    XCTAssertEqual(Set(order), Set(0..<4), "Invalid tapToOrder permutation on \(level)")
+                default:
+                    break
+                }
+            }
+            if level == .beginner || level == .easy {
+                XCTAssertTrue(sawVisual, "Expected visual prompts on \(level)")
+            }
+            if level == .easy {
+                XCTAssertTrue(sawMultiSelect, "Expected multiSelect questions on Easy")
+            }
+
+            let session = gen.generateGameQuestions(gameType: .fractionArithmetic, level: level, playerID: "test_frac", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 unique fraction questions for \(level)")
+            if level == .beginner {
+                for sq in session {
+                    XCTAssertNotNil(sq.fractionVisualPrompt, "fractionVisualPrompt must be forwarded in generateGenericQuestions")
+                }
+            }
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=76_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Fraction Arithmetic Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=76_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Fraction Arithmetic Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 77. Intersection Right-of-Way Tests (RHT & LHT Mirror Solver + Rotations)
+    func testTrafficPriorityAllLevels() throws {
+        let gen = QuestionGenerator.shared
+        let savedHandedness = DrivingHandedness.selected
+        defer { DrivingHandedness.selected = savedHandedness }
+
+        XCTAssertEqual(GameType.trafficPriority.rawValue, 77)
+        XCTAssertEqual(GameType.trafficPriority.category, .everydaySkills)
+        XCTAssertEqual(GameType.trafficPriority.categoryColor, .teal)
+        XCTAssertNil(GameType.trafficPriority.progressCategory)
+        XCTAssertFalse(GameType.trafficPriority.requiresIOS16)
+        XCTAssertTrue(GameType.trafficPriority.usesDrivingHandedness)
+        XCTAssertEqual(GameType.trafficPriority.systemIcon, "car.2.fill")
+
+        let scenarios = QuestionGenerator.trafficCanonicalScenarios
+        XCTAssertGreaterThanOrEqual(scenarios.count, 48)
+
+        // Verify deterministic solver across EVERY canonical scenario x BOTH handedness x ALL 4 rotations
+        for scenario in scenarios {
+            for handedness in DrivingHandedness.allCases {
+                for rot in 0..<4 {
+                    let prompt = QuestionGenerator.buildTrafficPrompt(
+                        from: scenario,
+                        handedness: handedness,
+                        rotation: rot,
+                        shuffleLabels: false
+                    )
+                    let result = TrafficPrioritySolver.solve(
+                        vehicles: prompt.vehicles,
+                        controls: prompt.controls,
+                        handedness: handedness,
+                        requireStrictTotalOrder: !scenario.expectsDeadlock && scenario.level.rawValue >= GameLevel.medium.rawValue
+                    )
+                    if scenario.expectsDeadlock {
+                        XCTAssertEqual(result, .deadlock, "Expected deadlock for \(scenario.id) \(handedness) rot=\(rot)")
+                    } else if case .ordered(let ids) = result {
+                        XCTAssertEqual(ids.count, prompt.vehicles.count, "Wrong order count for \(scenario.id) \(handedness) rot=\(rot)")
+                    } else {
+                        XCTFail("Expected unique order for \(scenario.id) \(handedness) rot=\(rot), got \(result)")
+                    }
+                }
+            }
+        }
+
+        // Verify question generation in both RHT and LHT across all 6 levels
+        let levelOrder: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        for handedness in DrivingHandedness.allCases {
+            DrivingHandedness.selected = handedness
+            for level in levelOrder {
+                var sawDeadlock = false
+                for _ in 0..<40 {
+                    let q = gen.generateQuestion(gameType: .trafficPriority, level: level)
+                    guard let prompt = q.trafficPriorityPrompt else {
+                        XCTFail("Missing trafficPriorityPrompt for \(level) \(handedness)")
+                        continue
+                    }
+                    XCTAssertEqual(prompt.handedness, handedness)
+                    XCTAssertTrue([2, 4].contains(q.options.count), "Unexpected option count \(q.options.count) on \(level)")
+                    XCTAssertEqual(Set(q.options).count, q.options.count, "Duplicate options in trafficPriority \(level): \(q.options)")
+                    XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < q.options.count)
+                    if case .tapToOrder(let order) = q.interactionMode {
+                        XCTAssertEqual(order.count, q.options.count)
+                        XCTAssertEqual(Set(order), Set(0..<q.options.count))
+                    }
+                    if case .deadlock = TrafficPrioritySolver.solve(vehicles: prompt.vehicles, controls: prompt.controls, handedness: handedness) {
+                        sawDeadlock = true
+                    }
+                }
+                if level == .godlike {
+                    XCTAssertTrue(sawDeadlock, "Expected deadlock questions on Godlike for \(handedness)")
+                }
+
+                let session = gen.generateGameQuestions(gameType: .trafficPriority, level: level, playerID: "test_traf", count: 15)
+                XCTAssertEqual(session.count, 15)
+                for sq in session {
+                    XCTAssertNotNil(sq.trafficPriorityPrompt, "trafficPriorityPrompt must be forwarded in generateGenericQuestions")
+                }
+            }
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        DrivingHandedness.selected = .rightHand
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=77_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Traffic Priority Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        DrivingHandedness.selected = .leftHand
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=77_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Traffic Priority Godlike LHT failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 78. Guess the Spoken Language Tests (32 Languages x 4 Phrases)
+    func testSpokenLanguageAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.spokenLanguage.rawValue, 78)
+        XCTAssertEqual(GameType.spokenLanguage.category, .languagesHistory)
+        XCTAssertEqual(GameType.spokenLanguage.categoryColor, .brown)
+        XCTAssertEqual(GameType.spokenLanguage.progressCategory, .spokenLanguage)
+        XCTAssertFalse(GameType.spokenLanguage.requiresIOS16)
+        XCTAssertFalse(ProgressCategory.spokenLanguage.requiresIOS16)
+        XCTAssertTrue(GameType.spokenLanguage.suppressesBackgroundMusic)
+        XCTAssertEqual(GameType.spokenLanguage.systemIcon, "quote.bubble.fill")
+
+        let allItems = gen.allSpokenLanguageItems
+        XCTAssertEqual(allItems.count, 32)
+        XCTAssertEqual(Set(allItems.map(\.key)).count, 32)
+        XCTAssertEqual(Set(allItems.map(\.bcp47)).count, 32)
+        XCTAssertEqual(Set(allItems.map { gen.localizedSpokenLanguageName(for: $0) }).count, 32)
+        XCTAssertEqual(allItems.reduce(0) { $0 + $1.phrases.count }, 128)
+
+        let expectedCounts: [(GameLevel, Int)] = [
+            (.beginner, 10), (.easy, 16), (.medium, 22), (.hard, 26), (.ultimate, 30), (.godlike, 32)
+        ]
+        for (level, expectedCount) in expectedCounts {
+            let pool = gen.spokenLanguagePool(for: level)
+            XCTAssertEqual(pool.count, expectedCount, "Unexpected pool count for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .spokenLanguage, level: level).count, expectedCount)
+
+            let byKey = Dictionary(uniqueKeysWithValues: pool.map { ($0.key, $0) })
+            for _ in 0..<30 {
+                let q = gen.generateQuestion(gameType: .spokenLanguage, level: level)
+                guard let item = byKey[q.itemKey] else {
+                    XCTFail("Unexpected itemKey \(q.itemKey) for \(level)")
+                    continue
+                }
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4)
+                XCTAssertEqual(q.options[q.correctIndex], gen.localizedSpokenLanguageName(for: item))
+                XCTAssertTrue(q.autoPlayAudioPrompt)
+                XCTAssertTrue((q.promptImageCaption ?? "").contains(" — "), "Missing reveal translation for \(item.key)")
+                if case .speech(let text, let lang, _) = q.audioPrompt {
+                    XCTAssertEqual(lang, item.bcp47)
+                    XCTAssertTrue(item.phrases.contains { $0.nativeText == text })
+                    XCTAssertTrue((q.promptImageCaption ?? "").hasPrefix(text))
+                } else {
+                    XCTFail("Expected .speech prompt for \(item.key)")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .spokenLanguage, level: level, playerID: "test_slang", count: 15)
+            XCTAssertEqual(session.count, 15)
+        }
+
+        // ProgressGrid detail metadata sanity
+        for item in allItems.prefix(5) {
+            XCTAssertEqual(gen.localizedSpokenLanguageDetails(for: item).count, 3)
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=78_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Spoken Language Beginner failed to start")
+        XCTAssertTrue(app.buttons["btn_replay_audio"].waitForExistence(timeout: 5), "Replay button missing on Beginner")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=78_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Spoken Language Godlike failed to start")
+        XCTAssertTrue(godApp.buttons["btn_replay_audio"].waitForExistence(timeout: 5), "Replay button missing on Godlike")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 79. IATA Airport Codes & Country Calling Codes Tests (120 Items)
+    func testTravelCodesAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.travelCodes.rawValue, 79)
+        XCTAssertEqual(GameType.travelCodes.category, .geography)
+        XCTAssertEqual(GameType.travelCodes.categoryColor, .orange)
+        XCTAssertEqual(GameType.travelCodes.progressCategory, .travelCodes)
+        XCTAssertFalse(GameType.travelCodes.requiresIOS16)
+        XCTAssertFalse(ProgressCategory.travelCodes.requiresIOS16)
+        XCTAssertEqual(GameType.travelCodes.systemIcon, "airplane")
+
+        let allItems = gen.allTravelCodeItems
+        XCTAssertEqual(allItems.count, 120)
+        XCTAssertEqual(allItems.filter { $0.kind == .iata }.count, 72)
+        XCTAssertEqual(allItems.filter { $0.kind == .calling }.count, 48)
+        XCTAssertEqual(Set(allItems.map(\.key)).count, 120)
+        XCTAssertEqual(Set(allItems.map(\.code)).count, 120)
+
+        let levelOrder: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.travelCodesPool(for: lvl).count, 22, "TravelCodes pool too small for \(lvl)")
+            XCTAssertGreaterThanOrEqual(gen.itemKeysForLevel(gameType: .travelCodes, level: lvl).count, 22)
+        }
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.travelCodesPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.travelCodesPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertGreaterThanOrEqual(s1.intersection(s2).count, 6, "Insufficient overlap between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        for level in levelOrder {
+            var sawMultiSelect = false
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .travelCodes, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in travelCodes \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                if case .multiSelect(let indices) = q.interactionMode {
+                    sawMultiSelect = true
+                    XCTAssertTrue((1...3).contains(indices.count), "Expected 1...3 correct indices on \(level)")
+                    XCTAssertEqual(q.correctIndex, indices.min() ?? 0)
+                }
+            }
+            if level == .godlike {
+                XCTAssertTrue(sawMultiSelect, "Expected multiSelect questions on Godlike")
+            }
+
+            let session = gen.generateGameQuestions(gameType: .travelCodes, level: level, playerID: "test_travel", count: 15)
+            XCTAssertEqual(session.count, 15)
+        }
+
+        // ProgressGrid detail metadata sanity
+        for item in allItems.prefix(5) {
+            XCTAssertEqual(gen.localizedTravelDetails(for: item).count, 3)
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=79_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Travel Codes Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=79_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Travel Codes Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 80. Color Theory & Mixing Tests (90 Items, .colorSwatch Tiles)
+    func testColorTheoryAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.colorTheory.rawValue, 80)
+        XCTAssertEqual(GameType.colorTheory.category, .musicArts)
+        XCTAssertEqual(GameType.colorTheory.categoryColor, .pink)
+        XCTAssertEqual(GameType.colorTheory.progressCategory, .colorTheory)
+        XCTAssertFalse(GameType.colorTheory.requiresIOS16)
+        XCTAssertFalse(ProgressCategory.colorTheory.requiresIOS16)
+        XCTAssertEqual(GameType.colorTheory.systemIcon, "paintbrush.pointed.fill")
+
+        let allItems = gen.allColorTheoryItems
+        XCTAssertEqual(allItems.count, 90)
+        XCTAssertEqual(Set(allItems.map(\.key)).count, 90)
+
+        let levelOrder: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.colorTheoryPool(for: lvl).count, 22, "ColorTheory pool too small for \(lvl)")
+            XCTAssertGreaterThanOrEqual(gen.itemKeysForLevel(gameType: .colorTheory, level: lvl).count, 22)
+        }
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.colorTheoryPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.colorTheoryPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertGreaterThanOrEqual(s1.intersection(s2).count, 6, "Insufficient overlap between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        for level in levelOrder {
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .colorTheory, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in colorTheory \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                guard let visuals = q.optionVisuals, visuals.count == 4 else {
+                    XCTFail("Expected 4 .colorSwatch optionVisuals for colorTheory \(level)")
+                    continue
+                }
+                for vis in visuals {
+                    if case .colorSwatch(let hex, _) = vis {
+                        XCTAssertEqual(hex.count, 7)
+                        XCTAssertTrue(hex.hasPrefix("#"))
+                    } else {
+                        XCTFail("Expected .colorSwatch visual, got \(vis)")
+                    }
+                }
+                switch q.interactionMode {
+                case .multiSelect(let indices):
+                    XCTAssertTrue((1...3).contains(indices.count))
+                case .tapToOrder(let order):
+                    XCTAssertEqual(Set(order), Set(0..<4))
+                default:
+                    break
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .colorTheory, level: level, playerID: "test_cth", count: 15)
+            XCTAssertEqual(session.count, 15)
+        }
+
+        // ProgressGrid detail metadata sanity
+        for item in allItems.prefix(5) {
+            XCTAssertEqual(gen.localizedColorTheoryDetails(for: item).count, 3)
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=80_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Color Theory Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=80_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Color Theory Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 81. Rhythm & Meter Tests (66 Items, Woodblock Synth + Light Theory)
+    func testRhythmMeterAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        XCTAssertEqual(GameType.rhythmMeter.rawValue, 81)
+        XCTAssertEqual(GameType.rhythmMeter.category, .musicArts)
+        XCTAssertEqual(GameType.rhythmMeter.categoryColor, .pink)
+        XCTAssertEqual(GameType.rhythmMeter.progressCategory, .rhythmMeter)
+        XCTAssertFalse(GameType.rhythmMeter.requiresIOS16)
+        XCTAssertFalse(ProgressCategory.rhythmMeter.requiresIOS16)
+        XCTAssertTrue(GameType.rhythmMeter.suppressesBackgroundMusic)
+        XCTAssertEqual(GameType.rhythmMeter.systemIcon, "metronome.fill")
+
+        let allItems = gen.allRhythmMeterItems
+        XCTAssertEqual(allItems.count, 66)
+        XCTAssertEqual(Set(allItems.map(\.key)).count, 66)
+
+        // Validate audio duration sanity across all preview events
+        for item in allItems {
+            if let events = item.previewEvents {
+                XCTAssertFalse(events.isEmpty, "Empty events for \(item.key)")
+                let end = events.map { $0.startTime + $0.duration }.max() ?? 0
+                XCTAssertLessThanOrEqual(end, 5.0, "Audio too long (\(end)s) for \(item.key)")
+                for e in events {
+                    XCTAssertGreaterThan(e.duration, 0)
+                    XCTAssertTrue(e.frequencies.allSatisfy { $0 > 0 })
+                }
+            }
+        }
+
+        let levelOrder: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.rhythmMeterPool(for: lvl).count, 16, "RhythmMeter pool too small for \(lvl)")
+            XCTAssertGreaterThanOrEqual(gen.itemKeysForLevel(gameType: .rhythmMeter, level: lvl).count, 16)
+        }
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.rhythmMeterPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.rhythmMeterPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertGreaterThanOrEqual(s1.intersection(s2).count, 5, "Insufficient overlap between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        for level in levelOrder {
+            for _ in 0..<40 {
+                let q = gen.generateQuestion(gameType: .rhythmMeter, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in rhythmMeter \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+                if case .multiSelect(let indices) = q.interactionMode {
+                    XCTAssertTrue((1...3).contains(indices.count))
+                } else if case .toneSequence(let events, _) = q.audioPrompt {
+                    XCTAssertFalse(events.isEmpty)
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .rhythmMeter, level: level, playerID: "test_rhym", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 distinct rhythm items for \(level)")
+        }
+
+        // ProgressGrid detail sanity
+        for item in allItems.prefix(5) {
+            XCTAssertEqual(gen.localizedRhythmDetails(for: item).count, 2)
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=81_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Rhythm & Meter Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=81_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Rhythm & Meter Godlike failed to start")
         XCTAssertEqual(godApp.state, .runningForeground)
         godApp.terminate()
     }

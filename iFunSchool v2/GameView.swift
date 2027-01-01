@@ -591,6 +591,33 @@ struct GameView: View {
                 } else if let patternPrompt = question.patternMatrixPrompt {
                     PatternMatrixPromptView(prompt: patternPrompt, isCompact: isCompactLandscape)
                         .padding(.vertical, isCompactLandscape ? 2 : 6)
+                } else if let coordPrompt = question.coordinateGridPrompt {
+                    CoordinateGridView(prompt: coordPrompt, isCompact: isCompactLandscape)
+                        .padding(.vertical, isCompactLandscape ? 2 : 6)
+                } else if let fracPrompt = question.fractionVisualPrompt {
+                    FractionVisualView(prompt: fracPrompt, isCompact: isCompactLandscape)
+                        .padding(.vertical, isCompactLandscape ? 2 : 6)
+                } else if let trafficPrompt = question.trafficPriorityPrompt {
+                    VStack(spacing: isCompactLandscape ? 4 : 8) {
+                        Text(question.text)
+                            .font(.system(size: isCompactLandscape ? 16 : 20, weight: .bold, design: .rounded))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                            .foregroundColor(.primary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 8)
+                        IntersectionTrafficView(prompt: trafficPrompt, isCompact: isCompactLandscape)
+                        if viewModel.isFeedbackShowing, let rule = question.promptImageCaption, !rule.isEmpty {
+                            Text(rule)
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(.primary)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Color.teal.opacity(0.18))
+                                .cornerRadius(8)
+                        }
+                    }
+                    .padding(.vertical, isCompactLandscape ? 2 : 6)
                 } else if let symbolName = question.promptSymbolName {
                     // SF Symbol Visual Prompt
                     VStack(spacing: isCompactLandscape ? 6 : 12) {
@@ -697,68 +724,104 @@ struct GameView: View {
         let iconName: String = {
             if isMuted { return "speaker.slash.fill" }
             if isPlaying { return "waveform" }
-            return "play.circle.fill"
+            return question.autoPlayAudioPrompt ? "play.circle.fill" : "speaker.wave.2.fill"
         }()
         let accentColor: Color = isMuted ? .orange : (isPlaying ? .indigo : .blue)
         let statusText: String = {
             if isMuted { return NSLocalizedString("audio_muted_tap_enable", comment: "Sound muted - tap to unmute & play") }
             if isPlaying { return NSLocalizedString("audio_listening", comment: "Listening...") }
+            if !question.autoPlayAudioPrompt {
+                return NSLocalizedString("spelling_listen_button", comment: "Listen")
+            }
             return NSLocalizedString("audio_replay", comment: "Play / Replay Audio")
         }()
 
         VStack(spacing: isCompactLandscape ? 8 : 12) {
             if !question.text.isEmpty {
                 Text(question.text)
-                    .font(.system(size: isCompactLandscape ? 20 : 24, weight: .bold, design: .rounded))
+                    .font(.system(size: question.autoPlayAudioPrompt ? (isCompactLandscape ? 20 : 24) : questionTextMaxSize, weight: .bold, design: .rounded))
                     .lineLimit(2)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(question.autoPlayAudioPrompt ? 0.5 : 0.35)
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 8)
             }
 
-            Button(action: {
-                viewModel.replayAudioPrompt()
-            }) {
-                HStack(spacing: 12) {
-                    Image(systemName: iconName)
-                        .font(.system(size: isCompactLandscape ? 24 : 30, weight: .bold))
-                        .foregroundColor(accentColor)
-                        .scaleEffect(isPlaying ? 1.08 : 1.0)
-                        .animation(
-                            isPlaying ? .easeInOut(duration: 0.45).repeatForever(autoreverses: true) : .default,
-                            value: isPlaying
-                        )
-
-                    VStack(alignment: .leading, spacing: 2) {
+            if !question.autoPlayAudioPrompt {
+                Button(action: {
+                    viewModel.replayAudioPrompt()
+                }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: iconName)
+                            .font(.system(size: isCompactLandscape ? 16 : 18, weight: .bold))
+                            .foregroundColor(accentColor)
+                            .scaleEffect(isPlaying ? 1.08 : 1.0)
+                            .animation(
+                                isPlaying ? .easeInOut(duration: 0.45).repeatForever(autoreverses: true) : .default,
+                                value: isPlaying
+                            )
                         Text(statusText)
                             .font(isCompactLandscape ? .subheadline.bold() : .headline.bold())
-                            .lineLimit(2)
+                            .lineLimit(1)
                             .minimumScaleFactor(0.75)
                             .foregroundColor(.primary)
-
-                        if viewModel.audioReplayCount > 0 && !isMuted {
-                            Text(String(format: NSLocalizedString("audio_replays_count", comment: "Replays: %d"), viewModel.audioReplayCount))
-                                .font(.caption2.weight(.medium))
-                                .foregroundColor(.secondary)
-                        }
                     }
-
-                    Spacer(minLength: 0)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, isCompactLandscape ? 8 : 10)
+                    .background(accentColor.opacity(0.12))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule()
+                            .stroke(accentColor.opacity(isPlaying ? 0.8 : 0.35), lineWidth: 1.5)
+                    )
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, isCompactLandscape ? 10 : 12)
-                .frame(maxWidth: 360)
-                .background(accentColor.opacity(0.12))
-                .cornerRadius(16)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(accentColor.opacity(isPlaying ? 0.8 : 0.35), lineWidth: 2)
-                )
+                .buttonStyle(FunActionButtonStyle(cornerRadius: 24, scaleOnFocus: true))
+                .accessibilityIdentifier("btn_replay_audio")
+                .disabled(viewModel.isFeedbackShowing)
+            } else {
+                Button(action: {
+                    viewModel.replayAudioPrompt()
+                }) {
+                    HStack(spacing: 12) {
+                        Image(systemName: iconName)
+                            .font(.system(size: isCompactLandscape ? 24 : 30, weight: .bold))
+                            .foregroundColor(accentColor)
+                            .scaleEffect(isPlaying ? 1.08 : 1.0)
+                            .animation(
+                                isPlaying ? .easeInOut(duration: 0.45).repeatForever(autoreverses: true) : .default,
+                                value: isPlaying
+                            )
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(statusText)
+                                .font(isCompactLandscape ? .subheadline.bold() : .headline.bold())
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.75)
+                                .foregroundColor(.primary)
+
+                            if viewModel.audioReplayCount > 0 && !isMuted {
+                                Text(String(format: NSLocalizedString("audio_replays_count", comment: "Replays: %d"), viewModel.audioReplayCount))
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, isCompactLandscape ? 10 : 12)
+                    .frame(maxWidth: 360)
+                    .background(accentColor.opacity(0.12))
+                    .cornerRadius(16)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(accentColor.opacity(isPlaying ? 0.8 : 0.35), lineWidth: 2)
+                    )
+                }
+                .buttonStyle(FunActionButtonStyle(cornerRadius: 16, scaleOnFocus: true))
+                .accessibilityIdentifier("btn_replay_audio")
+                .disabled(viewModel.isFeedbackShowing)
             }
-            .buttonStyle(FunActionButtonStyle(cornerRadius: 16, scaleOnFocus: true))
-            .accessibilityIdentifier("btn_replay_audio")
-            .disabled(viewModel.isFeedbackShowing)
 
             if viewModel.isFeedbackShowing, let reveal = question.promptImageCaption, !reveal.isEmpty {
                 Text(reveal)

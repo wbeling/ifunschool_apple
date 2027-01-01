@@ -1,26 +1,12 @@
-Back button on tvOS should present the same dialog as pressing the leave button in the corner (are you sure to leave?)
-
-New levels:
-geography - rivers and countries (some rivers go trhue many countrie, max. 3 major rivers)
-geography - sea and countries (what countries have access to the sea, for each sea we have a list, but we ask for 1-4 countries)
-
-Some games have to have some kind of random data, like we can always as about the same number and their order.
-English words for yong - like you see "apple" but instead of "pp" it is blank, you need to select  - is it 'p', 'pp' or somethign else? or maybe different one
-Order of movement of car on a intersection - it will require to draw intersection with cars and each will show where want's to go. Who will go first? Or select in order of their movement. (sometimes there is no good answer)
-Fractions
-
-New idea: weights. You see some weights with figures. You need to select which one is the heaviest (or oposite), based on logic of those weights.
-
-
 TODO:
-- allow reset one game's progress (like we want to play flags from beginning)
 
-- widget
+Allow reset one game's progress (like we want to play flags from beginning)
+Widget:
  - with streak (if we achieved it already, if not)
  - on the notifications
-
 Make app thinner - more resources downloaded on demand (we need <200MB binary for some reasons)
-
 Show wrong answers on the score screen - when tapped on the red rectangle show list of wrong answers, so we can review what we did wrong.
-
 New leadersboard per category and for fixed time: weekly board, monthly, yearly.
+Some games have to have some kind of random data, like we can always as about the same number and their order.
+TO_TEST: Back button on tvOS should present the same dialog as pressing the leave button in the corner (are you sure to leave?)
+Optional: Increase number of questions in some games.

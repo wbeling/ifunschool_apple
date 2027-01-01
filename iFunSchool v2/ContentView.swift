@@ -34,6 +34,7 @@ struct ContentView: View {
     @State private var selectedProgressFilter: ProgressFilter = .all
     @State private var activeGameItem: GameItem? = nil
     @State private var pendingSignGameItem: GameItem? = nil
+    @State private var pendingDrivingSideGameItem: GameItem? = nil
     @State private var scrollToGameId: String? = nil
     @State private var scrollToGameType: GameType? = nil
     @AppStorage(GameMenuDisplayMode.storageKey) private var displayMode: GameMenuDisplayMode = .grid
@@ -287,6 +288,27 @@ struct ContentView: View {
                 .frame(minWidth: 960, idealWidth: 1100, minHeight: 680, idealHeight: 740)
                 #endif
             }
+            .sheet(item: $pendingDrivingSideGameItem) { drivingGame in
+                DrivingSidePickerSheet(
+                    game: drivingGame,
+                    onStart: { _ in
+                        pendingDrivingSideGameItem = nil
+                        DispatchQueue.main.async {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                activeGameItem = drivingGame
+                            }
+                        }
+                    },
+                    onCancel: {
+                        pendingDrivingSideGameItem = nil
+                    }
+                )
+                #if os(macOS)
+                .frame(minWidth: 500, idealWidth: 540, minHeight: 440, idealHeight: 480)
+                #elseif os(tvOS)
+                .frame(minWidth: 960, idealWidth: 1100, minHeight: 660, idealHeight: 720)
+                #endif
+            }
     }
 
     @ViewBuilder
@@ -429,6 +451,8 @@ struct ContentView: View {
         if game.isUnlocked {
             if game.gameType.usesTrafficSigns {
                 pendingSignGameItem = game
+            } else if game.gameType.usesDrivingHandedness {
+                pendingDrivingSideGameItem = game
             } else {
                 withAnimation(.easeInOut(duration: 0.25)) {
                     activeGameItem = game

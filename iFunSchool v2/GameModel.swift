@@ -84,6 +84,73 @@ enum TrafficSignRegion: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+enum DrivingHandedness: String, CaseIterable, Identifiable, Codable {
+    case rightHand = "right"
+    case leftHand = "left"
+
+    var id: String { rawValue }
+
+    private static let defaultsKey = "selectedDrivingHandedness"
+    private static let leftHandRegions: Set<String> = [
+        "GB", "IE", "AU", "NZ", "JP", "IN", "ZA", "SG", "MY", "TH", "HK",
+        "CY", "MT", "PK", "BD", "LK", "KE", "JM", "BB", "BS", "GY", "SR"
+    ]
+
+    static var defaultHandedness: DrivingHandedness {
+        let code: String?
+        if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
+            code = Locale.current.region?.identifier.uppercased()
+        } else {
+            code = Locale.current.regionCode?.uppercased()
+        }
+        if let code, leftHandRegions.contains(code) {
+            return .leftHand
+        }
+        return .rightHand
+    }
+
+    static var selected: DrivingHandedness {
+        get {
+            if let raw = UserDefaults.standard.string(forKey: defaultsKey),
+               let value = DrivingHandedness(rawValue: raw) {
+                return value
+            }
+            return defaultHandedness
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey)
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .rightHand: return NSLocalizedString("driving_side_right_title", comment: "Right-Hand Traffic")
+        case .leftHand: return NSLocalizedString("driving_side_left_title", comment: "Left-Hand Traffic")
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .rightHand: return NSLocalizedString("driving_side_right_subtitle", comment: "Drive on right · yield to right")
+        case .leftHand: return NSLocalizedString("driving_side_left_subtitle", comment: "Drive on left · yield to left")
+        }
+    }
+
+    var flagBadges: String {
+        switch self {
+        case .rightHand: return "🇪🇺 🇺🇸 🇵🇱 🇩🇪"
+        case .leftHand: return "🇬🇧 🇮🇪 🇦🇺 🇯🇵"
+        }
+    }
+
+    var shortBadge: String {
+        switch self {
+        case .rightHand: return "RHT"
+        case .leftHand: return "LHT"
+        }
+    }
+}
+
 enum ProgressCategory: String, CaseIterable, Identifiable {
     case addition = "Dodawanie"
     case subtraction = "Odejmowanie"
@@ -139,6 +206,12 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
     case csFundamentals = "Jednostki danych i podstawy IT"
     case worldPeaks = "Szczyty świata"
     case rangesDeserts = "Pasma górskie i pustynie"
+    case musicalInstruments = "Instrumenty muzyczne i rodziny"
+    case englishSpelling = "Pisownia angielska"
+    case spokenLanguage = "Rozpoznawanie języków"
+    case travelCodes = "Kody lotnisk IATA i kierunkowe"
+    case colorTheory = "Teoria i mieszanie kolorów"
+    case rhythmMeter = "Rytm i metrum"
 
     var id: String { rawValue }
 
@@ -216,6 +289,12 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
         case .csFundamentals: return NSLocalizedString("progress_cat_cs_fundamentals", comment: "Data Units & CS")
         case .worldPeaks: return NSLocalizedString("progress_cat_world_peaks", comment: "World Peaks")
         case .rangesDeserts: return NSLocalizedString("progress_cat_ranges_deserts", comment: "Ranges & Deserts")
+        case .musicalInstruments: return NSLocalizedString("progress_cat_musical_instruments", comment: "Musical Instruments")
+        case .englishSpelling: return NSLocalizedString("progress_cat_english_spelling", comment: "English Spelling")
+        case .spokenLanguage: return NSLocalizedString("progress_cat_spoken_language", comment: "Spoken Languages")
+        case .travelCodes: return NSLocalizedString("progress_cat_travel_codes", comment: "Airport & Calling Codes")
+        case .colorTheory: return NSLocalizedString("progress_cat_color_theory", comment: "Color Theory & Mixing")
+        case .rhythmMeter: return NSLocalizedString("progress_cat_rhythm_meter", comment: "Rhythm & Meter")
         }
     }
 }
@@ -478,6 +557,15 @@ enum GameType: Int, CaseIterable, Identifiable {
     case worldPeaks = 70
     case rangesDeserts = 71
     case patternMatrix = 72
+    case coordinateGrid = 73
+    case musicalInstruments = 74
+    case englishSpelling = 75
+    case fractionArithmetic = 76
+    case trafficPriority = 77
+    case spokenLanguage = 78
+    case travelCodes = 79
+    case colorTheory = 80
+    case rhythmMeter = 81
 
     var id: Int { rawValue }
 
@@ -487,7 +575,7 @@ enum GameType: Int, CaseIterable, Identifiable {
 
     var suppressesBackgroundMusic: Bool {
         switch self {
-        case .earTraining, .audioMorse, .spokenMath:
+        case .earTraining, .audioMorse, .spokenMath, .spokenLanguage, .rhythmMeter:
             return true
         default:
             return false
@@ -594,6 +682,15 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .worldPeaks: return NSLocalizedString("game_world_peaks", comment: "World Peaks & Summits")
         case .rangesDeserts: return NSLocalizedString("game_ranges_deserts", comment: "Mountain Ranges & Deserts")
         case .patternMatrix: return NSLocalizedString("game_pattern_matrix", comment: "Pattern & Matrix Reasoning")
+        case .coordinateGrid: return NSLocalizedString("game_coordinate_grid", comment: "Coordinate Grids")
+        case .musicalInstruments: return NSLocalizedString("game_musical_instruments", comment: "Musical Instruments & Families")
+        case .englishSpelling: return NSLocalizedString("game_english_spelling", comment: "English Spelling Gaps")
+        case .fractionArithmetic: return NSLocalizedString("game_fraction_arithmetic", comment: "Visual & Arithmetic Fractions")
+        case .trafficPriority: return NSLocalizedString("game_traffic_priority", comment: "Intersection Right-of-Way")
+        case .spokenLanguage: return NSLocalizedString("game_spoken_language", comment: "Guess the Spoken Language")
+        case .travelCodes: return NSLocalizedString("game_travel_codes", comment: "IATA & Calling Codes")
+        case .colorTheory: return NSLocalizedString("game_color_theory", comment: "Color Theory & Mixing")
+        case .rhythmMeter: return NSLocalizedString("game_rhythm_meter", comment: "Rhythm & Meter")
         }
     }
 
@@ -675,16 +772,25 @@ enum GameType: Int, CaseIterable, Identifiable {
             return "globe.americas.fill"
         case .rangesDeserts: return "sun.dust.fill"
         case .patternMatrix: return "square.grid.3x3.fill"
+        case .coordinateGrid: return "chart.xyaxis.line"
+        case .musicalInstruments: return "guitars.fill"
+        case .englishSpelling: return "textformat.abc"
+        case .fractionArithmetic: return "chart.pie.fill"
+        case .trafficPriority: return "car.2.fill"
+        case .spokenLanguage: return "quote.bubble.fill"
+        case .travelCodes: return "airplane"
+        case .colorTheory: return "paintbrush.pointed.fill"
+        case .rhythmMeter: return "metronome.fill"
         }
     }
 
     var category: GameCategory {
         switch self {
-        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry, .primeSieve, .sortNumbers:
+        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry, .primeSieve, .sortNumbers, .coordinateGrid, .fractionArithmetic:
             return .math
         case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence, .spokenMath, .trueFalseBlitz, .patternMatrix:
             return .memory
-        case .flags, .reverseFlags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .worldRivers, .riverShapes, .seasCountries, .worldLandmarks, .worldPeaks, .rangesDeserts:
+        case .flags, .reverseFlags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .worldRivers, .riverShapes, .seasCountries, .worldLandmarks, .worldPeaks, .rangesDeserts, .travelCodes:
             return .geography
         case .chemSymbols, .chemNames, .chemCompounds, .elementFamilies, .unitConversions, .physicsFormulas, .astronomy, .scienceSequences:
             return .science
@@ -692,11 +798,11 @@ enum GameType: Int, CaseIterable, Identifiable {
             return .biology
         case .binaryNumbers, .greekAlphabet, .audioMorse, .balanceScales, .logicGates, .csFundamentals:
             return .computing
-        case .musicNotation, .earTraining, .colorMatching, .booksArt:
+        case .musicNotation, .earTraining, .colorMatching, .booksArt, .musicalInstruments, .colorTheory, .rhythmMeter:
             return .musicArts
-        case .irregularVerbs, .historicalTimelines, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldMythology:
+        case .irregularVerbs, .historicalTimelines, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldMythology, .englishSpelling, .spokenLanguage:
             return .languagesHistory
-        case .analogClock, .trafficSigns, .moneyDiscounts, .weatherCompass, .calendarTimeZones, .safetySymbols:
+        case .analogClock, .trafficSigns, .moneyDiscounts, .weatherCompass, .calendarTimeZones, .safetySymbols, .trafficPriority:
             return .everydaySkills
         }
     }
@@ -707,6 +813,10 @@ enum GameType: Int, CaseIterable, Identifiable {
 
     var usesTrafficSigns: Bool {
         self == .trafficSigns
+    }
+
+    var usesDrivingHandedness: Bool {
+        self == .trafficPriority
     }
 
     var progressCategory: ProgressCategory? {
@@ -766,6 +876,12 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .csFundamentals: return .csFundamentals
         case .worldPeaks: return .worldPeaks
         case .rangesDeserts: return .rangesDeserts
+        case .musicalInstruments: return .musicalInstruments
+        case .englishSpelling: return .englishSpelling
+        case .spokenLanguage: return .spokenLanguage
+        case .travelCodes: return .travelCodes
+        case .colorTheory: return .colorTheory
+        case .rhythmMeter: return .rhythmMeter
         default: return nil
         }
     }

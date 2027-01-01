@@ -342,6 +342,12 @@ struct ProgressGridView: View {
             }
             return "globe.americas.fill"
         case .rangesDeserts: return "sun.dust.fill"
+        case .musicalInstruments: return "guitars.fill"
+        case .englishSpelling: return "textformat.abc"
+        case .spokenLanguage: return "quote.bubble.fill"
+        case .travelCodes: return "airplane"
+        case .colorTheory: return "paintbrush.pointed.fill"
+        case .rhythmMeter: return "metronome.fill"
         }
     }
 
@@ -1058,6 +1064,90 @@ struct ProgressGridView: View {
                     hideEqualsPrefix: true,
                     detailItems: generator.localizedRangeDesertDetails(for: item),
                     detailSubtitle: generator.localizedLandformKind(item.kind)
+                )
+            }
+        } else if selectedCategory == .musicalInstruments {
+            return generator.allMusicalInstrumentItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedInstrumentName(for: item),
+                    resultStr: generator.localizedInstrumentFamily(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedInstrumentDetails(for: item),
+                    detailSubtitle: generator.localizedInstrumentFamily(for: item)
+                )
+            }
+        } else if selectedCategory == .englishSpelling {
+            return generator.allEnglishSpellingItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.fullWord,
+                    resultStr: item.gappedWord,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    audioPrompt: .speech(text: item.fullWord, languageCode: "en-US", rate: 0.44),
+                    detailItems: generator.localizedSpellingDetails(for: item),
+                    detailSubtitle: generator.localizedSpellingPattern(item.pattern)
+                )
+            }
+        } else if selectedCategory == .spokenLanguage {
+            return generator.allSpokenLanguageItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let greeting = item.phrases.first?.nativeText ?? ""
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedSpokenLanguageName(for: item),
+                    resultStr: greeting,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    audioPrompt: .speech(text: greeting, languageCode: item.bcp47, rate: 0.46),
+                    detailItems: generator.localizedSpokenLanguageDetails(for: item),
+                    detailSubtitle: generator.localizedSpokenLanguageFamily(item.family)
+                )
+            }
+        } else if selectedCategory == .travelCodes {
+            return generator.allTravelCodeItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.isolatedCode,
+                    resultStr: generator.localizedTravelPlace(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedTravelDetails(for: item),
+                    detailSubtitle: generator.localizedTravelKind(item.kind)
+                )
+            }
+        } else if selectedCategory == .colorTheory {
+            return generator.allColorTheoryItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedColorTheoryTitle(for: item),
+                    resultStr: generator.localizedColorTheoryAnswer(for: item),
+                    status: status,
+                    swatchHex: item.swatchHex,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedColorTheoryDetails(for: item),
+                    detailSubtitle: generator.localizedColorTheoryTopic(item.topic)
+                )
+            }
+        } else if selectedCategory == .rhythmMeter {
+            return generator.allRhythmMeterItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let audio: AudioPrompt? = item.previewEvents.map { .toneSequence(events: $0, visualHint: item.badge) }
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.badge,
+                    resultStr: generator.localizedRhythmSummary(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    audioPrompt: audio,
+                    detailItems: generator.localizedRhythmDetails(for: item),
+                    detailSubtitle: generator.localizedRhythmTopic(item.topic)
                 )
             }
         }

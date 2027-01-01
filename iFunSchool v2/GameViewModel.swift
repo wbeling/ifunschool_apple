@@ -177,7 +177,7 @@ class GameViewModel: ObservableObject {
             startMemoryStepsPhase(stepsCount: steps.count)
         } else if let gridItems = question.memoryGridItems, !gridItems.isEmpty, let previewSecs = question.memoryPreviewSeconds {
             startMemoryGridPhase(seconds: previewSecs)
-        } else if let audioPrompt = question.audioPrompt {
+        } else if let audioPrompt = question.audioPrompt, question.autoPlayAudioPrompt {
             isMemoryPhase = false
             startInitialAudioCoordination(prompt: audioPrompt, questionID: question.id)
         } else {

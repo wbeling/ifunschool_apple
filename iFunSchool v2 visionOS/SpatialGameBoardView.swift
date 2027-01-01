@@ -208,6 +208,20 @@ struct SpatialGameBoardView: View {
                 } else if let patternPrompt = question.patternMatrixPrompt {
                     PatternMatrixPromptView(prompt: patternPrompt, isCompact: false, isSpatial: true)
                         .padding(.horizontal, 12)
+                } else if let coordPrompt = question.coordinateGridPrompt {
+                    CoordinateGridView(prompt: coordPrompt, isCompact: false, isSpatial: true)
+                        .padding(.horizontal, 12)
+                } else if let fracPrompt = question.fractionVisualPrompt {
+                    FractionVisualView(prompt: fracPrompt, isCompact: false, isSpatial: true)
+                        .padding(.horizontal, 12)
+                } else if let trafficPrompt = question.trafficPriorityPrompt {
+                    VStack(spacing: 10) {
+                        Text(question.text)
+                            .font(.title2.bold())
+                            .multilineTextAlignment(.center)
+                        IntersectionTrafficView(prompt: trafficPrompt, isCompact: false, isSpatial: true)
+                    }
+                    .padding(.horizontal, 12)
                 } else if let symbolName = question.promptSymbolName {
                     symbolPrompt(question: question, symbolName: symbolName)
                 } else if question.audioPrompt != nil {

@@ -25,6 +25,7 @@ enum SynthWaveform: Equatable {
     case piano
     case triangle
     case square
+    case woodblock
 }
 
 struct AudioToneEvent: Equatable {
@@ -103,10 +104,14 @@ struct Question {
     let interactionMode: QuestionInteractionMode
     let optionVisuals: [OptionVisual]?
     let audioPrompt: AudioPrompt?
+    let autoPlayAudioPrompt: Bool
     let balanceScalePuzzle: BalanceScalePuzzle?
     let compassPrompt: CompassPrompt?
     let logicGatePrompt: LogicGatePrompt?
     let patternMatrixPrompt: PatternMatrixPrompt?
+    let coordinateGridPrompt: CoordinateGridPrompt?
+    let fractionVisualPrompt: FractionVisualPrompt?
+    let trafficPriorityPrompt: TrafficPriorityPrompt?
 
     init(
         itemKey: String = "",
@@ -126,10 +131,14 @@ struct Question {
         interactionMode: QuestionInteractionMode = .singleChoice,
         optionVisuals: [OptionVisual]? = nil,
         audioPrompt: AudioPrompt? = nil,
+        autoPlayAudioPrompt: Bool = true,
         balanceScalePuzzle: BalanceScalePuzzle? = nil,
         compassPrompt: CompassPrompt? = nil,
         logicGatePrompt: LogicGatePrompt? = nil,
-        patternMatrixPrompt: PatternMatrixPrompt? = nil
+        patternMatrixPrompt: PatternMatrixPrompt? = nil,
+        coordinateGridPrompt: CoordinateGridPrompt? = nil,
+        fractionVisualPrompt: FractionVisualPrompt? = nil,
+        trafficPriorityPrompt: TrafficPriorityPrompt? = nil
     ) {
         self.itemKey = itemKey
         self.text = text
@@ -148,10 +157,14 @@ struct Question {
         self.interactionMode = interactionMode
         self.optionVisuals = optionVisuals
         self.audioPrompt = audioPrompt
+        self.autoPlayAudioPrompt = autoPlayAudioPrompt
         self.balanceScalePuzzle = balanceScalePuzzle
         self.compassPrompt = compassPrompt
         self.logicGatePrompt = logicGatePrompt
         self.patternMatrixPrompt = patternMatrixPrompt
+        self.coordinateGridPrompt = coordinateGridPrompt
+        self.fractionVisualPrompt = fractionVisualPrompt
+        self.trafficPriorityPrompt = trafficPriorityPrompt
     }
 }
 
@@ -829,6 +842,24 @@ class QuestionGenerator {
             return generateRangesDeserts(level: level, maxTime: time)
         case .patternMatrix:
             return generatePatternMatrix(level: level, maxTime: time)
+        case .coordinateGrid:
+            return generateCoordinateGrid(level: level, maxTime: time)
+        case .musicalInstruments:
+            return generateMusicalInstruments(level: level, maxTime: time)
+        case .englishSpelling:
+            return generateEnglishSpelling(level: level, maxTime: time)
+        case .fractionArithmetic:
+            return generateFractionArithmetic(level: level, maxTime: time)
+        case .trafficPriority:
+            return generateTrafficPriority(level: level, maxTime: time)
+        case .spokenLanguage:
+            return generateSpokenLanguage(level: level, maxTime: time)
+        case .travelCodes:
+            return generateTravelCodes(level: level, maxTime: time)
+        case .colorTheory:
+            return generateColorTheory(level: level, maxTime: time)
+        case .rhythmMeter:
+            return generateRhythmMeter(level: level, maxTime: time)
         }
     }
 
@@ -3817,6 +3848,18 @@ class QuestionGenerator {
             return worldPeaksPool(for: level).map { $0.key }
         } else if gameType == .rangesDeserts {
             return rangesDesertsPool(for: level).map { $0.key }
+        } else if gameType == .musicalInstruments {
+            return musicalInstrumentsPool(for: level).map { $0.key }
+        } else if gameType == .englishSpelling {
+            return englishSpellingPool(for: level).map { $0.key }
+        } else if gameType == .spokenLanguage {
+            return spokenLanguagePool(for: level).map { $0.key }
+        } else if gameType == .travelCodes {
+            return travelCodesPool(for: level).map { $0.key }
+        } else if gameType == .colorTheory {
+            return colorTheoryPool(for: level).map { $0.key }
+        } else if gameType == .rhythmMeter {
+            return rhythmMeterPool(for: level).map { $0.key }
         }
         return []
     }
@@ -3996,6 +4039,23 @@ class QuestionGenerator {
         case .rangesDeserts:
             let selected = selectPrioritizedItems(rangesDesertsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeRangeDesertQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .musicalInstruments:
+            let selected = selectPrioritizedItems(musicalInstrumentsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeMusicalInstrumentQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .englishSpelling:
+            let selected = selectPrioritizedItems(englishSpellingPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeEnglishSpellingQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .spokenLanguage:
+            return generateSpokenLanguageQuestions(level: level, playerID: playerID, count: count, maxTime: maxTime)
+        case .travelCodes:
+            let selected = selectPrioritizedItems(travelCodesPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeTravelCodeQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .colorTheory:
+            let selected = selectPrioritizedItems(colorTheoryPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeColorTheoryQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .rhythmMeter:
+            let selected = selectPrioritizedItems(rhythmMeterPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeRhythmMeterQuestion(from: $0, level: level, maxTime: maxTime) }
         case .addition, .subtraction, .multiplication, .division:
             if level == .beginner || level == .easy {
                 return generateMathProgressQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
@@ -4318,7 +4378,13 @@ class QuestionGenerator {
                 signature = logicPrompt.signature
             } else if let patternPrompt = q.patternMatrixPrompt {
                 signature = patternPrompt.signature
-            } else if gameType == .moneyDiscounts || gameType == .calendarTimeZones {
+            } else if let coordPrompt = q.coordinateGridPrompt {
+                signature = "\(coordPrompt.signature)_\(q.options.sorted().joined(separator: "|"))"
+            } else if let fracPrompt = q.fractionVisualPrompt {
+                signature = "\(fracPrompt.signature)_\(q.text)_\(q.options.sorted().joined(separator: "|"))"
+            } else if let trafficPrompt = q.trafficPriorityPrompt {
+                signature = trafficPrompt.signature
+            } else if gameType == .moneyDiscounts || gameType == .calendarTimeZones || gameType == .fractionArithmetic {
                 signature = "\(q.text)_\(q.subtext ?? "")_\(q.options.sorted().joined(separator: "|"))"
             } else {
                 signature = q.text
@@ -4345,10 +4411,14 @@ class QuestionGenerator {
                     interactionMode: q.interactionMode,
                     optionVisuals: q.optionVisuals,
                     audioPrompt: q.audioPrompt,
+                    autoPlayAudioPrompt: q.autoPlayAudioPrompt,
                     balanceScalePuzzle: q.balanceScalePuzzle,
                     compassPrompt: q.compassPrompt,
                     logicGatePrompt: q.logicGatePrompt,
-                    patternMatrixPrompt: q.patternMatrixPrompt
+                    patternMatrixPrompt: q.patternMatrixPrompt,
+                    coordinateGridPrompt: q.coordinateGridPrompt,
+                fractionVisualPrompt: q.fractionVisualPrompt,
+                trafficPriorityPrompt: q.trafficPriorityPrompt
                 )
                 questions.append(questionWithKey)
             }
@@ -4376,10 +4446,14 @@ class QuestionGenerator {
                 interactionMode: q.interactionMode,
                 optionVisuals: q.optionVisuals,
                 audioPrompt: q.audioPrompt,
+                autoPlayAudioPrompt: q.autoPlayAudioPrompt,
                 balanceScalePuzzle: q.balanceScalePuzzle,
                 compassPrompt: q.compassPrompt,
                 logicGatePrompt: q.logicGatePrompt,
-                patternMatrixPrompt: q.patternMatrixPrompt
+                patternMatrixPrompt: q.patternMatrixPrompt,
+                coordinateGridPrompt: q.coordinateGridPrompt,
+                fractionVisualPrompt: q.fractionVisualPrompt,
+                trafficPriorityPrompt: q.trafficPriorityPrompt
             )
             questions.append(questionWithKey)
         }

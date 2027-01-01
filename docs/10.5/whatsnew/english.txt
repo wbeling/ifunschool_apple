@@ -1,0 +1,15 @@
+- 30 new games added since v10.4 (78 total across 9 categories!), 22 with visual progress tracking:
+ * New category — Biology & Nature (5): Animal Kingdoms & Classification, Human Anatomy & Organs, Food Chains & Biological Scales, Cell Biology & Genetics, Trees, Leaves & Plants
+ * Geography (4): Seas & Oceans, World Landmarks & Wonders, World Peaks & Summits (110 peaks + elevation ordering), Mountain Ranges & Deserts (136 landforms)
+ * Languages & History (8): Synonyms, Antonyms & Confusable Words, Parts of Speech & Prepositions, Greek & Latin Word Roots, World Writing Systems (100 glyphs), Inventions & Scientific Discoveries, World Mythology, English Spelling Gaps (120 words), Guess the Spoken Language (32 languages, 128 phrases)
+ * Everyday Skills (5): Money, Discounts & Making Change, Weather & Compass Navigation, Calendar, Elapsed Time & Time Zones, Safety, Hazard & Everyday Symbols (108 standardized pictograms), Intersection Right-of-Way
+ * Computing & Codes (3): Balance Scale Weights Logic, Logic Gates & Boolean Algebra, Data Units & CS Fundamentals (102 items)
+ * Music & Visual Arts (2): Classic Books, Authors & Art Movements, Musical Instruments & Families (100 instruments)
+ * Mathematics (2): Coordinate Grids & Transformations, Visual & Arithmetic Fractions
+ * Memory & Brain (1): Visual Pattern & Matrix Reasoning (IQ-style)
+- new interactive Canvas visuals across 8 games: balance scales, compass rose, ANSI/IEEE logic gates, 108 GHS/ISO/recycling/laundry pictograms, IQ pattern matrices, Cartesian coordinate grids, fraction pies & bars, and top-down road intersections
+- choose your driving rules in Intersection Right-of-Way: pick Right-Hand Traffic (Europe/US) or Left-Hand Traffic (UK, Ireland, Australia, Japan & more) before every game, including bending priority roads, trams, T-junctions, traffic lights, and 4-way deadlocks on Godlike
+- richer audio & speech learning: Guess the Spoken Language auto-speaks 32 languages with post-answer phrase & translation reveals; English Spelling Gaps adds on-demand Listen pronunciation; improved Apple TTS voice matching
+- animated score summary screen: sequential reveal of stars, achievements, counting score points, correct/wrong counters, and a celebratory finish bounce
+- updated 30-day proportional streak schedule and category progression covering all 9 categories and 78 games
+- localization & packaging polish across iOS, macOS, tvOS, watchOS, and visionOS
