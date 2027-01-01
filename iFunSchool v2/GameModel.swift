@@ -135,6 +135,10 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
     case worldMythology = "Mitologia świata"
     case booksArt = "Książki, autorzy i nurty sztuki"
     case weatherCompass = "Pogoda i nawigacja"
+    case safetySymbols = "Symbole bezpieczeństwa i codzienne"
+    case csFundamentals = "Jednostki danych i podstawy IT"
+    case worldPeaks = "Szczyty świata"
+    case rangesDeserts = "Pasma górskie i pustynie"
 
     var id: String { rawValue }
 
@@ -208,6 +212,10 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
         case .worldMythology: return NSLocalizedString("progress_cat_world_mythology", comment: "World Mythology")
         case .booksArt: return NSLocalizedString("progress_cat_books_art", comment: "Books, Authors & Art")
         case .weatherCompass: return NSLocalizedString("progress_cat_weather_compass", comment: "Weather & Compass")
+        case .safetySymbols: return NSLocalizedString("progress_cat_safety_symbols", comment: "Safety & Symbols")
+        case .csFundamentals: return NSLocalizedString("progress_cat_cs_fundamentals", comment: "Data Units & CS")
+        case .worldPeaks: return NSLocalizedString("progress_cat_world_peaks", comment: "World Peaks")
+        case .rangesDeserts: return NSLocalizedString("progress_cat_ranges_deserts", comment: "Ranges & Deserts")
         }
     }
 }
@@ -465,6 +473,11 @@ enum GameType: Int, CaseIterable, Identifiable {
     case weatherCompass = 65
     case logicGates = 66
     case calendarTimeZones = 67
+    case safetySymbols = 68
+    case csFundamentals = 69
+    case worldPeaks = 70
+    case rangesDeserts = 71
+    case patternMatrix = 72
 
     var id: Int { rawValue }
 
@@ -576,6 +589,11 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .weatherCompass: return NSLocalizedString("game_weather_compass", comment: "Weather & Compass")
         case .logicGates: return NSLocalizedString("game_logic_gates", comment: "Logic Gates & Boolean Algebra")
         case .calendarTimeZones: return NSLocalizedString("game_calendar_time_zones", comment: "Calendar & Time Zones")
+        case .safetySymbols: return NSLocalizedString("game_safety_symbols", comment: "Safety & Everyday Symbols")
+        case .csFundamentals: return NSLocalizedString("game_cs_fundamentals", comment: "Data Units & CS Fundamentals")
+        case .worldPeaks: return NSLocalizedString("game_world_peaks", comment: "World Peaks & Summits")
+        case .rangesDeserts: return NSLocalizedString("game_ranges_deserts", comment: "Mountain Ranges & Deserts")
+        case .patternMatrix: return NSLocalizedString("game_pattern_matrix", comment: "Pattern & Matrix Reasoning")
         }
     }
 
@@ -648,6 +666,15 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .weatherCompass: return "safari.fill"
         case .logicGates: return "arrow.triangle.branch"
         case .calendarTimeZones: return "calendar.badge.clock"
+        case .safetySymbols: return "exclamationmark.triangle.fill"
+        case .csFundamentals: return "server.rack"
+        case .worldPeaks:
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
+                return "mountain.2.fill"
+            }
+            return "globe.americas.fill"
+        case .rangesDeserts: return "sun.dust.fill"
+        case .patternMatrix: return "square.grid.3x3.fill"
         }
     }
 
@@ -655,21 +682,21 @@ enum GameType: Int, CaseIterable, Identifiable {
         switch self {
         case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry, .primeSieve, .sortNumbers:
             return .math
-        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence, .spokenMath, .trueFalseBlitz:
+        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence, .spokenMath, .trueFalseBlitz, .patternMatrix:
             return .memory
-        case .flags, .reverseFlags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .worldRivers, .riverShapes, .seasCountries, .worldLandmarks:
+        case .flags, .reverseFlags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .worldRivers, .riverShapes, .seasCountries, .worldLandmarks, .worldPeaks, .rangesDeserts:
             return .geography
         case .chemSymbols, .chemNames, .chemCompounds, .elementFamilies, .unitConversions, .physicsFormulas, .astronomy, .scienceSequences:
             return .science
         case .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees:
             return .biology
-        case .binaryNumbers, .greekAlphabet, .audioMorse, .balanceScales, .logicGates:
+        case .binaryNumbers, .greekAlphabet, .audioMorse, .balanceScales, .logicGates, .csFundamentals:
             return .computing
         case .musicNotation, .earTraining, .colorMatching, .booksArt:
             return .musicArts
         case .irregularVerbs, .historicalTimelines, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldMythology:
             return .languagesHistory
-        case .analogClock, .trafficSigns, .moneyDiscounts, .weatherCompass, .calendarTimeZones:
+        case .analogClock, .trafficSigns, .moneyDiscounts, .weatherCompass, .calendarTimeZones, .safetySymbols:
             return .everydaySkills
         }
     }
@@ -735,6 +762,10 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .worldMythology: return .worldMythology
         case .booksArt: return .booksArt
         case .weatherCompass: return .weatherCompass
+        case .safetySymbols: return .safetySymbols
+        case .csFundamentals: return .csFundamentals
+        case .worldPeaks: return .worldPeaks
+        case .rangesDeserts: return .rangesDeserts
         default: return nil
         }
     }

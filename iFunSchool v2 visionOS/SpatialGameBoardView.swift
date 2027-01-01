@@ -205,6 +205,9 @@ struct SpatialGameBoardView: View {
                 } else if let logicPrompt = question.logicGatePrompt {
                     LogicGateView(prompt: logicPrompt, isCompact: false, isSpatial: true)
                         .padding(.horizontal, 12)
+                } else if let patternPrompt = question.patternMatrixPrompt {
+                    PatternMatrixPromptView(prompt: patternPrompt, isCompact: false, isSpatial: true)
+                        .padding(.horizontal, 12)
                 } else if let symbolName = question.promptSymbolName {
                     symbolPrompt(question: question, symbolName: symbolName)
                 } else if question.audioPrompt != nil {
@@ -319,6 +322,9 @@ struct SpatialGameBoardView: View {
         return VStack(spacing: 16) {
             if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
                 GeometryShapeView(shape: geometryShape, color: symbolColor, size: 220)
+                    .frame(minHeight: 220)
+            } else if let safetyKind = SafetySymbolKind(rawValue: symbolName) {
+                SafetySymbolView(kind: safetyKind, size: 220)
                     .frame(minHeight: 220)
             } else {
                 Image(systemName: symbolName)

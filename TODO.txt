@@ -1,12 +1,8 @@
-New games ideas:
-
 Back button on tvOS should present the same dialog as pressing the leave button in the corner (are you sure to leave?)
 
 New levels:
 geography - rivers and countries (some rivers go trhue many countrie, max. 3 major rivers)
 geography - sea and countries (what countries have access to the sea, for each sea we have a list, but we ask for 1-4 countries)
-
-In progress view some data is hard to read, it should be possilbe to click/tap on an item to see something bigger.
 
 Some games have to have some kind of random data, like we can always as about the same number and their order.
 English words for yong - like you see "apple" but instead of "pp" it is blank, you need to select  - is it 'p', 'pp' or somethign else? or maybe different one
@@ -22,3 +18,9 @@ TODO:
 - widget
  - with streak (if we achieved it already, if not)
  - on the notifications
+
+Make app thinner - more resources downloaded on demand (we need <200MB binary for some reasons)
+
+Show wrong answers on the score screen - when tapped on the red rectangle show list of wrong answers, so we can review what we did wrong.
+
+New leadersboard per category and for fixed time: weekly board, monthly, yearly.

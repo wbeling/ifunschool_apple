@@ -138,7 +138,7 @@ final class QuestionGeneratorTests: XCTestCase {
             for level in GameLevel.allCases {
                 for qIndex in [0, 7, 14] {
                     let q = QuestionGenerator.shared.generateQuestion(gameType: gameType, level: level, questionIndex: qIndex)
-                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil || q.balanceScalePuzzle != nil || q.logicGatePrompt != nil
+                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil || q.balanceScalePuzzle != nil || q.logicGatePrompt != nil || q.patternMatrixPrompt != nil
                     XCTAssertTrue(hasPrompt, "Question prompt empty for \(gameType) level \(level)")
                     let allowedCounts = (gameType == .balanceScales) ? [3, 4, 5] : [2, 4, 6]
                     XCTAssertTrue(allowedCounts.contains(q.options.count), "Options count \(q.options.count) not in \(allowedCounts) for \(gameType) level \(level)")
@@ -603,12 +603,12 @@ final class QuestionGeneratorTests: XCTestCase {
     // MARK: - 20. Dynamic Game Count Scaling Tests
     @MainActor
     func testDynamicGameCountScaling() throws {
-        XCTAssertEqual(GameType.allCases.count, 67)
+        XCTAssertEqual(GameType.allCases.count, 72)
         if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            XCTAssertEqual(GameType.availableCases.count, 67)
+            XCTAssertEqual(GameType.availableCases.count, 72)
             XCTAssertTrue(GameType.astronomy.isAvailableOnCurrentOS)
         } else {
-            XCTAssertEqual(GameType.availableCases.count, 66)
+            XCTAssertEqual(GameType.availableCases.count, 71)
             XCTAssertFalse(GameType.astronomy.isAvailableOnCurrentOS)
         }
         let ios15NewGames: [GameType] = [
@@ -617,7 +617,7 @@ final class QuestionGeneratorTests: XCTestCase {
             .reverseFlags, .trueFalseBlitz, .colorMatching,
             .sortNumbers, .scienceSequences, .historicalTimelines,
             .earTraining, .audioMorse, .spokenMath,
-            .irregularVerbs, .worldRivers, .riverShapes, .seasCountries, .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldLandmarks, .worldMythology, .booksArt, .balanceScales, .moneyDiscounts, .weatherCompass, .logicGates, .calendarTimeZones
+            .irregularVerbs, .worldRivers, .riverShapes, .seasCountries, .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldLandmarks, .worldMythology, .booksArt, .balanceScales, .moneyDiscounts, .weatherCompass, .logicGates, .calendarTimeZones, .safetySymbols, .csFundamentals, .worldPeaks, .rangesDeserts, .patternMatrix
         ]
         for game in ios15NewGames {
             XCTAssertTrue(game.isAvailableOnCurrentOS, "\(game) must be available on iOS 15.6+")
@@ -1400,7 +1400,7 @@ final class QuestionGeneratorTests: XCTestCase {
         let allGames = GameType.allCases
         let grouped = Dictionary(grouping: allGames, by: \.category)
 
-        XCTAssertEqual(allGames.count, 67, "Expected 67 GameType cases")
+        XCTAssertEqual(allGames.count, 72, "Expected 72 GameType cases")
         XCTAssertEqual(grouped.values.flatMap { $0 }.count, allGames.count, "All games must map to a single category with no duplicates")
         XCTAssertEqual(Set(grouped.keys), Set(GameCategory.allCases), "Every GameCategory must have at least one game")
 
@@ -3421,6 +3421,444 @@ final class QuestionGeneratorTests: XCTestCase {
         godApp.launchArguments = ["-UITestOpenGame=67_5"]
         godApp.launch()
         XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Calendar & Time Zones Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 62. Safety, Hazard & Everyday Symbols (68)
+    func testSafetySymbolsAllLevelsAndProgress() throws {
+        XCTAssertEqual(GameType.safetySymbols.rawValue, 68)
+        XCTAssertEqual(GameType.safetySymbols.category, .everydaySkills)
+        XCTAssertEqual(GameType.safetySymbols.categoryColor, .teal)
+        XCTAssertEqual(GameType.safetySymbols.progressCategory, .safetySymbols)
+        XCTAssertFalse(GameType.safetySymbols.requiresIOS16)
+        XCTAssertEqual(GameType.safetySymbols.systemIcon, "exclamationmark.triangle.fill")
+
+        let gen = QuestionGenerator.shared
+        let items = gen.allSafetySymbolItems
+        XCTAssertEqual(items.count, 108)
+        XCTAssertEqual(Set(items.map(\.key)).count, 108)
+        XCTAssertEqual(Set(items.map(\.kind)), Set(SafetySymbolKind.allCases))
+
+        let langs = ["de", "en", "es", "fr", "he", "pl"]
+        var englishNames = Set<String>()
+        for item in items {
+            XCTAssertFalse(item.levels.isEmpty, "\(item.key) must belong to at least one level")
+            for lang in langs {
+                XCTAssertFalse((item.names[lang] ?? "").isEmpty, "Missing name[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.notes[lang] ?? "").isEmpty, "Missing note[\(lang)] for \(item.key)")
+            }
+            englishNames.insert(item.names["en"]!)
+        }
+        XCTAssertEqual(englishNames.count, 108, "All 108 English safety symbol names must be unique")
+
+        // Verify adjacent levels overlap and every level has >= 20 symbols
+        let levelOrder = GameLevel.allCases
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.safetySymbolsPool(for: lvl).count, 20, "Pool too small for \(lvl)")
+        }
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.safetySymbolsPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.safetySymbolsPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertFalse(s1.isDisjoint(with: s2), "Expected overlapping symbols between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        let itemByNameEn = Dictionary(uniqueKeysWithValues: items.map { ($0.names["en"]!, $0) })
+        for level in levelOrder {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .safetySymbols, level: level)
+                XCTAssertTrue(q.promptSymbolName != nil || q.optionVisuals != nil, "Missing visual prompt/options for \(level)")
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for safetySymbols \(level)")
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in safetySymbols \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                if let visuals = q.optionVisuals {
+                    XCTAssertEqual(visuals.count, 4)
+                    for vis in visuals {
+                        if case .symbol(let symName, _) = vis {
+                            XCTAssertNotNil(SafetySymbolKind(rawValue: symName), "Invalid SafetySymbolKind \(symName)")
+                        } else {
+                            XCTFail("Expected .symbol optionVisual")
+                        }
+                    }
+                }
+
+                if case .multiSelect(let indices) = q.interactionMode {
+                    XCTAssertTrue((1...3).contains(indices.count), "Expected 1...3 correct indices in multiSelect")
+                    if let targetFamily = SafetySymbolFamily.allCases.first(where: { $0.titles["en"] == q.text }) {
+                        for (idx, opt) in q.options.enumerated() {
+                            guard let matched = itemByNameEn[opt] else { continue }
+                            XCTAssertEqual(indices.contains(idx), matched.family == targetFamily, "Family mismatch for \(matched.key)")
+                        }
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .safetySymbols, level: level, playerID: "test_safety", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 unique questions for safetySymbols \(level)")
+        }
+
+        // Live UI launch smoke tests for SafetySymbolView (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=68_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Safety Symbols Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=68_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Safety Symbols Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 63. Data Units & CS Fundamentals (69)
+    func testCSFundamentalsAllLevelsAndProgress() throws {
+        XCTAssertEqual(GameType.csFundamentals.rawValue, 69)
+        XCTAssertEqual(GameType.csFundamentals.category, .computing)
+        XCTAssertEqual(GameType.csFundamentals.categoryColor, .indigo)
+        XCTAssertEqual(GameType.csFundamentals.progressCategory, .csFundamentals)
+        XCTAssertFalse(GameType.csFundamentals.requiresIOS16)
+        XCTAssertEqual(GameType.csFundamentals.systemIcon, "server.rack")
+
+        let gen = QuestionGenerator.shared
+        let items = gen.allCSFundamentalItems
+        XCTAssertEqual(items.count, 102)
+        XCTAssertEqual(Set(items.map(\.key)).count, 102)
+        XCTAssertEqual(Set(items.map(\.token)).count, 102)
+
+        let langs = ["de", "en", "es", "fr", "he", "pl"]
+        var englishAnswers = Set<String>()
+        for item in items {
+            XCTAssertFalse(item.levels.isEmpty, "\(item.key) must belong to at least one level")
+            for lang in langs {
+                XCTAssertFalse((item.answers[lang] ?? "").isEmpty, "Missing answer[\(lang)] for \(item.key)")
+                XCTAssertFalse((item.notes[lang] ?? "").isEmpty, "Missing note[\(lang)] for \(item.key)")
+            }
+            englishAnswers.insert(item.answers["en"]!)
+        }
+        XCTAssertEqual(englishAnswers.count, 102, "All 102 English CS answers must be unique")
+
+        let levelOrder = GameLevel.allCases
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.csFundamentalsPool(for: lvl).count, 18, "Pool too small for \(lvl)")
+        }
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.csFundamentalsPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.csFundamentalsPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertFalse(s1.isDisjoint(with: s2), "Expected overlapping items between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        let itemByToken = Dictionary(uniqueKeysWithValues: items.map { ($0.token, $0) })
+        for level in levelOrder {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .csFundamentals, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertFalse((q.subtext ?? "").isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in csFundamentals \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                if case .multiSelect(let indices) = q.interactionMode {
+                    XCTAssertTrue((1...3).contains(indices.count))
+                    if let targetTopic = CSFundamentalTopic.allCases.first(where: { $0.titles["en"] == q.text }) {
+                        for (idx, opt) in q.options.enumerated() {
+                            guard let matched = itemByToken[opt] else { continue }
+                            XCTAssertEqual(indices.contains(idx), matched.topic == targetTopic, "Topic mismatch for \(opt)")
+                        }
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .csFundamentals, level: level, playerID: "test_cs", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 unique questions for csFundamentals \(level)")
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=69_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "CS Fundamentals Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=69_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "CS Fundamentals Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 64. World Peaks & Summits (70)
+    func testWorldPeaksAllLevelsAndProgress() throws {
+        XCTAssertEqual(GameType.worldPeaks.rawValue, 70)
+        XCTAssertEqual(GameType.worldPeaks.category, .geography)
+        XCTAssertEqual(GameType.worldPeaks.categoryColor, .orange)
+        XCTAssertEqual(GameType.worldPeaks.progressCategory, .worldPeaks)
+        XCTAssertFalse(GameType.worldPeaks.requiresIOS16)
+
+        let gen = QuestionGenerator.shared
+        let peaks = gen.allWorldPeakItems
+        XCTAssertEqual(peaks.count, 110, "Expected 110 world peaks")
+        XCTAssertEqual(Set(peaks.map(\.key)).count, 110)
+
+        let langs = ["de", "en", "es", "fr", "he", "pl"]
+        var englishNames = Set<String>()
+        for peak in peaks {
+            XCTAssertGreaterThan(peak.elevationM, 500)
+            XCTAssertFalse(peak.levels.isEmpty)
+            for lang in langs {
+                XCTAssertFalse((peak.names[lang] ?? "").isEmpty, "Missing name[\(lang)] for \(peak.key)")
+            }
+            englishNames.insert(peak.names["en"]!)
+        }
+        XCTAssertEqual(englishNames.count, 110)
+
+        let elevByEnName = Dictionary(uniqueKeysWithValues: peaks.map { ($0.names["en"]!, $0.elevationM) })
+        let levelOrder = GameLevel.allCases
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.worldPeaksPool(for: lvl).count, 20, "Peaks pool too small for \(lvl)")
+        }
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.worldPeaksPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.worldPeaksPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertFalse(s1.isDisjoint(with: s2), "Expected overlap between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        for level in levelOrder {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .worldPeaks, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in worldPeaks \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                if case .tapToOrder(let order) = q.interactionMode {
+                    XCTAssertEqual(order.count, 4)
+                    XCTAssertEqual(Set(order), Set([0, 1, 2, 3]))
+                    let orderedElevs = order.compactMap { elevByEnName[q.options[$0]] }
+                    if orderedElevs.count == 4 {
+                        let isAsc = zip(orderedElevs, orderedElevs.dropFirst()).allSatisfy { $0 < $1 }
+                        let isDesc = zip(orderedElevs, orderedElevs.dropFirst()).allSatisfy { $0 > $1 }
+                        XCTAssertTrue(isAsc || isDesc, "tapToOrder elevations not strictly monotonic: \(orderedElevs)")
+                    }
+                } else if case .multiSelect(let indices) = q.interactionMode {
+                    XCTAssertTrue((1...3).contains(indices.count))
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .worldPeaks, level: level, playerID: "test_peaks", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 unique peaks in \(level)")
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=70_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "World Peaks Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=70_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "World Peaks Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 65. Mountain Ranges & Deserts (71)
+    func testRangesDesertsAllLevelsAndProgress() throws {
+        XCTAssertEqual(GameType.rangesDeserts.rawValue, 71)
+        XCTAssertEqual(GameType.rangesDeserts.category, .geography)
+        XCTAssertEqual(GameType.rangesDeserts.categoryColor, .orange)
+        XCTAssertEqual(GameType.rangesDeserts.progressCategory, .rangesDeserts)
+        XCTAssertFalse(GameType.rangesDeserts.requiresIOS16)
+        XCTAssertEqual(GameType.rangesDeserts.systemIcon, "sun.dust.fill")
+
+        let gen = QuestionGenerator.shared
+        let items = gen.allRangeDesertItems
+        XCTAssertEqual(items.count, 136, "Expected 100 ranges + 36 deserts = 136")
+        XCTAssertEqual(items.filter { $0.kind == .range }.count, 100)
+        XCTAssertEqual(items.filter { $0.kind == .desert }.count, 36)
+        XCTAssertEqual(Set(items.map(\.key)).count, 136)
+
+        let langs = ["de", "en", "es", "fr", "he", "pl"]
+        var englishNames = Set<String>()
+        for item in items {
+            XCTAssertFalse(item.levels.isEmpty)
+            for lang in langs {
+                XCTAssertFalse((item.names[lang] ?? "").isEmpty, "Missing name[\(lang)] for \(item.key)")
+            }
+            englishNames.insert(item.names["en"]!)
+        }
+        XCTAssertEqual(englishNames.count, 136)
+
+        let levelOrder = GameLevel.allCases
+        for lvl in levelOrder {
+            XCTAssertGreaterThanOrEqual(gen.rangesDesertsPool(for: lvl).count, 20, "Ranges/Deserts pool too small for \(lvl)")
+        }
+        for i in 0..<(levelOrder.count - 1) {
+            let s1 = Set(gen.rangesDesertsPool(for: levelOrder[i]).map(\.key))
+            let s2 = Set(gen.rangesDesertsPool(for: levelOrder[i + 1]).map(\.key))
+            XCTAssertFalse(s1.isDisjoint(with: s2), "Expected overlap between \(levelOrder[i]) and \(levelOrder[i + 1])")
+        }
+
+        for level in levelOrder {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .rangesDeserts, level: level)
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in rangesDeserts \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                if case .multiSelect(let indices) = q.interactionMode {
+                    XCTAssertTrue((1...3).contains(indices.count))
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .rangesDeserts, level: level, playerID: "test_rd", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 unique ranges/deserts in \(level)")
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=71_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Ranges & Deserts Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=71_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Ranges & Deserts Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 66. Visual Pattern & Matrix Reasoning (72)
+    func testPatternMatrixAllLevels() throws {
+        XCTAssertEqual(GameType.patternMatrix.rawValue, 72)
+        XCTAssertEqual(GameType.patternMatrix.category, .memory)
+        XCTAssertEqual(GameType.patternMatrix.categoryColor, .purple)
+        XCTAssertNil(GameType.patternMatrix.progressCategory)
+        XCTAssertFalse(GameType.patternMatrix.requiresIOS16)
+        XCTAssertEqual(GameType.patternMatrix.systemIcon, "square.grid.3x3.fill")
+
+        // MiniGridMath unit invariants
+        let sample: UInt16 = 0b110_100_001
+        XCTAssertEqual(MiniGridMath.rotateCW(MiniGridMath.rotateCW(MiniGridMath.rotateCW(MiniGridMath.rotateCW(sample)))), sample)
+        XCTAssertEqual(MiniGridMath.flipHorizontal(MiniGridMath.flipHorizontal(sample)), sample)
+        XCTAssertEqual(MiniGridMath.flipVertical(MiniGridMath.flipVertical(sample)), sample)
+        // (0,0) -> (0,2) on CW rotate
+        XCTAssertEqual(MiniGridMath.rotateCW(MiniGridMath.bit(row: 0, col: 0)), MiniGridMath.bit(row: 0, col: 2))
+
+        let gen = QuestionGenerator.shared
+        for level in GameLevel.allCases {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .patternMatrix, level: level)
+                guard let prompt = q.patternMatrixPrompt else {
+                    XCTFail("Missing patternMatrixPrompt for \(level)")
+                    continue
+                }
+                XCTAssertEqual(q.options.count, 4)
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate visual option signatures in \(level)")
+                XCTAssertEqual(q.optionVisuals?.count, 4)
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                var optCells: [PatternCell] = []
+                for vis in q.optionVisuals ?? [] {
+                    if case .patternCell(let cell) = vis {
+                        optCells.append(cell)
+                    } else {
+                        XCTFail("Expected .patternCell visual")
+                    }
+                }
+                XCTAssertEqual(optCells.count, 4)
+                let answerCell = optCells[q.correctIndex]
+
+                // Independent verification of mini-grid rules
+                if case .grid3x3(let shown) = prompt.layout, shown.count == 8 {
+                    let all = shown + [answerCell]
+                    if prompt.ruleKind == .miniGridUnion || prompt.ruleKind == .miniGridIntersection || prompt.ruleKind == .miniGridXOR {
+                        for r in 0..<3 {
+                            guard case .miniGrid(let a, _) = all[r * 3],
+                                  case .miniGrid(let b, _) = all[r * 3 + 1],
+                                  case .miniGrid(let c, _) = all[r * 3 + 2] else {
+                                XCTFail("Expected miniGrid cells in \(prompt.ruleKind)")
+                                continue
+                            }
+                            let expected: UInt16
+                            switch prompt.ruleKind {
+                            case .miniGridUnion: expected = a | b
+                            case .miniGridIntersection: expected = a & b
+                            default: expected = a ^ b
+                            }
+                            XCTAssertEqual(c, expected, "Row \(r) mismatch for \(prompt.ruleKind)")
+                        }
+                    }
+                } else if case .grid2x2(let shown) = prompt.layout, shown.count == 3, prompt.ruleKind == .miniGridMirror {
+                    if case .miniGrid(let m0, _) = shown[0],
+                       case .miniGrid(let m1, _) = shown[1],
+                       case .miniGrid(let m2, _) = shown[2],
+                       case .miniGrid(let ans, _) = answerCell {
+                        let isH = (MiniGridMath.flipHorizontal(m0) == m1)
+                        let isV = (MiniGridMath.flipVertical(m0) == m1)
+                        XCTAssertTrue(isH || isV)
+                        if isH && !isV {
+                            XCTAssertEqual(ans, MiniGridMath.flipHorizontal(m2))
+                        } else if isV && !isH {
+                            XCTAssertEqual(ans, MiniGridMath.flipVertical(m2))
+                        } else {
+                            XCTAssertTrue(ans == MiniGridMath.flipHorizontal(m2) || ans == MiniGridMath.flipVertical(m2))
+                        }
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .patternMatrix, level: level, playerID: "test_patm", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map(\.itemKey)).count, 15, "Expected 15 unique patternMatrix questions for \(level)")
+            for sq in session {
+                XCTAssertNotNil(sq.patternMatrixPrompt, "patternMatrixPrompt must be forwarded in generateGenericQuestions")
+            }
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=72_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Pattern Matrix Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=72_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Pattern Matrix Godlike failed to start")
         XCTAssertEqual(godApp.state, .runningForeground)
         godApp.terminate()
     }

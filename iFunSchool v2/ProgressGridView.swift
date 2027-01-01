@@ -334,6 +334,14 @@ struct ProgressGridView: View {
         case .worldMythology: return "flame.fill"
         case .booksArt: return "theatermasks.fill"
         case .weatherCompass: return "safari.fill"
+        case .safetySymbols: return "exclamationmark.triangle.fill"
+        case .csFundamentals: return "server.rack"
+        case .worldPeaks:
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
+                return "mountain.2.fill"
+            }
+            return "globe.americas.fill"
+        case .rangesDeserts: return "sun.dust.fill"
         }
     }
 
@@ -999,6 +1007,59 @@ struct ProgressGridView: View {
                     detailSubtitle: generator.localizedWeatherNavTopic(for: item.topic)
                 )
             }
+        } else if selectedCategory == .safetySymbols {
+            return generator.allSafetySymbolItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: "",
+                    resultStr: generator.localizedSafetyName(for: item),
+                    status: status,
+                    symbolName: item.kind.rawValue,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedSafetyDetails(for: item),
+                    detailSubtitle: generator.localizedSafetyFamily(item.family)
+                )
+            }
+        } else if selectedCategory == .csFundamentals {
+            return generator.allCSFundamentalItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.token,
+                    resultStr: generator.localizedCSAnswer(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedCSDetails(for: item),
+                    detailSubtitle: generator.localizedCSTopic(item.topic)
+                )
+            }
+        } else if selectedCategory == .worldPeaks {
+            return generator.allWorldPeakItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedPeakName(for: item),
+                    resultStr: "\(item.elevationM) m",
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedPeakDetails(for: item),
+                    detailSubtitle: generator.localizedPeakRegion(for: item)
+                )
+            }
+        } else if selectedCategory == .rangesDeserts {
+            return generator.allRangeDesertItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedRangeDesertName(for: item),
+                    resultStr: generator.localizedRangeDesertRegion(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedRangeDesertDetails(for: item),
+                    detailSubtitle: generator.localizedLandformKind(item.kind)
+                )
+            }
         }
 
         let keys: [String]
@@ -1426,6 +1487,9 @@ struct ProgressGridView: View {
                     if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
                         GeometryShapeView(shape: geometryShape, color: item.symbolColor ?? .primary, size: 28)
                             .frame(height: 30)
+                    } else if let safetyKind = SafetySymbolKind(rawValue: symbolName) {
+                        SafetySymbolView(kind: safetyKind, size: 36)
+                            .frame(height: 38)
                     } else {
                         Image(systemName: symbolName)
                             .font(.title2)
@@ -1700,6 +1764,9 @@ private struct ProgressDetailSheetView: View {
                 if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
                     GeometryShapeView(shape: geometryShape, color: item.symbolColor ?? .primary, size: 110)
                         .frame(height: 120)
+                } else if let safetyKind = SafetySymbolKind(rawValue: symbolName) {
+                    SafetySymbolView(kind: safetyKind, size: 132)
+                        .frame(height: 140)
                 } else {
                     Image(systemName: symbolName)
                         .font(.system(size: 88, weight: .semibold))

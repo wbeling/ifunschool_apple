@@ -17,6 +17,7 @@ enum OptionVisual: Equatable {
     case image(name: String, isTemplate: Bool)
     case symbol(name: String, colorName: String?)
     case colorSwatch(hex: String, label: String?)
+    case patternCell(PatternCell)
 }
 
 enum SynthWaveform: Equatable {
@@ -105,6 +106,7 @@ struct Question {
     let balanceScalePuzzle: BalanceScalePuzzle?
     let compassPrompt: CompassPrompt?
     let logicGatePrompt: LogicGatePrompt?
+    let patternMatrixPrompt: PatternMatrixPrompt?
 
     init(
         itemKey: String = "",
@@ -126,7 +128,8 @@ struct Question {
         audioPrompt: AudioPrompt? = nil,
         balanceScalePuzzle: BalanceScalePuzzle? = nil,
         compassPrompt: CompassPrompt? = nil,
-        logicGatePrompt: LogicGatePrompt? = nil
+        logicGatePrompt: LogicGatePrompt? = nil,
+        patternMatrixPrompt: PatternMatrixPrompt? = nil
     ) {
         self.itemKey = itemKey
         self.text = text
@@ -148,6 +151,7 @@ struct Question {
         self.balanceScalePuzzle = balanceScalePuzzle
         self.compassPrompt = compassPrompt
         self.logicGatePrompt = logicGatePrompt
+        self.patternMatrixPrompt = patternMatrixPrompt
     }
 }
 
@@ -815,6 +819,16 @@ class QuestionGenerator {
             return generateLogicGatesQuestion(level: level, questionIndex: questionIndex)
         case .calendarTimeZones:
             return generateCalendarTimeZones(level: level, maxTime: time)
+        case .safetySymbols:
+            return generateSafetySymbols(level: level, maxTime: time)
+        case .csFundamentals:
+            return generateCSFundamentals(level: level, maxTime: time)
+        case .worldPeaks:
+            return generateWorldPeaks(level: level, maxTime: time)
+        case .rangesDeserts:
+            return generateRangesDeserts(level: level, maxTime: time)
+        case .patternMatrix:
+            return generatePatternMatrix(level: level, maxTime: time)
         }
     }
 
@@ -3795,6 +3809,14 @@ class QuestionGenerator {
             return culturePool(for: level).map { $0.key }
         } else if gameType == .weatherCompass {
             return weatherNavPool(for: level).map { $0.key }
+        } else if gameType == .safetySymbols {
+            return safetySymbolsPool(for: level).map { $0.key }
+        } else if gameType == .csFundamentals {
+            return csFundamentalsPool(for: level).map { $0.key }
+        } else if gameType == .worldPeaks {
+            return worldPeaksPool(for: level).map { $0.key }
+        } else if gameType == .rangesDeserts {
+            return rangesDesertsPool(for: level).map { $0.key }
         }
         return []
     }
@@ -3962,6 +3984,18 @@ class QuestionGenerator {
         case .weatherCompass:
             let selected = selectPrioritizedItems(weatherNavPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeWeatherNavQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .safetySymbols:
+            let selected = selectPrioritizedItems(safetySymbolsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeSafetySymbolQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .csFundamentals:
+            let selected = selectPrioritizedItems(csFundamentalsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeCSFundamentalQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .worldPeaks:
+            let selected = selectPrioritizedItems(worldPeaksPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeWorldPeakQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .rangesDeserts:
+            let selected = selectPrioritizedItems(rangesDesertsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeRangeDesertQuestion(from: $0, level: level, maxTime: maxTime) }
         case .addition, .subtraction, .multiplication, .division:
             if level == .beginner || level == .easy {
                 return generateMathProgressQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
@@ -4282,6 +4316,8 @@ class QuestionGenerator {
                 signature = scalePuzzle.signature
             } else if let logicPrompt = q.logicGatePrompt {
                 signature = logicPrompt.signature
+            } else if let patternPrompt = q.patternMatrixPrompt {
+                signature = patternPrompt.signature
             } else if gameType == .moneyDiscounts || gameType == .calendarTimeZones {
                 signature = "\(q.text)_\(q.subtext ?? "")_\(q.options.sorted().joined(separator: "|"))"
             } else {
@@ -4311,7 +4347,8 @@ class QuestionGenerator {
                     audioPrompt: q.audioPrompt,
                     balanceScalePuzzle: q.balanceScalePuzzle,
                     compassPrompt: q.compassPrompt,
-                    logicGatePrompt: q.logicGatePrompt
+                    logicGatePrompt: q.logicGatePrompt,
+                    patternMatrixPrompt: q.patternMatrixPrompt
                 )
                 questions.append(questionWithKey)
             }
@@ -4341,7 +4378,8 @@ class QuestionGenerator {
                 audioPrompt: q.audioPrompt,
                 balanceScalePuzzle: q.balanceScalePuzzle,
                 compassPrompt: q.compassPrompt,
-                logicGatePrompt: q.logicGatePrompt
+                logicGatePrompt: q.logicGatePrompt,
+                patternMatrixPrompt: q.patternMatrixPrompt
             )
             questions.append(questionWithKey)
         }

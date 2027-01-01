@@ -9,9 +9,6 @@
 /* Begin PBXBuildFile section */
 		2B2280F97217447DB40D0090 /* ProgressGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057CDA05A77A48878BF4E4FC /* ProgressGridView.swift */; };
 		8823F3677D024D8AA8A004EE /* ProgressGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057CDA05A77A48878BF4E4FC /* ProgressGridView.swift */; };
-		B7014115301D206E0079DFCF /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
-		B7014116301D206E0079DFCF /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
-		B7014117301D206E0079DFCF /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
 		B7014139301D3E960079DFCF /* StreakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1032C12345600000002 /* StreakView.swift */; };
 		B701413A301D3E960079DFCF /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
 		B701413B301D3E960079DFCF /* StreakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1032C12345600000002 /* StreakView.swift */; };
@@ -123,6 +120,14 @@
 		V2CMPVIEWBUILDTTVO00001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
 		V2CMPVIEWBUILDTVO000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
 		V2CMPVIEWBUILDVIS0000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2CSFNBUILD010000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
+		V2CSFNBUILDMAC000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
+		V2CSFNBUILDT01000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
+		V2CSFNBUILDTMAC00000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
+		V2CSFNBUILDTTVO00000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
+		V2CSFNBUILDTVO000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
+		V2CSFNBUILDVIS000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
+		V2CSFNBUILDWCH000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */; };
 		V2ENGVRBBUILD0100000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
 		V2ENGVRBBUILDMAC0000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
 		V2ENGVRBBUILDT010000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
@@ -193,6 +198,14 @@
 		V2LMRKBUILDWCH000000001 /* QuestionGenerator+Landmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LMRKFILEREF0000000001 /* QuestionGenerator+Landmarks.swift */; };
 		V2MACOSHELPBUILD000 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2UITESTFILE00000000001 /* SnapshotHelper.swift */; };
 		V2MACOSTESTBUILD000 /* iFunSchoolv2SnapshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2UITESTFILE00000000002 /* iFunSchoolv2SnapshotUITests.swift */; };
+		V2MNTDBUILD010000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
+		V2MNTDBUILDMAC000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
+		V2MNTDBUILDT01000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
+		V2MNTDBUILDTMAC00000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
+		V2MNTDBUILDTTVO00000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
+		V2MNTDBUILDTVO000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
+		V2MNTDBUILDVIS000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
+		V2MNTDBUILDWCH000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */; };
 		V2MONYBUILD010000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
 		V2MONYBUILDMAC000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
 		V2MONYBUILDT01000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
@@ -226,6 +239,21 @@
 		V2MYTHBUILDTVO000000001 /* QuestionGenerator+Mythology.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MYTHFILEREF0000000001 /* QuestionGenerator+Mythology.swift */; };
 		V2MYTHBUILDVIS000000001 /* QuestionGenerator+Mythology.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MYTHFILEREF0000000001 /* QuestionGenerator+Mythology.swift */; };
 		V2MYTHBUILDWCH000000001 /* QuestionGenerator+Mythology.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MYTHFILEREF0000000001 /* QuestionGenerator+Mythology.swift */; };
+		V2PATMBUILD010000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMBUILDMAC000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMBUILDT01000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMBUILDTMAC00000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMBUILDTTVO00000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMBUILDTVO000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMBUILDVIS000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMBUILDWCH000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */; };
+		V2PATMVWBUILD0100000001 /* PatternMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */; };
+		V2PATMVWBUILDMAC0000001 /* PatternMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */; };
+		V2PATMVWBUILDT010000001 /* PatternMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */; };
+		V2PATMVWBUILDTMAC000001 /* PatternMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */; };
+		V2PATMVWBUILDTTVO000001 /* PatternMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */; };
+		V2PATMVWBUILDTVO0000001 /* PatternMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */; };
+		V2PATMVWBUILDVIS0000001 /* PatternMatrixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */; };
 		V2PLNTBUILD010000000001 /* QuestionGenerator+Plants.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PLNTFILEREF0000000001 /* QuestionGenerator+Plants.swift */; };
 		V2PLNTBUILDMAC000000001 /* QuestionGenerator+Plants.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PLNTFILEREF0000000001 /* QuestionGenerator+Plants.swift */; };
 		V2PLNTBUILDT01000000001 /* QuestionGenerator+Plants.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2PLNTFILEREF0000000001 /* QuestionGenerator+Plants.swift */; };
@@ -270,6 +298,21 @@
 		V2ROOTBUILDTVO000000001 /* QuestionGenerator+WordRoots.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ROOTFILEREF0000000001 /* QuestionGenerator+WordRoots.swift */; };
 		V2ROOTBUILDVIS000000001 /* QuestionGenerator+WordRoots.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ROOTFILEREF0000000001 /* QuestionGenerator+WordRoots.swift */; };
 		V2ROOTBUILDWCH000000001 /* QuestionGenerator+WordRoots.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ROOTFILEREF0000000001 /* QuestionGenerator+WordRoots.swift */; };
+		V2SAFEBUILD010000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEBUILDMAC000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEBUILDT01000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEBUILDTMAC00000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEBUILDTTVO00000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEBUILDTVO000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEBUILDVIS000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEBUILDWCH000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */; };
+		V2SAFEVWBUILD0100000001 /* SafetySymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */; };
+		V2SAFEVWBUILDMAC0000001 /* SafetySymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */; };
+		V2SAFEVWBUILDT010000001 /* SafetySymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */; };
+		V2SAFEVWBUILDTMAC000001 /* SafetySymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */; };
+		V2SAFEVWBUILDTTVO000001 /* SafetySymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */; };
+		V2SAFEVWBUILDTVO0000001 /* SafetySymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */; };
+		V2SAFEVWBUILDVIS0000001 /* SafetySymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */; };
 		V2SCRPBUILD010000000001 /* QuestionGenerator+WritingSystems.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SCRPFILEREF0000000001 /* QuestionGenerator+WritingSystems.swift */; };
 		V2SCRPBUILDMAC000000001 /* QuestionGenerator+WritingSystems.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SCRPFILEREF0000000001 /* QuestionGenerator+WritingSystems.swift */; };
 		V2SCRPBUILDT01000000001 /* QuestionGenerator+WritingSystems.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2SCRPFILEREF0000000001 /* QuestionGenerator+WritingSystems.swift */; };
@@ -409,7 +452,6 @@
 		V2VISBLD0000000000000041 /* SpatialGameImmersiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2VISFIL00000000000005 /* SpatialGameImmersiveView.swift */; };
 		V2VISRES0000000000000001 /* AppIcon-visionOS.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = V2VISFIL00000000000006 /* AppIcon-visionOS.xcassets */; };
 		V2VISRES0000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
-		V2VISRES0000000000000003 /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
 		V2VISRES0000000000000004 /* iFunSchool.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B7D191743017E942008DE2C2 /* iFunSchool.storekit */; };
 		V2WATCHBLD00000000000001 /* iFunSchoolWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */; };
 		V2WATCHBLD00000000000002 /* WatchGameListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000002 /* WatchGameListView.swift */; };
@@ -537,6 +579,7 @@
 		V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CalendarTimeZones.swift"; sourceTree = "<group>"; };
 		V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CellGenetics.swift"; sourceTree = "<group>"; };
 		V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CompassRoseView.swift; sourceTree = "<group>"; };
+		V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CSFundamentals.swift"; sourceTree = "<group>"; };
 		V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+EnglishIrregularVerbs.swift"; sourceTree = "<group>"; };
 		V2FOODFILEREF0000000001 /* QuestionGenerator+FoodChains.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+FoodChains.swift"; sourceTree = "<group>"; };
 		V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeometryShapeView.swift; sourceTree = "<group>"; };
@@ -545,8 +588,11 @@
 		V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+LogicGates.swift"; sourceTree = "<group>"; };
 		V2LGVIEWFILEREF0000001 /* LogicGateView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogicGateView.swift; sourceTree = "<group>"; };
 		V2LMRKFILEREF0000000001 /* QuestionGenerator+Landmarks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Landmarks.swift"; sourceTree = "<group>"; };
+		V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+MountainsDeserts.swift"; sourceTree = "<group>"; };
 		V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+MoneyDiscounts.swift"; sourceTree = "<group>"; };
 		V2MYTHFILEREF0000000001 /* QuestionGenerator+Mythology.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Mythology.swift"; sourceTree = "<group>"; };
+		V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+PatternMatrix.swift"; sourceTree = "<group>"; };
+		V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PatternMatrixView.swift; sourceTree = "<group>"; };
 		V2PLNTFILEREF0000000001 /* QuestionGenerator+Plants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Plants.swift"; sourceTree = "<group>"; };
 		V2PMFILE000000000000000 /* ProfileManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfileManager.swift; sourceTree = "<group>"; };
 		V2PRODUCTMAC0000000000 /* iFunSchool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iFunSchool.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -557,6 +603,8 @@
 		V2QGUNITTESTFILE0001 /* QuestionGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionGeneratorTests.swift; sourceTree = "<group>"; };
 		V2RIVERSFILEREF00000001 /* QuestionGenerator+Rivers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Rivers.swift"; sourceTree = "<group>"; };
 		V2ROOTFILEREF0000000001 /* QuestionGenerator+WordRoots.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+WordRoots.swift"; sourceTree = "<group>"; };
+		V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+SafetySymbols.swift"; sourceTree = "<group>"; };
+		V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SafetySymbolView.swift; sourceTree = "<group>"; };
 		V2SCRPFILEREF0000000001 /* QuestionGenerator+WritingSystems.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+WritingSystems.swift"; sourceTree = "<group>"; };
 		V2SEASFILEREF0000000001 /* QuestionGenerator+Seas.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Seas.swift"; sourceTree = "<group>"; };
 		V2TAGFXFILEREF0000000001 /* QuestionGenerator+TrackAGraphics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+TrackAGraphics.swift"; sourceTree = "<group>"; };
@@ -847,12 +895,18 @@
 				V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */,
 				V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */,
 				V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */,
+				V2SAFEFILEREF0000000001 /* QuestionGenerator+SafetySymbols.swift */,
+				V2CSFNFILEREF0000000001 /* QuestionGenerator+CSFundamentals.swift */,
+				V2MNTDFILEREF0000000001 /* QuestionGenerator+MountainsDeserts.swift */,
+				V2PATMFILEREF0000000001 /* QuestionGenerator+PatternMatrix.swift */,
 				V20000000000000000000021 /* GameViewModel.swift */,
 				V20000000000000000000022 /* GameView.swift */,
 				V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */,
 				V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */,
 				V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */,
 				V2LGVIEWFILEREF0000001 /* LogicGateView.swift */,
+				V2SAFEVWFILEREF0000001 /* SafetySymbolView.swift */,
+				V2PATMVWFILEREF0000001 /* PatternMatrixView.swift */,
 				V20000000000000000000030 /* ScoreStorage.swift */,
 				V20000000000000000000031 /* AchievementService.swift */,
 				V20000000000000000000040 /* AudioService.swift */,
@@ -1145,7 +1199,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				B786322730A3504F00DD308C /* iFunSchool_v2-InfoPlist.xcstrings in Resources */,
-				B7014116301D206E0079DFCF /* GameCenterResources.gamekit in Resources */,
 				B7D191753017E942008DE2C2 /* iFunSchool.storekit in Resources */,
 				B786322430A3504F00DD308C /* LaunchScreen.storyboard in Resources */,
 				V20000000000000000000057 /* Localizable.xcstrings in Resources */,
@@ -1156,7 +1209,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B7014117301D206E0079DFCF /* GameCenterResources.gamekit in Resources */,
 				V2RESLOCMAC00000000000 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1165,7 +1217,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B7014115301D206E0079DFCF /* GameCenterResources.gamekit in Resources */,
 				V2RESLOCTV000000000000 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1176,7 +1227,6 @@
 			files = (
 				V2VISRES0000000000000001 /* AppIcon-visionOS.xcassets in Resources */,
 				V2VISRES0000000000000002 /* Localizable.xcstrings in Resources */,
-				V2VISRES0000000000000003 /* GameCenterResources.gamekit in Resources */,
 				V2VISRES0000000000000004 /* iFunSchool.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1219,6 +1269,8 @@
 				V2BALVIEWBUILD010000001 /* BalanceScaleView.swift in Sources */,
 				V2CMPVIEWBUILD010000001 /* CompassRoseView.swift in Sources */,
 				V2LGVIEWBUILD0100000001 /* LogicGateView.swift in Sources */,
+				V2SAFEVWBUILD0100000001 /* SafetySymbolView.swift in Sources */,
+				V2PATMVWBUILD0100000001 /* PatternMatrixView.swift in Sources */,
 				V2TAGFXBUILD010000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILD0100000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILD01000000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1245,6 +1297,10 @@
 				V2WNAVBUILD010000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILD010000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILD010000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILD010000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILD010000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILD010000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILD010000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 				V20000000000000000000024 /* GameViewModel.swift in Sources */,
 				V20000000000000000000025 /* GameView.swift in Sources */,
 				V20000000000000000000032 /* ScoreStorage.swift in Sources */,
@@ -1283,6 +1339,8 @@
 				V2BALVIEWBUILDTMAC00001 /* BalanceScaleView.swift in Sources */,
 				V2CMPVIEWBUILDTMAC00001 /* CompassRoseView.swift in Sources */,
 				V2LGVIEWBUILDTMAC000001 /* LogicGateView.swift in Sources */,
+				V2SAFEVWBUILDTMAC000001 /* SafetySymbolView.swift in Sources */,
+				V2PATMVWBUILDTMAC000001 /* PatternMatrixView.swift in Sources */,
 				V2TAGFXBUILDTMAC00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDTMAC000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDTMAC0000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1309,6 +1367,10 @@
 				V2WNAVBUILDTMAC00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILDTMAC00000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILDTMAC00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILDTMAC00000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILDTMAC00000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILDTMAC00000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILDTMAC00000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 				V2GMSRCTESTBUILDMAC /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD03 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -1340,6 +1402,8 @@
 				V2BALVIEWBUILDMAC000001 /* BalanceScaleView.swift in Sources */,
 				V2CMPVIEWBUILDMAC000001 /* CompassRoseView.swift in Sources */,
 				V2LGVIEWBUILDMAC0000001 /* LogicGateView.swift in Sources */,
+				V2SAFEVWBUILDMAC0000001 /* SafetySymbolView.swift in Sources */,
+				V2PATMVWBUILDMAC0000001 /* PatternMatrixView.swift in Sources */,
 				V2TAGFXBUILDMAC000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDMAC0000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDMAC00000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1366,6 +1430,10 @@
 				V2WNAVBUILDMAC000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILDMAC000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILDMAC000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILDMAC000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILDMAC000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILDMAC000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILDMAC000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 				V2MSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2MSRC000000000000000007 /* GameView.swift in Sources */,
 				V2MSRC000000000000000008 /* ScoreStorage.swift in Sources */,
@@ -1408,6 +1476,8 @@
 				V2BALVIEWBUILDTVO000001 /* BalanceScaleView.swift in Sources */,
 				V2CMPVIEWBUILDTVO000001 /* CompassRoseView.swift in Sources */,
 				V2LGVIEWBUILDTVO0000001 /* LogicGateView.swift in Sources */,
+				V2SAFEVWBUILDTVO0000001 /* SafetySymbolView.swift in Sources */,
+				V2PATMVWBUILDTVO0000001 /* PatternMatrixView.swift in Sources */,
 				V2TAGFXBUILDTVO000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDTVO0000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDTVO00000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1434,6 +1504,10 @@
 				V2WNAVBUILDTVO000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILDTVO000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILDTVO000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILDTVO000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILDTVO000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILDTVO000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILDTVO000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 				V2TSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2TSRC000000000000000007 /* GameView.swift in Sources */,
 				V2TSRC000000000000000008 /* ScoreStorage.swift in Sources */,
@@ -1472,6 +1546,8 @@
 				V2BALVIEWBUILDTTVO00001 /* BalanceScaleView.swift in Sources */,
 				V2CMPVIEWBUILDTTVO00001 /* CompassRoseView.swift in Sources */,
 				V2LGVIEWBUILDTTVO000001 /* LogicGateView.swift in Sources */,
+				V2SAFEVWBUILDTTVO000001 /* SafetySymbolView.swift in Sources */,
+				V2PATMVWBUILDTTVO000001 /* PatternMatrixView.swift in Sources */,
 				V2TAGFXBUILDTTVO00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDTTVO000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDTTVO0000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1498,6 +1574,10 @@
 				V2WNAVBUILDTTVO00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILDTTVO00000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILDTTVO00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILDTTVO00000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILDTTVO00000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILDTTVO00000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILDTTVO00000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 				V2GMSRCTESTBUILDTVO /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD02 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -1525,6 +1605,8 @@
 				V2BALVIEWBUILDT01000001 /* BalanceScaleView.swift in Sources */,
 				V2CMPVIEWBUILDT01000001 /* CompassRoseView.swift in Sources */,
 				V2LGVIEWBUILDT010000001 /* LogicGateView.swift in Sources */,
+				V2SAFEVWBUILDT010000001 /* SafetySymbolView.swift in Sources */,
+				V2PATMVWBUILDT010000001 /* PatternMatrixView.swift in Sources */,
 				V2TAGFXBUILDT01000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDT010000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDT0100000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1551,6 +1633,10 @@
 				V2WNAVBUILDT01000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILDT01000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILDT01000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILDT01000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILDT01000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILDT01000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILDT01000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 				V2GMSRCTESTBUILD01 /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD01 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -1582,6 +1668,8 @@
 				V2BALVIEWBUILDVIS0000001 /* BalanceScaleView.swift in Sources */,
 				V2CMPVIEWBUILDVIS0000001 /* CompassRoseView.swift in Sources */,
 				V2LGVIEWBUILDVIS0000001 /* LogicGateView.swift in Sources */,
+				V2SAFEVWBUILDVIS0000001 /* SafetySymbolView.swift in Sources */,
+				V2PATMVWBUILDVIS0000001 /* PatternMatrixView.swift in Sources */,
 				V2VISBLD0000000000000020 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2VISBLD0000000000000021 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2VISBLD0000000000000022 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1608,6 +1696,10 @@
 				V2WNAVBUILDVIS000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILDVIS000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILDVIS000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILDVIS000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILDVIS000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILDVIS000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILDVIS000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 				V2VISBLD0000000000000026 /* GameViewModel.swift in Sources */,
 				V2VISBLD0000000000000027 /* GameView.swift in Sources */,
 				V2VISBLD0000000000000028 /* ScoreStorage.swift in Sources */,
@@ -1671,6 +1763,10 @@
 				V2WNAVBUILDWCH000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
 				V2LGATBUILDWCH000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
 				V2CALTZBUILDWCH000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
+				V2SAFEBUILDWCH000000001 /* QuestionGenerator+SafetySymbols.swift in Sources */,
+				V2CSFNBUILDWCH000000001 /* QuestionGenerator+CSFundamentals.swift in Sources */,
+				V2MNTDBUILDWCH000000001 /* QuestionGenerator+MountainsDeserts.swift in Sources */,
+				V2PATMBUILDWCH000000001 /* QuestionGenerator+PatternMatrix.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

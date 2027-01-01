@@ -49,16 +49,21 @@ struct SpatialAnswerTileView: View {
                         textView(optionText, question: question)
                     }
                 case .symbol(let symbolName, let colorName):
-                    VStack(spacing: 8) {
-                        Image(systemName: symbolName)
-                            .font(.system(size: 58, weight: .semibold))
-                            .foregroundColor(colorName.map { SpatialVisualHelper.colorFromName($0) } ?? textColor(for: question))
-                        if !optionText.isEmpty {
-                            Text(optionText)
-                                .font(.title3.bold())
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
-                                .foregroundColor(textColor(for: question))
+                    if let safetyKind = SafetySymbolKind(rawValue: symbolName) {
+                        SafetySymbolView(kind: safetyKind, size: 96)
+                            .padding(8)
+                    } else {
+                        VStack(spacing: 8) {
+                            Image(systemName: symbolName)
+                                .font(.system(size: 58, weight: .semibold))
+                                .foregroundColor(colorName.map { SpatialVisualHelper.colorFromName($0) } ?? textColor(for: question))
+                            if !optionText.isEmpty {
+                                Text(optionText)
+                                    .font(.title3.bold())
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.5)
+                                    .foregroundColor(textColor(for: question))
+                            }
                         }
                     }
                 case .colorSwatch(let hex, let label):
@@ -78,6 +83,9 @@ struct SpatialAnswerTileView: View {
                                 .foregroundColor(textColor(for: question))
                         }
                     }
+                case .patternCell(let cell):
+                    PatternCellView(cell: cell, size: 96, isSpatial: true)
+                        .padding(6)
                     .padding(.horizontal, 16)
                 case .text, .none:
                     textView(optionText, question: question)

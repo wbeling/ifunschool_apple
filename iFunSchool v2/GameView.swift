@@ -588,6 +588,9 @@ struct GameView: View {
                 } else if let logicPrompt = question.logicGatePrompt {
                     LogicGateView(prompt: logicPrompt, isCompact: isCompactLandscape)
                         .padding(.vertical, isCompactLandscape ? 2 : 6)
+                } else if let patternPrompt = question.patternMatrixPrompt {
+                    PatternMatrixPromptView(prompt: patternPrompt, isCompact: isCompactLandscape)
+                        .padding(.vertical, isCompactLandscape ? 2 : 6)
                 } else if let symbolName = question.promptSymbolName {
                     // SF Symbol Visual Prompt
                     VStack(spacing: isCompactLandscape ? 6 : 12) {
@@ -603,6 +606,9 @@ struct GameView: View {
                         if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
                             GeometryShapeView(shape: geometryShape, color: symbolColor, size: symbolSize)
                                 .frame(minHeight: symbolSize)
+                        } else if let safetyKind = SafetySymbolKind(rawValue: symbolName) {
+                            SafetySymbolView(kind: safetyKind, size: isCompactLandscape ? 94 : 132)
+                                .frame(minHeight: isCompactLandscape ? 94 : 132)
                         } else {
                             Image(systemName: symbolName)
                                 .font(.system(size: symbolSize, weight: .semibold))
@@ -1052,19 +1058,24 @@ struct GameView: View {
                 isDenseGrid: question.options.count > 4
             )
         case .symbol(let symbolName, let colorName):
-            VStack(spacing: 4) {
-                Image(systemName: symbolName)
-                    .font(.system(size: isCompactLandscape ? 26 : 32, weight: .semibold))
-                    .foregroundColor(colorName.map { colorFromName($0) } ?? buttonTextColor(for: idx, question: question))
-                if !optionText.isEmpty {
-                    Text(optionText)
-                        .font(.system(size: max(12, optionFontSize * 0.48), weight: .semibold, design: .rounded))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .foregroundColor(buttonTextColor(for: idx, question: question))
+            if let safetyKind = SafetySymbolKind(rawValue: symbolName) {
+                SafetySymbolView(kind: safetyKind, size: isCompactLandscape ? 46 : 64)
+                    .padding(6)
+            } else {
+                VStack(spacing: 4) {
+                    Image(systemName: symbolName)
+                        .font(.system(size: isCompactLandscape ? 26 : 32, weight: .semibold))
+                        .foregroundColor(colorName.map { colorFromName($0) } ?? buttonTextColor(for: idx, question: question))
+                    if !optionText.isEmpty {
+                        Text(optionText)
+                            .font(.system(size: max(12, optionFontSize * 0.48), weight: .semibold, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundColor(buttonTextColor(for: idx, question: question))
+                    }
                 }
+                .padding(8)
             }
-            .padding(8)
         case .colorSwatch(let hex, let label):
             let isDense = question.options.count > 4
             VStack(spacing: isDense ? 4 : 6) {
@@ -1085,6 +1096,9 @@ struct GameView: View {
                 }
             }
             .padding(isDense ? 6 : 8)
+        case .patternCell(let cell):
+            PatternCellView(cell: cell, size: isCompactLandscape ? 46 : 62)
+                .padding(4)
         case .text, .none:
             Text(optionText)
                 .font(.system(size: optionFontSize, weight: .bold, design: .rounded))
