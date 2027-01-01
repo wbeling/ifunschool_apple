@@ -582,6 +582,12 @@ struct GameView: View {
                 } else if let balancePuzzle = question.balanceScalePuzzle {
                     BalanceScalePuzzleView(puzzle: balancePuzzle, isCompact: isCompactLandscape)
                         .padding(.vertical, isCompactLandscape ? 2 : 6)
+                } else if let compassPrompt = question.compassPrompt {
+                    CompassRoseView(prompt: compassPrompt, isCompact: isCompactLandscape)
+                        .padding(.vertical, isCompactLandscape ? 2 : 6)
+                } else if let logicPrompt = question.logicGatePrompt {
+                    LogicGateView(prompt: logicPrompt, isCompact: isCompactLandscape)
+                        .padding(.vertical, isCompactLandscape ? 2 : 6)
                 } else if let symbolName = question.promptSymbolName {
                     // SF Symbol Visual Prompt
                     VStack(spacing: isCompactLandscape ? 6 : 12) {

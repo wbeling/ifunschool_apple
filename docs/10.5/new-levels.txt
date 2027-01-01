@@ -19,14 +19,14 @@ DONE: Classic Books, Authors & Art Movements — match iconic works/painters/com
 
 Everyday Skills (Currently only 2 games)
 
-Calendar, Elapsed Time & Time Zones — procedural day-of-week math, leap years, and world time-zone offsets (Low)
-Money, Discounts & Making Change — procedural practical mental math (-25%, exact change) (Low)
+NOW: Calendar, Elapsed Time & Time Zones — procedural day-of-week math, leap years, and world time-zone offsets (Low)
+NOW: Money, Discounts & Making Change — procedural practical mental math (-25%, exact change) (Low)
 Safety, Hazard & Everyday Symbols — GHS hazard pictograms, recycling codes, laundry care symbols (Medium)
-Weather & Compass Navigation — compass bearings (NNE, 225°), cloud types, Beaufort scale (Low–Med)
+NOW: Weather & Compass Navigation — compass bearings (NNE, 225°), cloud types, Beaufort scale (Low–Med)
 
 Computing & Codes (Currently 3 games)
 
-Logic Gates & Boolean Algebra — AND / OR / XOR / NOT / NAND truth tables & Canvas gate diagrams (Medium)
+NOW: Logic Gates & Boolean Algebra — AND / OR / XOR / NOT / NAND truth tables & Canvas gate diagrams (Medium)
 Visual Pattern & Matrix Reasoning (IQ-style) — shape rotation, count, and symmetry via GeometryShapeView (language-independent, Medium)
 Coordinate Grids & Transformations — read (x, y) coordinates, quadrants, and axis reflections on Canvas (Medium)
 Data Units & CS Fundamentals — bit/Byte/KB/MB/GB, powers of 2, HTTP status codes, file extensions (Low)

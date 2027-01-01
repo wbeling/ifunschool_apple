@@ -75,12 +75,26 @@
 		V2AUDTESTBUILDMAC /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2AUDTESTBUILDTVO /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2BALVIEWBUILD010000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
+		V2CMPVIEWBUILD010000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2LGVIEWBUILD0100000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDMAC000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
+		V2CMPVIEWBUILDMAC000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2LGVIEWBUILDMAC0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDT01000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
+		V2CMPVIEWBUILDT01000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2LGVIEWBUILDT010000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDTMAC00001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
+		V2CMPVIEWBUILDTMAC00001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2LGVIEWBUILDTMAC000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDTTVO00001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
+		V2CMPVIEWBUILDTTVO00001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2LGVIEWBUILDTTVO000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDTVO000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
+		V2CMPVIEWBUILDTVO000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2LGVIEWBUILDTVO0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDVIS0000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
+		V2CMPVIEWBUILDVIS0000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2LGVIEWBUILDVIS0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BARTBUILD010000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BARTBUILDMAC000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BARTBUILDT01000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
@@ -90,13 +104,45 @@
 		V2BARTBUILDVIS000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BARTBUILDWCH000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BSCLBUILD010000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILD010000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILD010000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILD010000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILD010000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDMAC000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILDMAC000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILDMAC000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILDMAC000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILDMAC000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDT01000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILDT01000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILDT01000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILDT01000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILDT01000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDTMAC00000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILDTMAC00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILDTMAC00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILDTMAC00000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILDTMAC00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDTTVO00000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILDTTVO00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILDTTVO00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILDTTVO00000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILDTTVO00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDTVO000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILDTVO000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILDTVO000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILDTVO000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILDTVO000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDVIS000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILDVIS000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILDVIS000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILDVIS000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILDVIS000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDWCH000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
+		V2MONYBUILDWCH000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2WNAVBUILDWCH000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2LGATBUILDWCH000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2CALTZBUILDWCH000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BTNSTYLEIOS00000000 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */; };
 		V2BTNSTYLEMAC00000000 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */; };
 		V2BTNSTYLETVO00000000 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */; };
@@ -485,8 +531,14 @@
 		V2ANATFILEREF0000000001 /* QuestionGenerator+Anatomy.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Anatomy.swift"; sourceTree = "<group>"; };
 		V2ANIMFILEREF0000000001 /* QuestionGenerator+Animals.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Animals.swift"; sourceTree = "<group>"; };
 		V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BalanceScaleView.swift; sourceTree = "<group>"; };
+		V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CompassRoseView.swift; sourceTree = "<group>"; };
+		V2LGVIEWFILEREF0000001 /* LogicGateView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogicGateView.swift; sourceTree = "<group>"; };
 		V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+BooksArt.swift"; sourceTree = "<group>"; };
 		V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+BalanceScales.swift"; sourceTree = "<group>"; };
+		V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+MoneyDiscounts.swift"; sourceTree = "<group>"; };
+		V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+WeatherCompass.swift"; sourceTree = "<group>"; };
+		V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+LogicGates.swift"; sourceTree = "<group>"; };
+		V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CalendarTimeZones.swift"; sourceTree = "<group>"; };
 		V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ButtonStyles.swift; sourceTree = "<group>"; };
 		V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CellGenetics.swift"; sourceTree = "<group>"; };
 		V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+EnglishIrregularVerbs.swift"; sourceTree = "<group>"; };
@@ -791,10 +843,16 @@
 				V2MYTHFILEREF0000000001 /* QuestionGenerator+Mythology.swift */,
 				V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */,
 				V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */,
+				V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */,
+				V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */,
+				V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */,
+				V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */,
 				V20000000000000000000021 /* GameViewModel.swift */,
 				V20000000000000000000022 /* GameView.swift */,
 				V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */,
 				V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */,
+				V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */,
+				V2LGVIEWFILEREF0000001 /* LogicGateView.swift */,
 				V20000000000000000000030 /* ScoreStorage.swift */,
 				V20000000000000000000031 /* AchievementService.swift */,
 				V20000000000000000000040 /* AudioService.swift */,
@@ -1159,6 +1217,8 @@
 				V2TASYMBUILD010000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
 				V2GEOSHAPEBUILD010000001 /* GeometryShapeView.swift in Sources */,
 				V2BALVIEWBUILD010000001 /* BalanceScaleView.swift in Sources */,
+				V2CMPVIEWBUILD010000001 /* CompassRoseView.swift in Sources */,
+				V2LGVIEWBUILD0100000001 /* LogicGateView.swift in Sources */,
 				V2TAGFXBUILD010000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILD0100000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILD01000000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1181,6 +1241,10 @@
 				V2MYTHBUILD010000000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILD010000000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILD010000000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILD010000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILD010000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILD010000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILD010000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 				V20000000000000000000024 /* GameViewModel.swift in Sources */,
 				V20000000000000000000025 /* GameView.swift in Sources */,
 				V20000000000000000000032 /* ScoreStorage.swift in Sources */,
@@ -1217,6 +1281,8 @@
 				V2TASYMBUILDTMAC00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
 				V2GEOSHAPEBUILDTMAC00001 /* GeometryShapeView.swift in Sources */,
 				V2BALVIEWBUILDTMAC00001 /* BalanceScaleView.swift in Sources */,
+				V2CMPVIEWBUILDTMAC00001 /* CompassRoseView.swift in Sources */,
+				V2LGVIEWBUILDTMAC000001 /* LogicGateView.swift in Sources */,
 				V2TAGFXBUILDTMAC00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDTMAC000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDTMAC0000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1239,6 +1305,10 @@
 				V2MYTHBUILDTMAC00000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILDTMAC00000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILDTMAC00000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILDTMAC00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILDTMAC00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILDTMAC00000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILDTMAC00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 				V2GMSRCTESTBUILDMAC /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD03 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -1268,6 +1338,8 @@
 				V2TASYMBUILDMAC000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
 				V2GEOSHAPEBUILDMAC000001 /* GeometryShapeView.swift in Sources */,
 				V2BALVIEWBUILDMAC000001 /* BalanceScaleView.swift in Sources */,
+				V2CMPVIEWBUILDMAC000001 /* CompassRoseView.swift in Sources */,
+				V2LGVIEWBUILDMAC0000001 /* LogicGateView.swift in Sources */,
 				V2TAGFXBUILDMAC000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDMAC0000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDMAC00000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1290,6 +1362,10 @@
 				V2MYTHBUILDMAC000000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILDMAC000000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILDMAC000000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILDMAC000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILDMAC000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILDMAC000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILDMAC000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 				V2MSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2MSRC000000000000000007 /* GameView.swift in Sources */,
 				V2MSRC000000000000000008 /* ScoreStorage.swift in Sources */,
@@ -1330,6 +1406,8 @@
 				V2TASYMBUILDTVO000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
 				V2GEOSHAPEBUILDTVO000001 /* GeometryShapeView.swift in Sources */,
 				V2BALVIEWBUILDTVO000001 /* BalanceScaleView.swift in Sources */,
+				V2CMPVIEWBUILDTVO000001 /* CompassRoseView.swift in Sources */,
+				V2LGVIEWBUILDTVO0000001 /* LogicGateView.swift in Sources */,
 				V2TAGFXBUILDTVO000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDTVO0000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDTVO00000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1352,6 +1430,10 @@
 				V2MYTHBUILDTVO000000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILDTVO000000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILDTVO000000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILDTVO000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILDTVO000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILDTVO000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILDTVO000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 				V2TSRC000000000000000006 /* GameViewModel.swift in Sources */,
 				V2TSRC000000000000000007 /* GameView.swift in Sources */,
 				V2TSRC000000000000000008 /* ScoreStorage.swift in Sources */,
@@ -1388,6 +1470,8 @@
 				V2TASYMBUILDTTVO00000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
 				V2GEOSHAPEBUILDTTVO00001 /* GeometryShapeView.swift in Sources */,
 				V2BALVIEWBUILDTTVO00001 /* BalanceScaleView.swift in Sources */,
+				V2CMPVIEWBUILDTTVO00001 /* CompassRoseView.swift in Sources */,
+				V2LGVIEWBUILDTTVO000001 /* LogicGateView.swift in Sources */,
 				V2TAGFXBUILDTTVO00000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDTTVO000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDTTVO0000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1410,6 +1494,10 @@
 				V2MYTHBUILDTTVO00000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILDTTVO00000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILDTTVO00000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILDTTVO00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILDTTVO00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILDTTVO00000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILDTTVO00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 				V2GMSRCTESTBUILDTVO /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD02 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -1435,6 +1523,8 @@
 				V2TASYMBUILDT01000000001 /* QuestionGenerator+TrackASymbols.swift in Sources */,
 				V2GEOSHAPEBUILDT01000001 /* GeometryShapeView.swift in Sources */,
 				V2BALVIEWBUILDT01000001 /* BalanceScaleView.swift in Sources */,
+				V2CMPVIEWBUILDT01000001 /* CompassRoseView.swift in Sources */,
+				V2LGVIEWBUILDT010000001 /* LogicGateView.swift in Sources */,
 				V2TAGFXBUILDT01000000001 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2TBMSBUILDT010000000001 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2TBVISBUILDT0100000001 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1457,6 +1547,10 @@
 				V2MYTHBUILDT01000000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILDT01000000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILDT01000000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILDT01000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILDT01000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILDT01000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILDT01000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 				V2GMSRCTESTBUILD01 /* GameModel.swift in Sources */,
 				V2QGUNITTESTBUILD01 /* QuestionGeneratorTests.swift in Sources */,
 			);
@@ -1486,6 +1580,8 @@
 				V2VISBLD0000000000000018 /* QuestionGenerator+TrackASymbols.swift in Sources */,
 				V2VISBLD0000000000000019 /* GeometryShapeView.swift in Sources */,
 				V2BALVIEWBUILDVIS0000001 /* BalanceScaleView.swift in Sources */,
+				V2CMPVIEWBUILDVIS0000001 /* CompassRoseView.swift in Sources */,
+				V2LGVIEWBUILDVIS0000001 /* LogicGateView.swift in Sources */,
 				V2VISBLD0000000000000020 /* QuestionGenerator+TrackAGraphics.swift in Sources */,
 				V2VISBLD0000000000000021 /* QuestionGenerator+TrackBMultiSelect.swift in Sources */,
 				V2VISBLD0000000000000022 /* QuestionGenerator+TrackBVisual.swift in Sources */,
@@ -1508,6 +1604,10 @@
 				V2MYTHBUILDVIS000000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILDVIS000000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILDVIS000000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILDVIS000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILDVIS000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILDVIS000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILDVIS000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 				V2VISBLD0000000000000026 /* GameViewModel.swift in Sources */,
 				V2VISBLD0000000000000027 /* GameView.swift in Sources */,
 				V2VISBLD0000000000000028 /* ScoreStorage.swift in Sources */,
@@ -1567,6 +1667,10 @@
 				V2MYTHBUILDWCH000000001 /* QuestionGenerator+Mythology.swift in Sources */,
 				V2BARTBUILDWCH000000001 /* QuestionGenerator+BooksArt.swift in Sources */,
 				V2BSCLBUILDWCH000000001 /* QuestionGenerator+BalanceScales.swift in Sources */,
+				V2MONYBUILDWCH000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */,
+				V2WNAVBUILDWCH000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */,
+				V2LGATBUILDWCH000000001 /* QuestionGenerator+LogicGates.swift in Sources */,
+				V2CALTZBUILDWCH000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

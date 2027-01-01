@@ -134,6 +134,7 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
     case worldLandmarks = "Zabytki i cuda świata"
     case worldMythology = "Mitologia świata"
     case booksArt = "Książki, autorzy i nurty sztuki"
+    case weatherCompass = "Pogoda i nawigacja"
 
     var id: String { rawValue }
 
@@ -206,6 +207,7 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
         case .worldLandmarks: return NSLocalizedString("progress_cat_world_landmarks", comment: "World Landmarks & Wonders")
         case .worldMythology: return NSLocalizedString("progress_cat_world_mythology", comment: "World Mythology")
         case .booksArt: return NSLocalizedString("progress_cat_books_art", comment: "Books, Authors & Art")
+        case .weatherCompass: return NSLocalizedString("progress_cat_weather_compass", comment: "Weather & Compass")
         }
     }
 }
@@ -459,6 +461,10 @@ enum GameType: Int, CaseIterable, Identifiable {
     case worldMythology = 61
     case booksArt = 62
     case balanceScales = 63
+    case moneyDiscounts = 64
+    case weatherCompass = 65
+    case logicGates = 66
+    case calendarTimeZones = 67
 
     var id: Int { rawValue }
 
@@ -566,6 +572,10 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .worldMythology: return NSLocalizedString("game_world_mythology", comment: "World Mythology")
         case .booksArt: return NSLocalizedString("game_books_art", comment: "Books, Authors & Art")
         case .balanceScales: return NSLocalizedString("game_balance_scales", comment: "Balance Scale Logic")
+        case .moneyDiscounts: return NSLocalizedString("game_money_discounts", comment: "Money & Discounts")
+        case .weatherCompass: return NSLocalizedString("game_weather_compass", comment: "Weather & Compass")
+        case .logicGates: return NSLocalizedString("game_logic_gates", comment: "Logic Gates & Boolean Algebra")
+        case .calendarTimeZones: return NSLocalizedString("game_calendar_time_zones", comment: "Calendar & Time Zones")
         }
     }
 
@@ -634,6 +644,10 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .worldMythology: return "flame.fill"
         case .booksArt: return "theatermasks.fill"
         case .balanceScales: return "scalemass.fill"
+        case .moneyDiscounts: return "cart.fill"
+        case .weatherCompass: return "safari.fill"
+        case .logicGates: return "arrow.triangle.branch"
+        case .calendarTimeZones: return "calendar.badge.clock"
         }
     }
 
@@ -649,13 +663,13 @@ enum GameType: Int, CaseIterable, Identifiable {
             return .science
         case .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees:
             return .biology
-        case .binaryNumbers, .greekAlphabet, .audioMorse, .balanceScales:
+        case .binaryNumbers, .greekAlphabet, .audioMorse, .balanceScales, .logicGates:
             return .computing
         case .musicNotation, .earTraining, .colorMatching, .booksArt:
             return .musicArts
         case .irregularVerbs, .historicalTimelines, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldMythology:
             return .languagesHistory
-        case .analogClock, .trafficSigns:
+        case .analogClock, .trafficSigns, .moneyDiscounts, .weatherCompass, .calendarTimeZones:
             return .everydaySkills
         }
     }
@@ -720,6 +734,7 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .worldLandmarks: return .worldLandmarks
         case .worldMythology: return .worldMythology
         case .booksArt: return .booksArt
+        case .weatherCompass: return .weatherCompass
         default: return nil
         }
     }

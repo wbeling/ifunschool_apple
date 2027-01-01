@@ -138,7 +138,7 @@ final class QuestionGeneratorTests: XCTestCase {
             for level in GameLevel.allCases {
                 for qIndex in [0, 7, 14] {
                     let q = QuestionGenerator.shared.generateQuestion(gameType: gameType, level: level, questionIndex: qIndex)
-                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil || q.balanceScalePuzzle != nil
+                    let hasPrompt = !q.text.isEmpty || q.promptSymbolName != nil || q.flagImageName != nil || q.audioPrompt != nil || q.balanceScalePuzzle != nil || q.logicGatePrompt != nil
                     XCTAssertTrue(hasPrompt, "Question prompt empty for \(gameType) level \(level)")
                     let allowedCounts = (gameType == .balanceScales) ? [3, 4, 5] : [2, 4, 6]
                     XCTAssertTrue(allowedCounts.contains(q.options.count), "Options count \(q.options.count) not in \(allowedCounts) for \(gameType) level \(level)")
@@ -603,12 +603,12 @@ final class QuestionGeneratorTests: XCTestCase {
     // MARK: - 20. Dynamic Game Count Scaling Tests
     @MainActor
     func testDynamicGameCountScaling() throws {
-        XCTAssertEqual(GameType.allCases.count, 63)
+        XCTAssertEqual(GameType.allCases.count, 67)
         if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
-            XCTAssertEqual(GameType.availableCases.count, 63)
+            XCTAssertEqual(GameType.availableCases.count, 67)
             XCTAssertTrue(GameType.astronomy.isAvailableOnCurrentOS)
         } else {
-            XCTAssertEqual(GameType.availableCases.count, 62)
+            XCTAssertEqual(GameType.availableCases.count, 66)
             XCTAssertFalse(GameType.astronomy.isAvailableOnCurrentOS)
         }
         let ios15NewGames: [GameType] = [
@@ -617,7 +617,7 @@ final class QuestionGeneratorTests: XCTestCase {
             .reverseFlags, .trueFalseBlitz, .colorMatching,
             .sortNumbers, .scienceSequences, .historicalTimelines,
             .earTraining, .audioMorse, .spokenMath,
-            .irregularVerbs, .worldRivers, .riverShapes, .seasCountries, .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldLandmarks, .worldMythology, .booksArt, .balanceScales
+            .irregularVerbs, .worldRivers, .riverShapes, .seasCountries, .animalKingdom, .humanAnatomy, .foodChains, .cellGenetics, .plantsTrees, .wordRelations, .partsOfSpeech, .wordRoots, .writingSystems, .inventions, .worldLandmarks, .worldMythology, .booksArt, .balanceScales, .moneyDiscounts, .weatherCompass, .logicGates, .calendarTimeZones
         ]
         for game in ios15NewGames {
             XCTAssertTrue(game.isAvailableOnCurrentOS, "\(game) must be available on iOS 15.6+")
@@ -1400,7 +1400,7 @@ final class QuestionGeneratorTests: XCTestCase {
         let allGames = GameType.allCases
         let grouped = Dictionary(grouping: allGames, by: \.category)
 
-        XCTAssertEqual(allGames.count, 63, "Expected 63 GameType cases")
+        XCTAssertEqual(allGames.count, 67, "Expected 67 GameType cases")
         XCTAssertEqual(grouped.values.flatMap { $0 }.count, allGames.count, "All games must map to a single category with no duplicates")
         XCTAssertEqual(Set(grouped.keys), Set(GameCategory.allCases), "Every GameCategory must have at least one game")
 
@@ -2987,6 +2987,442 @@ final class QuestionGeneratorTests: XCTestCase {
         XCTAssertTrue(godlikeApp.buttons["btn_answer_3"].exists)
         XCTAssertEqual(godlikeApp.state, .runningForeground)
         godlikeApp.terminate()
+    }
+
+    // MARK: - 58. Money, Discounts & Making Change (64)
+    @MainActor
+    func testMoneyDiscountsAllLevels() throws {
+        XCTAssertEqual(GameType.moneyDiscounts.category, .everydaySkills)
+        XCTAssertEqual(GameType.moneyDiscounts.categoryColor, .teal)
+        XCTAssertNil(GameType.moneyDiscounts.progressCategory)
+        XCTAssertFalse(GameType.moneyDiscounts.requiresIOS16)
+
+        let gen = QuestionGenerator.shared
+        let whole = gen.formatMoney(cents: 2000)
+        let half = gen.formatMoney(cents: 1250)
+        let nick = gen.formatMoney(cents: 1205)
+        XCTAssertFalse(whole.isEmpty)
+        XCTAssertFalse(whole.contains(".00") || whole.contains(",00"), "Whole amount should omit trailing zeros: \(whole)")
+        XCTAssertTrue(half.contains("50"), "Fractional amount should keep 2 decimal digits: \(half)")
+        XCTAssertTrue(nick.contains("05"), "Fractional amount should pad leading zero: \(nick)")
+
+        for level in GameLevel.allCases {
+            for _ in 0..<50 {
+                let q = gen.generateQuestion(gameType: .moneyDiscounts, level: level)
+                XCTAssertFalse(q.text.isEmpty, "Empty text for moneyDiscounts \(level)")
+                XCTAssertFalse((q.subtext ?? "").isEmpty, "Empty subtext for moneyDiscounts \(level)")
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for moneyDiscounts \(level)")
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in moneyDiscounts \(level): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+                XCTAssertTrue((0..<4).contains(q.correctIndex))
+                XCTAssertGreaterThan(q.maxTime, 0)
+                XCTAssertEqual(q.interactionMode, .singleChoice)
+            }
+
+            let session = gen.generateGameQuestions(gameType: .moneyDiscounts, level: level, playerID: "test_money", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertTrue(session.allSatisfy { $0.options.count == 4 && Set($0.options).count == 4 })
+        }
+
+        // Launch smoke test verifying the level starts and responds cleanly in UI
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=64_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Money & Discounts failed to start")
+        XCTAssertTrue(app.buttons["btn_answer_3"].exists)
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+    }
+
+    // MARK: - 59. Weather & Compass Navigation (65)
+    @MainActor
+    func testWeatherCompassAllLevelsAndProgress() throws {
+        let gen = QuestionGenerator.shared
+        let items = gen.allWeatherNavItems
+        XCTAssertEqual(items.count, 100)
+        XCTAssertEqual(Set(items.map { $0.key }).count, 100)
+        XCTAssertEqual(items.filter { $0.levels.count > 1 }.count, 20, "Expected 20 overlapping bridge items")
+
+        XCTAssertEqual(GameType.weatherCompass.category, .everydaySkills)
+        XCTAssertEqual(GameType.weatherCompass.categoryColor, .teal)
+        XCTAssertEqual(GameType.weatherCompass.progressCategory, .weatherCompass)
+        XCTAssertFalse(GameType.weatherCompass.requiresIOS16)
+
+        let requiredLangs = ["en", "pl", "de", "es", "fr", "he"]
+        for topic in WeatherNavTopic.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((topic.names[lang] ?? "").isEmpty, "Missing \(lang) for WeatherNavTopic.\(topic)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.topic == topic }.count, 15, "Topic \(topic) needs >=15 items")
+        }
+        for group in WeatherNavGroup.allCases {
+            for lang in requiredLangs {
+                XCTAssertFalse((group.names[lang] ?? "").isEmpty, "Missing \(lang) for WeatherNavGroup.\(group)")
+            }
+            XCTAssertGreaterThanOrEqual(items.filter { $0.group == group }.count, 4, "Group \(group) needs >=4 items")
+        }
+
+        for lang in requiredLangs {
+            var seenTerms = Set<String>()
+            for item in items {
+                let term = (item.term[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let clue = (item.clue[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let detail = (item.detail[lang] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                XCTAssertFalse(term.isEmpty, "Missing term[\(lang)] for \(item.key)")
+                XCTAssertFalse(clue.isEmpty, "Missing clue[\(lang)] for \(item.key)")
+                XCTAssertFalse(detail.isEmpty, "Missing detail[\(lang)] for \(item.key)")
+                XCTAssertTrue(seenTerms.insert(term.lowercased()).inserted, "Duplicate term[\(lang)] '\(term)' for \(item.key)")
+            }
+        }
+
+        let compassSub = NSLocalizedString("prompt_wnav_compass", comment: "")
+        let bearingSub = NSLocalizedString("prompt_wnav_bearing", comment: "")
+        let identifySub = NSLocalizedString("prompt_wnav_identify", comment: "")
+        let meaningSub = NSLocalizedString("prompt_wnav_meaning", comment: "")
+
+        for level in GameLevel.allCases {
+            let pool = gen.weatherNavPool(for: level)
+            XCTAssertEqual(pool.count, 20, "Expected exactly 20 items for \(level)")
+            XCTAssertEqual(gen.itemKeysForLevel(gameType: .weatherCompass, level: level).count, 20)
+
+            for _ in 0..<45 {
+                let q = gen.generateQuestion(gameType: .weatherCompass, level: level)
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for \(q.itemKey)")
+                XCTAssertEqual(Set(q.options.map { $0.lowercased() }).count, 4, "Duplicate options for \(q.itemKey): \(q.options)")
+                XCTAssertTrue(q.options.allSatisfy { !$0.isEmpty })
+
+                guard let item = gen.weatherNavByKey(q.itemKey) else {
+                    XCTFail("Unknown weatherCompass itemKey \(q.itemKey)")
+                    continue
+                }
+
+                switch q.interactionMode {
+                case .singleChoice:
+                    if q.subtext == compassSub {
+                        XCTAssertNotNil(q.compassPrompt, "Expected compassPrompt for \(item.key)")
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedWeatherNavTerm(for: item))
+                    } else if q.subtext == bearingSub {
+                        XCTAssertNotNil(q.compassPrompt, "Expected compassPrompt for \(item.key)")
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedWeatherNavClue(for: item))
+                    } else if q.subtext == identifySub {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedWeatherNavTerm(for: item))
+                    } else if q.subtext == meaningSub {
+                        XCTAssertEqual(q.options[q.correctIndex], gen.localizedWeatherNavClue(for: item))
+                    } else {
+                        XCTFail("Unexpected subtext '\(q.subtext ?? "")' for \(item.key)")
+                    }
+                case .multiSelect(let indices):
+                    XCTAssertFalse(indices.isEmpty)
+                    guard let group = gen.weatherNavGroup(matchingLocalizedTitle: q.text) else {
+                        XCTFail("Unrecognized WeatherNavGroup title '\(q.text)' for \(item.key)")
+                        continue
+                    }
+                    for (idx, optTerm) in q.options.enumerated() {
+                        guard let optItem = items.first(where: { gen.localizedWeatherNavTerm(for: $0).lowercased() == optTerm.lowercased() }) else {
+                            XCTFail("Could not resolve weatherNav option '\(optTerm)'")
+                            continue
+                        }
+                        XCTAssertEqual(indices.contains(idx), optItem.group == group, "Group mismatch for \(optItem.key) in \(group)")
+                    }
+                case .tapToOrder:
+                    XCTFail("Unexpected tapToOrder for weatherCompass")
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .weatherCompass, level: level, playerID: "test_wnav", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15)
+        }
+
+        // Live UI launch smoke test for CompassRoseView (Beginner + Hard with turn arc / hidden labels)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=65_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Weather & Compass Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let hardApp = XCUIApplication()
+        hardApp.launchArguments = ["-UITestOpenGame=65_3"]
+        hardApp.launch()
+        XCTAssertTrue(hardApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Weather & Compass Hard failed to start")
+        XCTAssertEqual(hardApp.state, .runningForeground)
+        hardApp.terminate()
+    }
+
+    // MARK: - 60. Logic Gates & Boolean Algebra (66)
+    func testLogicGatesAllLevels() throws {
+        XCTAssertEqual(GameType.logicGates.rawValue, 66)
+        XCTAssertEqual(GameType.logicGates.category, .computing)
+        XCTAssertEqual(GameType.logicGates.categoryColor, .indigo)
+        XCTAssertNil(GameType.logicGates.progressCategory)
+        XCTAssertFalse(GameType.logicGates.requiresIOS16)
+        XCTAssertEqual(GameType.logicGates.systemIcon, "arrow.triangle.branch")
+
+        func evalGate(_ gate: LogicGateType, _ a: Bool, _ b: Bool = false) -> Bool {
+            switch gate {
+            case .and:  return a && b
+            case .or:   return a || b
+            case .xor:  return a != b
+            case .not:  return !a
+            case .nand: return !(a && b)
+            case .nor:  return !(a || b)
+            case .xnor: return a == b
+            }
+        }
+
+        func evalCircuit(_ layout: LogicCircuitLayout, a: Bool, b: Bool, c: Bool = false, d: Bool = false) -> Bool {
+            switch layout {
+            case .unaryAfterBinary(let f, let s, _, _, _):
+                return evalGate(s, evalGate(f, a, b))
+            case .binaryCascadeTop(let f, let s, _, _, _, _):
+                return evalGate(s, evalGate(f, a, b), c)
+            case .binaryCascadeBottom(let f, let s, _, _, _, _):
+                return evalGate(s, a, evalGate(f, b, c))
+            case .twoStageTree(let t, let bot, let fin, _, _, _, _, _):
+                return evalGate(fin, evalGate(t, a, b), evalGate(bot, c, d))
+            case .sharedTwoInputCascade(let f, let s, let useA, _, _, _):
+                return evalGate(s, evalGate(f, a, b), useA ? a : b)
+            }
+        }
+
+        let gen = QuestionGenerator.shared
+        for level in GameLevel.allCases {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .logicGates, level: level)
+                guard let prompt = q.logicGatePrompt else {
+                    XCTFail("Missing logicGatePrompt for \(level)")
+                    continue
+                }
+                XCTAssertFalse(q.text.isEmpty)
+                XCTAssertFalse((q.subtext ?? "").isEmpty)
+                XCTAssertTrue([2, 4].contains(q.options.count), "Unexpected option count \(q.options.count) for \(level)")
+                XCTAssertEqual(Set(q.options).count, q.options.count, "Duplicate options in \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < q.options.count)
+
+                switch prompt {
+                case .singleGate(let gate, let inputs, let output, let showLabel, _):
+                    if !showLabel {
+                        XCTAssertEqual(q.options[q.correctIndex], gate.label)
+                    } else if output == .unknown {
+                        let a = inputs[0].boolValue!
+                        let b = inputs.count > 1 ? inputs[1].boolValue! : false
+                        let expected = evalGate(gate, a, b) ? "1" : "0"
+                        XCTAssertEqual(q.options[q.correctIndex], expected, "Wrong single-gate output for \(gate) \(inputs)")
+                    } else if let targetOut = output.boolValue, let unknownIdx = inputs.firstIndex(of: .unknown) {
+                        var in0 = inputs.map { $0.boolValue ?? false }
+                        var in1 = inputs.map { $0.boolValue ?? false }
+                        in0[unknownIdx] = false
+                        in1[unknownIdx] = true
+                        let out0 = evalGate(gate, in0[0], in0.count > 1 ? in0[1] : false)
+                        let out1 = evalGate(gate, in1[0], in1.count > 1 ? in1[1] : false)
+                        XCTAssertNotEqual(out0, out1, "Missing input must be uniquely forced for \(gate)")
+                        let expected = (out0 == targetOut) ? "0" : "1"
+                        XCTAssertEqual(q.options[q.correctIndex], expected)
+                    }
+
+                case .circuit(let layout, _):
+                    if case .multiSelect(let correctIndices) = q.interactionMode {
+                        XCTAssertTrue((1...3).contains(correctIndices.count), "multiSelect should have 1...3 correct pairs")
+                        let pairs: [(Bool, Bool)] = [(false, false), (false, true), (true, false), (true, true)]
+                        for (idx, pair) in pairs.enumerated() {
+                            let expectedOn = evalCircuit(layout, a: pair.0, b: pair.1)
+                            XCTAssertEqual(correctIndices.contains(idx), expectedOn, "multiSelect mismatch for \(layout) at \(pair)")
+                        }
+                    } else {
+                        switch layout {
+                        case .unaryAfterBinary(_, _, let inA, let inB, let output):
+                            if output == .unknown, let a = inA.boolValue, let b = inB.boolValue {
+                                XCTAssertEqual(q.options[q.correctIndex], evalCircuit(layout, a: a, b: b) ? "1" : "0")
+                            } else if let target = output.boolValue {
+                                let vals = [inA, inB]
+                                if let uIdx = vals.firstIndex(of: .unknown) {
+                                    let known = vals[1 - uIdx].boolValue!
+                                    let o0 = evalCircuit(layout, a: uIdx == 0 ? false : known, b: uIdx == 1 ? false : known)
+                                    let o1 = evalCircuit(layout, a: uIdx == 0 ? true : known, b: uIdx == 1 ? true : known)
+                                    XCTAssertNotEqual(o0, o1)
+                                    XCTAssertEqual(q.options[q.correctIndex], (o0 == target) ? "0" : "1")
+                                }
+                            }
+                        case .binaryCascadeTop(_, _, let inA, let inB, let inC, let output):
+                            if output == .unknown, let a = inA.boolValue, let b = inB.boolValue, let c = inC.boolValue {
+                                XCTAssertEqual(q.options[q.correctIndex], evalCircuit(layout, a: a, b: b, c: c) ? "1" : "0")
+                            } else if let target = output.boolValue {
+                                let vals = [inA, inB, inC]
+                                if let uIdx = vals.firstIndex(of: .unknown) {
+                                    let a0 = uIdx == 0 ? false : inA.boolValue!
+                                    let b0 = uIdx == 1 ? false : inB.boolValue!
+                                    let c0 = uIdx == 2 ? false : inC.boolValue!
+                                    let a1 = uIdx == 0 ? true : inA.boolValue!
+                                    let b1 = uIdx == 1 ? true : inB.boolValue!
+                                    let c1 = uIdx == 2 ? true : inC.boolValue!
+                                    let o0 = evalCircuit(layout, a: a0, b: b0, c: c0)
+                                    let o1 = evalCircuit(layout, a: a1, b: b1, c: c1)
+                                    XCTAssertNotEqual(o0, o1)
+                                    XCTAssertEqual(q.options[q.correctIndex], (o0 == target) ? "0" : "1")
+                                }
+                            }
+                        case .binaryCascadeBottom(_, _, let inA, let inB, let inC, let output):
+                            if output == .unknown, let a = inA.boolValue, let b = inB.boolValue, let c = inC.boolValue {
+                                XCTAssertEqual(q.options[q.correctIndex], evalCircuit(layout, a: a, b: b, c: c) ? "1" : "0")
+                            }
+                        case .twoStageTree(_, _, _, let inA, let inB, let inC, let inD, let output):
+                            if output == .unknown, let a = inA.boolValue, let b = inB.boolValue, let c = inC.boolValue, let d = inD.boolValue {
+                                XCTAssertEqual(q.options[q.correctIndex], evalCircuit(layout, a: a, b: b, c: c, d: d) ? "1" : "0")
+                            }
+                        case .sharedTwoInputCascade:
+                            break
+                        }
+                    }
+
+                case .truthTable(let title, _, let rows):
+                    if let hidden = rows.first(where: { $0.hideOutput }) {
+                        XCTAssertEqual(q.options[q.correctIndex], hidden.output ? "1" : "0")
+                    } else if title == "?" {
+                        let selectedLabel = q.options[q.correctIndex]
+                        guard let gate = LogicGateType.allCases.first(where: { $0.label == selectedLabel }) else {
+                            XCTFail("Unknown gate label \(selectedLabel)")
+                            continue
+                        }
+                        for row in rows {
+                            let expected = evalGate(gate, row.inputs[0], row.inputs.count > 1 ? row.inputs[1] : false)
+                            XCTAssertEqual(row.output, expected)
+                        }
+                    }
+
+                case .expressionCard(let expr):
+                    XCTAssertFalse(expr.isEmpty)
+                    XCTAssertEqual(q.options.count, 4)
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .logicGates, level: level, playerID: "test_lg", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Expected 15 unique questions for logicGates \(level)")
+            for sq in session {
+                XCTAssertNotNil(sq.logicGatePrompt, "logicGatePrompt must be forwarded in generateGenericQuestions")
+            }
+        }
+
+        // Live UI launch smoke tests for LogicGateView (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=66_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Logic Gates Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=66_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Logic Gates Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
+    }
+
+    // MARK: - 61. Calendar, Elapsed Time & Time Zones (67)
+    func testCalendarTimeZonesAllLevels() throws {
+        XCTAssertEqual(GameType.calendarTimeZones.rawValue, 67)
+        XCTAssertEqual(GameType.calendarTimeZones.category, .everydaySkills)
+        XCTAssertEqual(GameType.calendarTimeZones.categoryColor, .teal)
+        XCTAssertNil(GameType.calendarTimeZones.progressCategory)
+        XCTAssertFalse(GameType.calendarTimeZones.requiresIOS16)
+        XCTAssertEqual(GameType.calendarTimeZones.systemIcon, "calendar.badge.clock")
+
+        // Pure Gregorian CalendarMath verification
+        XCTAssertFalse(CalendarMath.isLeapYear(1800))
+        XCTAssertFalse(CalendarMath.isLeapYear(1900))
+        XCTAssertTrue(CalendarMath.isLeapYear(2000))
+        XCTAssertFalse(CalendarMath.isLeapYear(2023))
+        XCTAssertTrue(CalendarMath.isLeapYear(2024))
+        XCTAssertFalse(CalendarMath.isLeapYear(2100))
+        XCTAssertTrue(CalendarMath.isLeapYear(2400))
+
+        XCTAssertEqual(CalendarMath.daysInMonth(2, year: 2024), 29)
+        XCTAssertEqual(CalendarMath.daysInMonth(2, year: 2023), 28)
+        XCTAssertEqual(CalendarMath.daysInMonth(2, year: 1900), 28)
+        XCTAssertEqual(CalendarMath.daysInMonth(2, year: 2000), 29)
+
+        let leapAdd = CalendarMath.addDays(year: 2024, month: 2, day: 27, delta: 3)
+        XCTAssertEqual(leapAdd.year, 2024)
+        XCTAssertEqual(leapAdd.month, 3)
+        XCTAssertEqual(leapAdd.day, 1)
+
+        let nonLeapAdd = CalendarMath.addDays(year: 2023, month: 2, day: 27, delta: 3)
+        XCTAssertEqual(nonLeapAdd.year, 2023)
+        XCTAssertEqual(nonLeapAdd.month, 3)
+        XCTAssertEqual(nonLeapAdd.day, 2)
+
+        XCTAssertEqual(CalendarMath.daysBetween(y1: 2024, m1: 2, d1: 20, y2: 2024, m2: 3, d2: 5), 14)
+        XCTAssertEqual(CalendarMath.daysBetween(y1: 2023, m1: 2, d1: 20, y2: 2023, m2: 3, d2: 5), 13)
+
+        // Trans-oceanic flight: San Francisco (UTC-8) Fri 22:15 + 11h 30m -> Tokyo (UTC+9) Sun 02:45
+        let flight = CalendarMath.shiftTime(weekday: 4, hour: 22, minute: 15, deltaMinutes: 11 * 60 + 30 + 17 * 60)
+        XCTAssertEqual(flight.dayShift, 2)
+        XCTAssertEqual(flight.weekday, 6)
+        XCTAssertEqual(flight.hour, 2)
+        XCTAssertEqual(flight.minute, 45)
+
+        // Negative midnight wrap check: Mon 01:00 - 2h 30m -> Sun 22:30 (dayShift -1)
+        let back = CalendarMath.shiftTime(weekday: 0, hour: 1, minute: 0, deltaMinutes: -150)
+        XCTAssertEqual(back.dayShift, -1)
+        XCTAssertEqual(back.weekday, 6)
+        XCTAssertEqual(back.hour, 22)
+        XCTAssertEqual(back.minute, 30)
+
+        let gen = QuestionGenerator.shared
+        for level in GameLevel.allCases {
+            for _ in 0..<60 {
+                let q = gen.generateQuestion(gameType: .calendarTimeZones, level: level)
+                XCTAssertFalse(q.text.isEmpty, "Empty text for calendarTimeZones \(level)")
+                XCTAssertFalse((q.subtext ?? "").isEmpty, "Empty subtext for calendarTimeZones \(level)")
+                XCTAssertEqual(q.options.count, 4, "Expected 4 options for calendarTimeZones \(level)")
+                XCTAssertEqual(Set(q.options).count, 4, "Duplicate options in calendarTimeZones \(level): \(q.options)")
+                XCTAssertTrue(q.correctIndex >= 0 && q.correctIndex < 4)
+
+                if case .multiSelect(let correctIndices) = q.interactionMode {
+                    XCTAssertTrue((1...3).contains(correctIndices.count), "Expected 1...3 correct leap years, got \(correctIndices)")
+                    for (idx, opt) in q.options.enumerated() {
+                        guard let yr = Int(opt) else {
+                            XCTFail("Expected year string in multiSelect, got \(opt)")
+                            continue
+                        }
+                        XCTAssertEqual(correctIndices.contains(idx), CalendarMath.isLeapYear(yr), "Leap year mismatch for \(yr)")
+                    }
+                }
+            }
+
+            let session = gen.generateGameQuestions(gameType: .calendarTimeZones, level: level, playerID: "test_caltz", count: 15)
+            XCTAssertEqual(session.count, 15)
+            XCTAssertEqual(Set(session.map { $0.itemKey }).count, 15, "Expected 15 unique questions for calendarTimeZones \(level)")
+        }
+
+        // Live UI launch smoke tests (Beginner + Godlike)
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestOpenGame=67_0"]
+        app.launch()
+        let btn0 = app.buttons["btn_answer_0"]
+        XCTAssertTrue(btn0.waitForExistence(timeout: 10), "Calendar & Time Zones Beginner failed to start")
+        btn0.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(app.state, .runningForeground)
+        app.terminate()
+
+        let godApp = XCUIApplication()
+        godApp.launchArguments = ["-UITestOpenGame=67_5"]
+        godApp.launch()
+        XCTAssertTrue(godApp.buttons["btn_answer_0"].waitForExistence(timeout: 10), "Calendar & Time Zones Godlike failed to start")
+        XCTAssertEqual(godApp.state, .runningForeground)
+        godApp.terminate()
     }
 }
 

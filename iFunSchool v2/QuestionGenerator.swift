@@ -103,6 +103,8 @@ struct Question {
     let optionVisuals: [OptionVisual]?
     let audioPrompt: AudioPrompt?
     let balanceScalePuzzle: BalanceScalePuzzle?
+    let compassPrompt: CompassPrompt?
+    let logicGatePrompt: LogicGatePrompt?
 
     init(
         itemKey: String = "",
@@ -122,7 +124,9 @@ struct Question {
         interactionMode: QuestionInteractionMode = .singleChoice,
         optionVisuals: [OptionVisual]? = nil,
         audioPrompt: AudioPrompt? = nil,
-        balanceScalePuzzle: BalanceScalePuzzle? = nil
+        balanceScalePuzzle: BalanceScalePuzzle? = nil,
+        compassPrompt: CompassPrompt? = nil,
+        logicGatePrompt: LogicGatePrompt? = nil
     ) {
         self.itemKey = itemKey
         self.text = text
@@ -142,6 +146,8 @@ struct Question {
         self.optionVisuals = optionVisuals
         self.audioPrompt = audioPrompt
         self.balanceScalePuzzle = balanceScalePuzzle
+        self.compassPrompt = compassPrompt
+        self.logicGatePrompt = logicGatePrompt
     }
 }
 
@@ -801,6 +807,14 @@ class QuestionGenerator {
             return generateBooksArt(level: level, maxTime: time)
         case .balanceScales:
             return generateBalanceScales(level: level, maxTime: time)
+        case .moneyDiscounts:
+            return generateMoneyDiscounts(level: level, maxTime: time)
+        case .weatherCompass:
+            return generateWeatherCompass(level: level, maxTime: time)
+        case .logicGates:
+            return generateLogicGatesQuestion(level: level, questionIndex: questionIndex)
+        case .calendarTimeZones:
+            return generateCalendarTimeZones(level: level, maxTime: time)
         }
     }
 
@@ -3779,6 +3793,8 @@ class QuestionGenerator {
             return mythsPool(for: level).map { $0.key }
         } else if gameType == .booksArt {
             return culturePool(for: level).map { $0.key }
+        } else if gameType == .weatherCompass {
+            return weatherNavPool(for: level).map { $0.key }
         }
         return []
     }
@@ -3943,6 +3959,9 @@ class QuestionGenerator {
         case .booksArt:
             let selected = selectPrioritizedItems(culturePool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeCultureQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .weatherCompass:
+            let selected = selectPrioritizedItems(weatherNavPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeWeatherNavQuestion(from: $0, level: level, maxTime: maxTime) }
         case .addition, .subtraction, .multiplication, .division:
             if level == .beginner || level == .easy {
                 return generateMathProgressQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
@@ -4261,6 +4280,10 @@ class QuestionGenerator {
                 signature = "\(q.text)_\(caption)"
             } else if let scalePuzzle = q.balanceScalePuzzle {
                 signature = scalePuzzle.signature
+            } else if let logicPrompt = q.logicGatePrompt {
+                signature = logicPrompt.signature
+            } else if gameType == .moneyDiscounts || gameType == .calendarTimeZones {
+                signature = "\(q.text)_\(q.subtext ?? "")_\(q.options.sorted().joined(separator: "|"))"
             } else {
                 signature = q.text
             }
@@ -4286,7 +4309,9 @@ class QuestionGenerator {
                     interactionMode: q.interactionMode,
                     optionVisuals: q.optionVisuals,
                     audioPrompt: q.audioPrompt,
-                    balanceScalePuzzle: q.balanceScalePuzzle
+                    balanceScalePuzzle: q.balanceScalePuzzle,
+                    compassPrompt: q.compassPrompt,
+                    logicGatePrompt: q.logicGatePrompt
                 )
                 questions.append(questionWithKey)
             }
@@ -4314,7 +4339,9 @@ class QuestionGenerator {
                 interactionMode: q.interactionMode,
                 optionVisuals: q.optionVisuals,
                 audioPrompt: q.audioPrompt,
-                balanceScalePuzzle: q.balanceScalePuzzle
+                balanceScalePuzzle: q.balanceScalePuzzle,
+                compassPrompt: q.compassPrompt,
+                logicGatePrompt: q.logicGatePrompt
             )
             questions.append(questionWithKey)
         }

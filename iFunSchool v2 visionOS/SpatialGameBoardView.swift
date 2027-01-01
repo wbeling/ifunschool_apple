@@ -200,6 +200,11 @@ struct SpatialGameBoardView: View {
                 } else if let balancePuzzle = question.balanceScalePuzzle {
                     BalanceScalePuzzleView(puzzle: balancePuzzle, isCompact: false, isSpatial: true)
                         .padding(.horizontal, 12)
+                } else if let compassPrompt = question.compassPrompt {
+                    CompassRoseView(prompt: compassPrompt, isCompact: false, isSpatial: true)
+                } else if let logicPrompt = question.logicGatePrompt {
+                    LogicGateView(prompt: logicPrompt, isCompact: false, isSpatial: true)
+                        .padding(.horizontal, 12)
                 } else if let symbolName = question.promptSymbolName {
                     symbolPrompt(question: question, symbolName: symbolName)
                 } else if question.audioPrompt != nil {

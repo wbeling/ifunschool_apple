@@ -333,6 +333,7 @@ struct ProgressGridView: View {
         case .worldLandmarks: return "mappin.and.ellipse"
         case .worldMythology: return "flame.fill"
         case .booksArt: return "theatermasks.fill"
+        case .weatherCompass: return "safari.fill"
         }
     }
 
@@ -983,6 +984,19 @@ struct ProgressGridView: View {
                     hideEqualsPrefix: true,
                     detailItems: generator.localizedCultureDetails(for: item),
                     detailSubtitle: generator.localizedCultureMedium(for: item.medium)
+                )
+            }
+        } else if selectedCategory == .weatherCompass {
+            return generator.allWeatherNavItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedWeatherNavTerm(for: item),
+                    resultStr: generator.localizedWeatherNavClue(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: generator.localizedWeatherNavDetails(for: item),
+                    detailSubtitle: generator.localizedWeatherNavTopic(for: item.topic)
                 )
             }
         }
