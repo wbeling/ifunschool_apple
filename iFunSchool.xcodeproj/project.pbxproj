@@ -75,26 +75,12 @@
 		V2AUDTESTBUILDMAC /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2AUDTESTBUILDTVO /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000040 /* AudioService.swift */; };
 		V2BALVIEWBUILD010000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
-		V2CMPVIEWBUILD010000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
-		V2LGVIEWBUILD0100000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDMAC000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
-		V2CMPVIEWBUILDMAC000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
-		V2LGVIEWBUILDMAC0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDT01000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
-		V2CMPVIEWBUILDT01000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
-		V2LGVIEWBUILDT010000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDTMAC00001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
-		V2CMPVIEWBUILDTMAC00001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
-		V2LGVIEWBUILDTMAC000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDTTVO00001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
-		V2CMPVIEWBUILDTTVO00001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
-		V2LGVIEWBUILDTTVO000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDTVO000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
-		V2CMPVIEWBUILDTVO000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
-		V2LGVIEWBUILDTVO0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BALVIEWBUILDVIS0000001 /* BalanceScaleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */; };
-		V2CMPVIEWBUILDVIS0000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
-		V2LGVIEWBUILDVIS0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2BARTBUILD010000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BARTBUILDMAC000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BARTBUILDT01000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
@@ -104,48 +90,24 @@
 		V2BARTBUILDVIS000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BARTBUILDWCH000000001 /* QuestionGenerator+BooksArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */; };
 		V2BSCLBUILD010000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILD010000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILD010000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILD010000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILD010000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDMAC000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILDMAC000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILDMAC000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILDMAC000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILDMAC000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDT01000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILDT01000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILDT01000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILDT01000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILDT01000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDTMAC00000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILDTMAC00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILDTMAC00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILDTMAC00000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILDTMAC00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDTTVO00000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILDTTVO00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILDTTVO00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILDTTVO00000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILDTTVO00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDTVO000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILDTVO000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILDTVO000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILDTVO000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILDTVO000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDVIS000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILDVIS000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILDVIS000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILDVIS000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILDVIS000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BSCLBUILDWCH000000001 /* QuestionGenerator+BalanceScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */; };
-		V2MONYBUILDWCH000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
-		V2WNAVBUILDWCH000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
-		V2LGATBUILDWCH000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
-		V2CALTZBUILDWCH000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2BTNSTYLEIOS00000000 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */; };
 		V2BTNSTYLEMAC00000000 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */; };
 		V2BTNSTYLETVO00000000 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */; };
+		V2CALTZBUILD010000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
+		V2CALTZBUILDMAC000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
+		V2CALTZBUILDT01000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
+		V2CALTZBUILDTMAC00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
+		V2CALTZBUILDTTVO00000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
+		V2CALTZBUILDTVO000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
+		V2CALTZBUILDVIS000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
+		V2CALTZBUILDWCH000000001 /* QuestionGenerator+CalendarTimeZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */; };
 		V2CELLBUILD010000000001 /* QuestionGenerator+CellGenetics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */; };
 		V2CELLBUILDMAC000000001 /* QuestionGenerator+CellGenetics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */; };
 		V2CELLBUILDT01000000001 /* QuestionGenerator+CellGenetics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */; };
@@ -154,6 +116,13 @@
 		V2CELLBUILDTVO000000001 /* QuestionGenerator+CellGenetics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */; };
 		V2CELLBUILDVIS000000001 /* QuestionGenerator+CellGenetics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */; };
 		V2CELLBUILDWCH000000001 /* QuestionGenerator+CellGenetics.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */; };
+		V2CMPVIEWBUILD010000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2CMPVIEWBUILDMAC000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2CMPVIEWBUILDT01000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2CMPVIEWBUILDTMAC00001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2CMPVIEWBUILDTTVO00001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2CMPVIEWBUILDTVO000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
+		V2CMPVIEWBUILDVIS0000001 /* CompassRoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */; };
 		V2ENGVRBBUILD0100000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
 		V2ENGVRBBUILDMAC0000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
 		V2ENGVRBBUILDT010000001 /* QuestionGenerator+EnglishIrregularVerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */; };
@@ -199,6 +168,21 @@
 		V2IPTTESTBUILD01 /* ItemProgressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1672FE6893D74518BA6C8251 /* ItemProgressTracker.swift */; };
 		V2IPTTESTBUILDMAC /* ItemProgressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1672FE6893D74518BA6C8251 /* ItemProgressTracker.swift */; };
 		V2IPTTESTBUILDTVO /* ItemProgressTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1672FE6893D74518BA6C8251 /* ItemProgressTracker.swift */; };
+		V2LGATBUILD010000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGATBUILDMAC000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGATBUILDT01000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGATBUILDTMAC00000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGATBUILDTTVO00000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGATBUILDTVO000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGATBUILDVIS000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGATBUILDWCH000000001 /* QuestionGenerator+LogicGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */; };
+		V2LGVIEWBUILD0100000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
+		V2LGVIEWBUILDMAC0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
+		V2LGVIEWBUILDT010000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
+		V2LGVIEWBUILDTMAC000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
+		V2LGVIEWBUILDTTVO000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
+		V2LGVIEWBUILDTVO0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
+		V2LGVIEWBUILDVIS0000001 /* LogicGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LGVIEWFILEREF0000001 /* LogicGateView.swift */; };
 		V2LMRKBUILD010000000001 /* QuestionGenerator+Landmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LMRKFILEREF0000000001 /* QuestionGenerator+Landmarks.swift */; };
 		V2LMRKBUILDMAC000000001 /* QuestionGenerator+Landmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LMRKFILEREF0000000001 /* QuestionGenerator+Landmarks.swift */; };
 		V2LMRKBUILDT01000000001 /* QuestionGenerator+Landmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LMRKFILEREF0000000001 /* QuestionGenerator+Landmarks.swift */; };
@@ -209,6 +193,14 @@
 		V2LMRKBUILDWCH000000001 /* QuestionGenerator+Landmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2LMRKFILEREF0000000001 /* QuestionGenerator+Landmarks.swift */; };
 		V2MACOSHELPBUILD000 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2UITESTFILE00000000001 /* SnapshotHelper.swift */; };
 		V2MACOSTESTBUILD000 /* iFunSchoolv2SnapshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2UITESTFILE00000000002 /* iFunSchoolv2SnapshotUITests.swift */; };
+		V2MONYBUILD010000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2MONYBUILDMAC000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2MONYBUILDT01000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2MONYBUILDTMAC00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2MONYBUILDTTVO00000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2MONYBUILDTVO000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2MONYBUILDVIS000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
+		V2MONYBUILDWCH000000001 /* QuestionGenerator+MoneyDiscounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */; };
 		V2MSRC000000000000000000 /* iFunSchoolv2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000002 /* iFunSchoolv2App.swift */; };
 		V2MSRC000000000000000001 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B733D2DA3018073600D648AE /* Colors.swift */; };
 		V2MSRC000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000003 /* ContentView.swift */; };
@@ -440,6 +432,14 @@
 		V2WATCHBLDAPP00000000001 /* iFunSchool Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = V2PRODUCTWATCH0000000000 /* iFunSchool Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		V2WATCHRES00000000000001 /* Assets-watchOS.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */; };
 		V2WATCHRES00000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
+		V2WNAVBUILD010000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2WNAVBUILDMAC000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2WNAVBUILDT01000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2WNAVBUILDTMAC00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2WNAVBUILDTTVO00000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2WNAVBUILDTVO000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2WNAVBUILDVIS000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
+		V2WNAVBUILDWCH000000001 /* QuestionGenerator+WeatherCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */; };
 		V2WORDBUILD010000000001 /* QuestionGenerator+WordRelations.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WORDFILEREF0000000001 /* QuestionGenerator+WordRelations.swift */; };
 		V2WORDBUILDMAC000000001 /* QuestionGenerator+WordRelations.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WORDFILEREF0000000001 /* QuestionGenerator+WordRelations.swift */; };
 		V2WORDBUILDT01000000001 /* QuestionGenerator+WordRelations.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WORDFILEREF0000000001 /* QuestionGenerator+WordRelations.swift */; };
@@ -489,7 +489,7 @@
 		B7014141301D3E960079DFCF /* iFunSchool v2UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "iFunSchool v2UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B72A51CB30188A050042546B /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
 		B733D2DA3018073600D648AE /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
-		B744EDC230E6DB0600203F46 /* iFunSchool v2 watchOS.entitlements */ = {isa = PBXFileReference; path = "iFunSchool v2 watchOS.entitlements"; sourceTree = "<group>"; };
+		B744EDC230E6DB0600203F46 /* iFunSchool v2 watchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iFunSchool v2 watchOS.entitlements"; sourceTree = "<group>"; };
 		B774D12D132D394200622D38 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		B775D6C51316EDFB00BDC76E /* GameKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameKit.framework; path = System/Library/Frameworks/GameKit.framework; sourceTree = SDKROOT; };
 		B775E4EE131C20B4000F37E7 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
@@ -531,22 +531,21 @@
 		V2ANATFILEREF0000000001 /* QuestionGenerator+Anatomy.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Anatomy.swift"; sourceTree = "<group>"; };
 		V2ANIMFILEREF0000000001 /* QuestionGenerator+Animals.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Animals.swift"; sourceTree = "<group>"; };
 		V2BALVIEWFILEREF0000001 /* BalanceScaleView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BalanceScaleView.swift; sourceTree = "<group>"; };
-		V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CompassRoseView.swift; sourceTree = "<group>"; };
-		V2LGVIEWFILEREF0000001 /* LogicGateView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogicGateView.swift; sourceTree = "<group>"; };
 		V2BARTFILEREF0000000001 /* QuestionGenerator+BooksArt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+BooksArt.swift"; sourceTree = "<group>"; };
 		V2BSCLFILEREF0000000001 /* QuestionGenerator+BalanceScales.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+BalanceScales.swift"; sourceTree = "<group>"; };
-		V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+MoneyDiscounts.swift"; sourceTree = "<group>"; };
-		V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+WeatherCompass.swift"; sourceTree = "<group>"; };
-		V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+LogicGates.swift"; sourceTree = "<group>"; };
-		V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CalendarTimeZones.swift"; sourceTree = "<group>"; };
 		V2BTNSTYLEFILE0000000 /* ButtonStyles.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ButtonStyles.swift; sourceTree = "<group>"; };
+		V2CALTZFILEREF0000000001 /* QuestionGenerator+CalendarTimeZones.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CalendarTimeZones.swift"; sourceTree = "<group>"; };
 		V2CELLFILEREF0000000001 /* QuestionGenerator+CellGenetics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+CellGenetics.swift"; sourceTree = "<group>"; };
+		V2CMPVIEWFILEREF0000001 /* CompassRoseView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CompassRoseView.swift; sourceTree = "<group>"; };
 		V2ENGVRBFILEREF00000001 /* QuestionGenerator+EnglishIrregularVerbs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+EnglishIrregularVerbs.swift"; sourceTree = "<group>"; };
 		V2FOODFILEREF0000000001 /* QuestionGenerator+FoodChains.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+FoodChains.swift"; sourceTree = "<group>"; };
 		V2GEOSHAPEFILEREF0000001 /* GeometryShapeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeometryShapeView.swift; sourceTree = "<group>"; };
 		V2GRAMFILEREF0000000001 /* QuestionGenerator+PartsOfSpeech.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+PartsOfSpeech.swift"; sourceTree = "<group>"; };
 		V2INVTFILEREF0000000001 /* QuestionGenerator+Inventions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Inventions.swift"; sourceTree = "<group>"; };
+		V2LGATFILEREF0000000001 /* QuestionGenerator+LogicGates.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+LogicGates.swift"; sourceTree = "<group>"; };
+		V2LGVIEWFILEREF0000001 /* LogicGateView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogicGateView.swift; sourceTree = "<group>"; };
 		V2LMRKFILEREF0000000001 /* QuestionGenerator+Landmarks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Landmarks.swift"; sourceTree = "<group>"; };
+		V2MONYFILEREF0000000001 /* QuestionGenerator+MoneyDiscounts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+MoneyDiscounts.swift"; sourceTree = "<group>"; };
 		V2MYTHFILEREF0000000001 /* QuestionGenerator+Mythology.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Mythology.swift"; sourceTree = "<group>"; };
 		V2PLNTFILEREF0000000001 /* QuestionGenerator+Plants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+Plants.swift"; sourceTree = "<group>"; };
 		V2PMFILE000000000000000 /* ProfileManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfileManager.swift; sourceTree = "<group>"; };
@@ -585,6 +584,7 @@
 		V2WATCHFIL00000000000004 /* WatchGameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGameOverView.swift; sourceTree = "<group>"; };
 		V2WATCHFIL00000000000005 /* Assets-watchOS.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets-watchOS.xcassets"; sourceTree = "<group>"; };
 		V2WATCHFIL00000000000006 /* iFunSchool_v2_watchOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "iFunSchool_v2_watchOS-Info.plist"; sourceTree = "<group>"; };
+		V2WNAVFILEREF0000000001 /* QuestionGenerator+WeatherCompass.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+WeatherCompass.swift"; sourceTree = "<group>"; };
 		V2WORDFILEREF0000000001 /* QuestionGenerator+WordRelations.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "QuestionGenerator+WordRelations.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1942,7 +1942,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1981,7 +1981,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2034,7 +2034,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2083,7 +2083,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2117,7 +2117,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2151,7 +2151,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2185,7 +2185,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				REGISTER_APP_GROUPS = YES;
@@ -2219,7 +2219,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool;
 				PRODUCT_NAME = iFunSchool;
 				REGISTER_APP_GROUPS = YES;
@@ -2252,7 +2252,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.watchkitapp;
 				PRODUCT_NAME = "iFunSchool Watch App";
 				SDKROOT = watchos;
@@ -2285,7 +2285,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.4;
+				MARKETING_VERSION = 10.5;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.beling.ifunschool.watchkitapp;
 				PRODUCT_NAME = "iFunSchool Watch App";
 				SDKROOT = watchos;
