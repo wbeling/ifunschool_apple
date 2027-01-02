@@ -9,9 +9,6 @@
 /* Begin PBXBuildFile section */
 		2B2280F97217447DB40D0090 /* ProgressGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057CDA05A77A48878BF4E4FC /* ProgressGridView.swift */; };
 		8823F3677D024D8AA8A004EE /* ProgressGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057CDA05A77A48878BF4E4FC /* ProgressGridView.swift */; };
-		B7014115301D206E0079DFCF /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
-		B7014116301D206E0079DFCF /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
-		B7014117301D206E0079DFCF /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
 		B7014139301D3E960079DFCF /* StreakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1032C12345600000002 /* StreakView.swift */; };
 		B701413A301D3E960079DFCF /* StreakTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1012C12345600000001 /* StreakTracker.swift */; };
 		B701413B301D3E960079DFCF /* StreakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA8A1032C12345600000002 /* StreakView.swift */; };
@@ -252,7 +249,6 @@
 		V2VISBLD0000000000000041 /* SpatialGameImmersiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2VISFIL00000000000005 /* SpatialGameImmersiveView.swift */; };
 		V2VISRES0000000000000001 /* AppIcon-visionOS.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = V2VISFIL00000000000006 /* AppIcon-visionOS.xcassets */; };
 		V2VISRES0000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = V20000000000000000000052 /* Localizable.xcstrings */; };
-		V2VISRES0000000000000003 /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = B7014114301D206E0079DFCF /* GameCenterResources.gamekit */; };
 		V2VISRES0000000000000004 /* iFunSchool.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B7D191743017E942008DE2C2 /* iFunSchool.storekit */; };
 		V2WATCHBLD00000000000001 /* iFunSchoolWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000001 /* iFunSchoolWatchApp.swift */; };
 		V2WATCHBLD00000000000002 /* WatchGameListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = V2WATCHFIL00000000000002 /* WatchGameListView.swift */; };
@@ -928,7 +924,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				B786322730A3504F00DD308C /* iFunSchool_v2-InfoPlist.xcstrings in Resources */,
-				B7014116301D206E0079DFCF /* GameCenterResources.gamekit in Resources */,
 				B7D191753017E942008DE2C2 /* iFunSchool.storekit in Resources */,
 				B786322430A3504F00DD308C /* LaunchScreen.storyboard in Resources */,
 				V20000000000000000000057 /* Localizable.xcstrings in Resources */,
@@ -939,7 +934,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B7014117301D206E0079DFCF /* GameCenterResources.gamekit in Resources */,
 				V2RESLOCMAC00000000000 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -948,7 +942,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B7014115301D206E0079DFCF /* GameCenterResources.gamekit in Resources */,
 				V2RESLOCTV000000000000 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -959,7 +952,6 @@
 			files = (
 				V2VISRES0000000000000001 /* AppIcon-visionOS.xcassets in Resources */,
 				V2VISRES0000000000000002 /* Localizable.xcstrings in Resources */,
-				V2VISRES0000000000000003 /* GameCenterResources.gamekit in Resources */,
 				V2VISRES0000000000000004 /* iFunSchool.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
