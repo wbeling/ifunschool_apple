@@ -86,11 +86,13 @@ struct SettingsQRCodeItem: Identifiable {
 struct SettingsView: View {
     @ObservedObject private var audioService = AudioService.shared
     @ObservedObject private var gcPresenter = GameCenterPresenter.shared
-    @Environment(\.presentationMode) private var presentationMode
+    @ObservedObject private var signPackManager = TrafficSignPackManager.shared
+    @AppStorage(GameMenuDisplayMode.storageKey) private var displayMode: GameMenuDisplayMode = .grid
     @Environment(\.openURL) private var openURL
     @State private var activeGameCenterSheet: GameCenterSheetType? = nil
     @State private var isShowingStore: Bool = false
     @State private var activeQRCodeItem: SettingsQRCodeItem? = nil
+    @State private var pendingRemoveRegion: TrafficSignRegion? = nil
 
     private let appStoreReviewURL = URL(string: "https://apps.apple.com/app/id422855012?action=write-review")!
     private let websiteURL = URL(string: "https://beling.pl")!
@@ -111,6 +113,27 @@ struct SettingsView: View {
                 dismissButton: .default(Text(LocalizedStringKey("dialog_ok")))
             )
         }
+        .alert(
+            NSLocalizedString("traffic_signs_remove_confirm_title", comment: "Remove road signs?"),
+            isPresented: Binding(
+                get: { pendingRemoveRegion != nil },
+                set: { if !$0 { pendingRemoveRegion = nil } }
+            ),
+            presenting: pendingRemoveRegion
+        ) { region in
+            Button(NSLocalizedString("traffic_signs_remove_action", comment: "Remove"), role: .destructive) {
+                signPackManager.remove(region: region)
+                pendingRemoveRegion = nil
+            }
+            Button(NSLocalizedString("common_cancel", comment: "Cancel"), role: .cancel) {
+                pendingRemoveRegion = nil
+            }
+        } message: { region in
+            Text(String(format: NSLocalizedString("traffic_signs_remove_confirm_message", comment: "Remove pack message"), region.title))
+        }
+        .onAppear {
+            signPackManager.refreshStatuses()
+        }
     }
 
     #if os(macOS) || os(tvOS)
@@ -129,11 +152,6 @@ struct SettingsView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: activeQRCodeItem != nil)
         .background(FunColors.bgColor.ignoresSafeArea())
-        #if os(macOS)
-        .frame(minWidth: 640, idealWidth: 700, minHeight: 700, idealHeight: 780)
-        #elseif os(tvOS)
-        .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
-        #endif
         .sheet(isPresented: $isShowingStore) {
             StoreView()
                 #if os(macOS)
@@ -146,31 +164,12 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var settingsMainContent: some View {
-        VStack(spacing: 0) {
-            // Header Bar
-            HStack {
-                Text(LocalizedStringKey("nav_settings"))
-                    .font(.title2.bold())
-                Spacer()
-                Button(action: {
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    Text(LocalizedStringKey("nav_done"))
-                        .font(.headline)
-                        #if os(tvOS)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        #endif
-                }
-                .buttonStyle(FunActionButtonStyle())
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+        ScrollView {
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 24) {
+                    Text(LocalizedStringKey("nav_settings"))
+                        .font(.title2.bold())
 
-            Divider()
-
-            ScrollView {
-                VStack(spacing: 24) {
                     // Section 1: Audio & Sound
                     SettingsCardSection(titleKey: "settings_header_audio", iconName: "speaker.wave.2.fill", iconColor: .blue, footerKey: "settings_footer_audio") {
                         HStack {
@@ -206,6 +205,70 @@ struct SettingsView: View {
                         .padding(.vertical, 14)
                     }
 
+                    // Section 1.25: Display Mode (Grid / List)
+                    SettingsCardSection(
+                        titleKey: "settings_header_display",
+                        iconName: "square.grid.2x2.fill",
+                        iconColor: .purple,
+                        footerKey: "settings_footer_display"
+                    ) {
+                        ForEach(Array(GameMenuDisplayMode.allCases.enumerated()), id: \.element.id) { index, mode in
+                            if index > 0 {
+                                Divider().padding(.leading, 50)
+                            }
+                            Button(action: {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    displayMode = mode
+                                }
+                            }) {
+                                HStack {
+                                    Image(systemName: mode.systemIcon)
+                                        .foregroundColor(.purple)
+                                        .font(.headline)
+                                        .frame(width: 24)
+                                    Text(mode.titleKey)
+                                        .font(.body.weight(.medium))
+                                        .foregroundColor(.primary)
+                                    Spacer()
+                                    if displayMode == mode {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.headline)
+                                            .foregroundColor(.purple)
+                                    }
+                                }
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 14)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(FunActionButtonStyle(cornerRadius: 12, scaleOnFocus: false))
+                            .accessibilityIdentifier("btn_display_mode_\(mode.rawValue)")
+                        }
+                    }
+
+                    // Section 1.5: Road Sign Packs
+                    SettingsCardSection(
+                        titleKey: "settings_header_traffic_signs",
+                        iconName: "signpost.right.fill",
+                        iconColor: .red,
+                        footerKey: signPackManager.supportsOnDemandDownloads
+                            ? "settings_footer_traffic_signs_odr"
+                            : "settings_footer_traffic_signs_bundled"
+                    ) {
+                        ForEach(Array(TrafficSignRegion.allCases.enumerated()), id: \.element.id) { index, region in
+                            if index > 0 {
+                                Divider().padding(.leading, 54)
+                            }
+                            trafficSignCardRow(for: region)
+                        }
+                        if let errorMessage = signPackManager.errorMessage {
+                            Text(errorMessage)
+                                .font(.caption)
+                                .foregroundColor(.orange)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 8)
+                        }
+                    }
+
                     // Section 2: Store & Premium
                     SettingsCardSection(titleKey: "settings_header_store", iconName: "cart.fill", iconColor: FunColors.chalkboardGreen) {
                         Button(action: {
@@ -235,10 +298,6 @@ struct SettingsView: View {
                     // Section 3: Game Center Integration
                     SettingsCardSection(titleKey: "settings_header_gamecenter", iconName: "gamecontroller.fill", iconColor: .green, footerKey: "settings_footer_gamecenter") {
                         Button(action: {
-                            #if os(tvOS)
-                            print("[SettingsView][tvOS] Achievements button tapped! Dismissing Settings sheet and presenting Game Center...")
-                            presentationMode.wrappedValue.dismiss()
-                            #endif
                             GameCenterPresenter.shared.show(state: .achievements)
                         }) {
                             HStack {
@@ -263,10 +322,6 @@ struct SettingsView: View {
                         Divider().padding(.leading, 50)
 
                         Button(action: {
-                            #if os(tvOS)
-                            print("[SettingsView][tvOS] Leaderboards button tapped! Dismissing Settings sheet and presenting Game Center...")
-                            presentationMode.wrappedValue.dismiss()
-                            #endif
                             GameCenterPresenter.shared.show(state: .leaderboards)
                         }) {
                             HStack {
@@ -473,14 +528,21 @@ struct SettingsView: View {
                 #endif
                 .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     #else
     private var iOSBody: some View {
-        NavigationView {
-            Form {
-                // Section 1: Audio & Sound
+        Form {
+            // Scrollable Title Header
+            Section {
+                Text(LocalizedStringKey("nav_settings"))
+                    .font(.title2.bold())
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 0, trailing: 4))
+            }
+
+            // Section 1: Audio & Sound
                 Section(header: Text(LocalizedStringKey("settings_header_audio")), footer: Text(LocalizedStringKey("settings_footer_audio"))) {
                     Toggle(isOn: $audioService.isSoundEnabled) {
                         Label {
@@ -510,6 +572,57 @@ struct SettingsView: View {
                             Image(systemName: audioService.isMusicEnabled ? "music.note" : "music.note.list")
                                 .foregroundColor(audioService.isMusicEnabled ? .purple : .gray)
                         }
+                    }
+                }
+
+                // Section 1.25: Display Mode (Grid / List)
+                Section(
+                    header: Text(LocalizedStringKey("settings_header_display")),
+                    footer: Text(LocalizedStringKey("settings_footer_display"))
+                ) {
+                    ForEach(GameMenuDisplayMode.allCases) { mode in
+                        Button(action: {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                displayMode = mode
+                            }
+                        }) {
+                            HStack {
+                                Label {
+                                    Text(mode.titleKey)
+                                        .foregroundColor(.primary)
+                                } icon: {
+                                    Image(systemName: mode.systemIcon)
+                                        .foregroundColor(.purple)
+                                }
+                                Spacer()
+                                if displayMode == mode {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundColor(.purple)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("btn_display_mode_\(mode.rawValue)")
+                    }
+                }
+
+                // Section 1.5: Road Sign Packs
+                Section(
+                    header: Text(LocalizedStringKey("settings_header_traffic_signs")),
+                    footer: Text(LocalizedStringKey(
+                        signPackManager.supportsOnDemandDownloads
+                            ? "settings_footer_traffic_signs_odr"
+                            : "settings_footer_traffic_signs_bundled"
+                    ))
+                ) {
+                    ForEach(TrafficSignRegion.allCases) { region in
+                        trafficSignListRow(for: region)
+                    }
+                    if let errorMessage = signPackManager.errorMessage {
+                        Text(errorMessage)
+                            .font(.caption)
+                            .foregroundColor(.orange)
                     }
                 }
 
@@ -642,29 +755,141 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle(LocalizedStringKey("nav_settings"))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
-                        presentationMode.wrappedValue.dismiss()
-                    }) {
-                        Text(LocalizedStringKey("nav_done"))
-                            .font(.headline)
-                    }
-                }
-            }
-            .sheet(item: $activeGameCenterSheet) { sheetType in
-                GameCenterView(state: sheetType.gcState)
-            }
-            .sheet(isPresented: $isShowingStore) {
-                StoreView()
-            }
+        .sheet(item: $activeGameCenterSheet) { sheetType in
+            GameCenterView(state: sheetType.gcState)
+        }
+        .sheet(isPresented: $isShowingStore) {
+            StoreView()
         }
     }
     #endif
+
+    // MARK: - Road Sign Pack Rows
+    private func trafficSignCardRow(for region: TrafficSignRegion) -> some View {
+        let status = signPackManager.status(for: region)
+        let isSelected = signPackManager.selectedRegion == region
+
+        return HStack(spacing: 12) {
+            Button(action: {
+                signPackManager.selectedRegion = region
+            }) {
+                HStack(spacing: 12) {
+                    Text(region.flagEmoji)
+                        .font(.title2)
+                        .frame(width: 28)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(region.title)
+                                .font(.body.weight(.medium))
+                                .foregroundColor(.primary)
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.accentColor)
+                            }
+                        }
+                        Text(region.subtitle)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if signPackManager.supportsOnDemandDownloads {
+                trafficSignPackActionControl(for: region, status: status)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+    }
+
+    private func trafficSignListRow(for region: TrafficSignRegion) -> some View {
+        let status = signPackManager.status(for: region)
+        let isSelected = signPackManager.selectedRegion == region
+
+        return HStack(spacing: 10) {
+            Button(action: {
+                signPackManager.selectedRegion = region
+            }) {
+                HStack(spacing: 10) {
+                    Text(region.flagEmoji)
+                        .font(.title3)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(region.title)
+                                .font(.body)
+                                .foregroundColor(.primary)
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.accentColor)
+                            }
+                        }
+                        Text(region.subtitle)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if signPackManager.supportsOnDemandDownloads {
+                trafficSignPackActionControl(for: region, status: status)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func trafficSignPackActionControl(for region: TrafficSignRegion, status: TrafficSignPackManager.PackStatus) -> some View {
+        switch status {
+        case .notDownloaded:
+            Button(action: {
+                Task {
+                    _ = await signPackManager.download(region: region)
+                }
+            }) {
+                Label(NSLocalizedString("traffic_signs_download_action", comment: "Download"), systemImage: "icloud.and.arrow.down")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(.blue)
+
+        case .downloading(let progress):
+            HStack(spacing: 6) {
+                ProgressView(value: progress)
+                    .frame(width: 56)
+                Button(action: {
+                    signPackManager.cancelDownload(region: region)
+                }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+        case .downloaded:
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundColor(.green)
+                    .font(.caption)
+                Button(role: .destructive, action: {
+                    pendingRemoveRegion = region
+                }) {
+                    Image(systemName: "trash")
+                        .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .tint(.red)
+                .accessibilityLabel(LocalizedStringKey("traffic_signs_remove_action"))
+            }
+        }
+    }
 }
 
 // MARK: - GameCenter Representable Wrapper (iOS/tvOS/macOS)

@@ -1,43 +1,56 @@
 import SwiftUI
 import StoreKit
 
+enum GameMenuDisplayMode: String, CaseIterable, Identifiable {
+    case grid
+    case list
+
+    static let storageKey = "gameMenuDisplayMode"
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .grid: return LocalizedStringKey("view_mode_grid")
+        case .list: return LocalizedStringKey("view_mode_list")
+        }
+    }
+
+    var systemIcon: String {
+        switch self {
+        case .grid: return "square.grid.2x2.fill"
+        case .list: return "list.bullet"
+        }
+    }
+}
+
 struct ContentView: View {
     @StateObject private var viewModel = GameListViewModel()
     @StateObject private var storeKitService = StoreKitService.shared
 
-    @State private var isShowingSettings = false
     @State private var isShowingStore = false
-    @State private var isShowingProfile = false
-    @State private var isShowingStreak = false
-    @State private var isShowingHeaderActionSheet = false
-    @State private var presentedProgressCategory: ProgressCategory? = nil
+    @State private var selectedTab: MainTab = .games
+    @State private var selectedProgressCategory: ProgressCategory = .addition
+    @State private var selectedProgressFilter: ProgressFilter = .all
     @State private var activeGameItem: GameItem? = nil
+    @State private var pendingSignGameItem: GameItem? = nil
     @State private var scrollToGameId: String? = nil
     @State private var scrollToGameType: GameType? = nil
-    @AppStorage("gameMenuDisplayMode") private var displayMode: GameMenuDisplayMode = .grid
+    @AppStorage(GameMenuDisplayMode.storageKey) private var displayMode: GameMenuDisplayMode = .grid
 
-    private enum GameMenuDisplayMode: String {
-        case grid
-        case list
-    }
-
-    private enum HeaderFocusItem: Hashable {
-        case settings
-        case viewMode
-        case progress
-        case streak
-        case profile
-        case store
-    }
-
-    @FocusState private var headerFocus: HeaderFocusItem?
+    #if os(visionOS)
+    @EnvironmentObject private var spatialCoordinator: SpatialGameCoordinator
+    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
+    @Environment(\.dismissWindow) private var dismissWindow
+    #endif
 
     init() {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-UITestOpenStreak") {
-            _isShowingStreak = State(initialValue: true)
+            _selectedTab = State(initialValue: .streak)
         } else if args.contains("-UITestOpenProgressFlags") {
-            _presentedProgressCategory = State(initialValue: .flags)
+            _selectedTab = State(initialValue: .progress)
+            _selectedProgressCategory = State(initialValue: .flags)
         } else if args.contains("-UITestOpenFlagsGame") {
             _activeGameItem = State(initialValue: GameItem(
                 id: "15_1",
@@ -68,9 +81,12 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             mainMenuContentView
+                #if !os(visionOS)
                 .disabled(activeGameItem != nil)
                 .accessibilityHidden(activeGameItem != nil)
+                #endif
 
+            #if !os(visionOS)
             if let game = activeGameItem {
                 GameView(
                     gameType: game.gameType,
@@ -81,6 +97,9 @@ struct ContentView: View {
                         let playedLevel = activeGameItem?.level
                         withAnimation(.easeInOut(duration: 0.25)) {
                             activeGameItem = nil
+                        }
+                        if let playedType = playedType {
+                            viewModel.revealGame(gameType: playedType)
                         }
                         if displayMode == .grid {
                             if let playedType = playedType {
@@ -105,23 +124,85 @@ struct ContentView: View {
                 .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .trailing)))
                 .zIndex(1)
             }
+            #endif
         }
         .onAppear {
             handleUITestLaunchArguments()
-            #if os(tvOS)
-            if headerFocus == nil {
-                headerFocus = .settings
+            #if os(visionOS)
+            if let game = activeGameItem {
+                startSpatialSession(for: game)
+            } else if let played = spatialCoordinator.lastPlayedGame {
+                viewModel.loadUserScores()
+                scrollBackToPlayedGame(played)
+                spatialCoordinator.lastPlayedGame = nil
             }
             #endif
         }
+        #if os(visionOS)
+        .onChange(of: activeGameItem?.id) { newId in
+            if let game = activeGameItem, newId != nil {
+                startSpatialSession(for: game)
+            }
+        }
+        #endif
     }
+
+    #if os(visionOS)
+    private func startSpatialSession(for game: GameItem) {
+        guard !spatialCoordinator.isTransitioningSpace else { return }
+        spatialCoordinator.isTransitioningSpace = true
+        spatialCoordinator.startGame(game)
+
+        Task {
+            defer { spatialCoordinator.isTransitioningSpace = false }
+            if spatialCoordinator.isImmersiveSpaceOpen {
+                activeGameItem = nil
+                dismissWindow(id: SpatialGameCoordinator.mainWindowID)
+                return
+            }
+
+            let result = await openImmersiveSpace(id: SpatialGameCoordinator.immersiveSpaceID)
+            switch result {
+            case .opened:
+                spatialCoordinator.isImmersiveSpaceOpen = true
+                activeGameItem = nil
+                dismissWindow(id: SpatialGameCoordinator.mainWindowID)
+            case .userCancelled, .error:
+                spatialCoordinator.endGame()
+                activeGameItem = nil
+            @unknown default:
+                spatialCoordinator.endGame()
+                activeGameItem = nil
+            }
+        }
+    }
+
+    private func scrollBackToPlayedGame(_ playedGame: GameItem) {
+        viewModel.revealGame(gameType: playedGame.gameType)
+        if displayMode == .grid {
+            viewModel.expandedGameType = playedGame.gameType
+            DispatchQueue.main.async {
+                scrollToGameType = playedGame.gameType
+            }
+        } else {
+            if let selLevel = viewModel.selectedLevel, selLevel != playedGame.level {
+                viewModel.selectedLevel = playedGame.level
+            }
+            viewModel.expandedGameId = playedGame.id
+            DispatchQueue.main.async {
+                scrollToGameId = playedGame.id
+            }
+        }
+    }
+    #endif
 
     private func handleUITestLaunchArguments() {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-UITestOpenStreak") {
-            isShowingStreak = true
+            selectedTab = .streak
         } else if args.contains("-UITestOpenProgressFlags") {
-            presentedProgressCategory = .flags
+            selectedTab = .progress
+            selectedProgressCategory = .flags
         } else if args.contains("-UITestOpenFlagsGame") {
             activeGameItem = GameItem(
                 id: "15_1",
@@ -151,293 +232,354 @@ struct ContentView: View {
 
     // MARK: - Main Menu Layout
     private var mainMenuContentView: some View {
-        VStack(spacing: 0) {
-            // App Navigation Header Bar
-            appNavigationHeaderBar
-
-            if displayMode == .grid {
-                // Icon Grid Mode
-                GameGridView(
-                    groups: viewModel.gameGroups,
-                    expandedGameType: viewModel.expandedGameType,
-                    totalGoldStars: viewModel.totalGoldStars,
-                    scrollToGameType: $scrollToGameType,
-                    onToggleExpand: { gameType in
-                        viewModel.toggleGridExpand(gameType: gameType)
-                    },
-                    onPlay: { game in
-                        if game.isUnlocked {
+        platformTabView
+            .sheet(isPresented: $isShowingStore) {
+                StoreView()
+                    #if os(macOS)
+                    .frame(minWidth: 640, idealWidth: 700, minHeight: 700, idealHeight: 780)
+                    #elseif os(tvOS)
+                    .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
+                    #endif
+            }
+            .sheet(item: $pendingSignGameItem) { signGame in
+                TrafficSignPickerSheet(
+                    game: signGame,
+                    onStart: { _ in
+                        pendingSignGameItem = nil
+                        DispatchQueue.main.async {
                             withAnimation(.easeInOut(duration: 0.25)) {
-                                activeGameItem = game
+                                activeGameItem = signGame
                             }
-                        } else if game.isPurchaseGated {
-                            isShowingStore = true
                         }
                     },
-                    onOpenStore: {
-                        isShowingStore = true
-                    },
-                    onShowProgressGrid: { category in
-                        presentedProgressCategory = category
+                    onCancel: {
+                        pendingSignGameItem = nil
                     }
                 )
-            } else {
-                // Horizontal Level Selector Bar
-                levelSelectorBar
+                #if os(macOS)
+                .frame(minWidth: 500, idealWidth: 540, minHeight: 460, idealHeight: 500)
+                #elseif os(tvOS)
+                .frame(minWidth: 960, idealWidth: 1100, minHeight: 680, idealHeight: 740)
+                #endif
+            }
+    }
 
-                // Games List
-                ScrollViewReader { scrollProxy in
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(viewModel.filteredGames) { game in
-                                GameRowView(
-                                    game: game,
-                                    isExpanded: viewModel.expandedGameId == game.id,
-                                    rawGoldStars: viewModel.totalGoldStars,
-                                    onTap: {
-                                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                            viewModel.toggleExpand(gameId: game.id)
-                                        }
-                                    },
-                                    onPlay: {
-                                        if game.isUnlocked {
-                                            withAnimation(.easeInOut(duration: 0.25)) {
-                                                activeGameItem = game
-                                            }
-                                        } else if game.isPurchaseGated {
-                                            isShowingStore = true
-                                        }
-                                    },
-                                    onShowProgressGrid: {
-                                        presentedProgressCategory = categoryForGameType(game.gameType)
-                                    }
-                                )
-                                .id(game.id)
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 12)
-                        .padding(.bottom, 24)
-                    }
-                    .onScrollTargetChange(of: scrollToGameId) { targetId in
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                scrollProxy.scrollTo(targetId, anchor: .center)
-                            }
-                            scrollToGameId = nil
-                        }
-                    }
+    @ViewBuilder
+    private var platformTabView: some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            modernTabView
+                .tabBarMinimizeBehavior(.onScrollDown)
+        } else if #available(iOS 18.0, *) {
+            modernTabView
+        } else {
+            legacyTabView
+        }
+        #elseif os(macOS)
+        if #available(macOS 15.0, *) {
+            modernTabView
+                .tabViewStyle(.sidebarAdaptable)
+        } else {
+            legacyMacOSSidebarView
+        }
+        #elseif os(tvOS)
+        if #available(tvOS 18.0, *) {
+            modernTabView
+        } else {
+            legacyTabView
+        }
+        #else
+        modernTabView
+        #endif
+    }
+
+    @available(iOS 18.0, macOS 15.0, tvOS 18.0, visionOS 2.0, *)
+    private var modernTabView: some View {
+        TabView(selection: $selectedTab) {
+            Tab(MainTab.games.titleKey, systemImage: MainTab.games.iconName, value: MainTab.games) {
+                gamesTabContent
+                    .background(FunColors.bgColor.ignoresSafeArea())
+            }
+
+            Tab(MainTab.progress.titleKey, systemImage: MainTab.progress.iconName, value: MainTab.progress) {
+                ProgressGridView(
+                    selectedCategory: $selectedProgressCategory,
+                    selectedFilter: $selectedProgressFilter
+                )
+            }
+
+            Tab(MainTab.streak.titleKey, systemImage: MainTab.streak.iconName, value: MainTab.streak) {
+                StreakView()
+            }
+
+            Tab(MainTab.profile.titleKey, systemImage: MainTab.profile.iconName, value: MainTab.profile) {
+                ProfileView()
+            }
+
+            Tab(MainTab.settings.titleKey, systemImage: MainTab.settings.iconName, value: MainTab.settings) {
+                SettingsView()
+            }
+        }
+        .tint(selectedTab.accentColor)
+    }
+
+    #if os(iOS) || os(tvOS)
+    private var legacyTabView: some View {
+        TabView(selection: $selectedTab) {
+            gamesTabContent
+                .background(FunColors.bgColor.ignoresSafeArea())
+                .tabItem {
+                    Label(MainTab.games.titleKey, systemImage: MainTab.games.iconName)
+                }
+                .tag(MainTab.games)
+
+            ProgressGridView(
+                selectedCategory: $selectedProgressCategory,
+                selectedFilter: $selectedProgressFilter
+            )
+            .tabItem {
+                Label(MainTab.progress.titleKey, systemImage: MainTab.progress.iconName)
+            }
+            .tag(MainTab.progress)
+
+            StreakView()
+                .tabItem {
+                    Label(MainTab.streak.titleKey, systemImage: MainTab.streak.iconName)
+                }
+                .tag(MainTab.streak)
+
+            ProfileView()
+                .tabItem {
+                    Label(MainTab.profile.titleKey, systemImage: MainTab.profile.iconName)
+                }
+                .tag(MainTab.profile)
+
+            SettingsView()
+                .tabItem {
+                    Label(MainTab.settings.titleKey, systemImage: MainTab.settings.iconName)
+                }
+                .tag(MainTab.settings)
+        }
+        .tint(selectedTab.accentColor)
+    }
+    #endif
+
+    #if os(macOS)
+    private var legacyMacOSSidebarView: some View {
+        NavigationSplitView {
+            List(
+                MainTab.allCases,
+                selection: Binding<MainTab?>(
+                    get: { selectedTab },
+                    set: { if let tab = $0 { selectedTab = tab } }
+                )
+            ) { tab in
+                Label(tab.titleKey, systemImage: tab.iconName)
+                    .tag(tab)
+            }
+            .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 260)
+        } detail: {
+            switch selectedTab {
+            case .games:
+                gamesTabContent
+                    .background(FunColors.bgColor.ignoresSafeArea())
+            case .progress:
+                ProgressGridView(
+                    selectedCategory: $selectedProgressCategory,
+                    selectedFilter: $selectedProgressFilter
+                )
+            case .streak:
+                StreakView()
+            case .profile:
+                ProfileView()
+            case .settings:
+                SettingsView()
+            }
+        }
+        .tint(selectedTab.accentColor)
+    }
+    #endif
+
+    private func requestStartGame(_ game: GameItem) {
+        if game.isUnlocked {
+            if game.gameType.usesTrafficSigns {
+                pendingSignGameItem = game
+            } else {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    activeGameItem = game
                 }
             }
+        } else if game.isPurchaseGated {
+            isShowingStore = true
+        }
+    }
 
-            // Global Footer Bar
-            globalFooterBar
-        }
-        .background(FunColors.bgColor.ignoresSafeArea())
-        .sheet(isPresented: $isShowingSettings) {
-            SettingsView()
-        }
-        .sheet(item: $presentedProgressCategory) { category in
-            ProgressGridView(initialCategory: category)
-        }
-        .sheet(isPresented: $isShowingProfile) {
-            ProfileView()
-        }
-        .sheet(isPresented: $isShowingStreak) {
-            StreakView()
-        }
-        .sheet(isPresented: $isShowingStore) {
-            StoreView()
-                #if os(macOS)
-                .frame(minWidth: 640, idealWidth: 700, minHeight: 700, idealHeight: 780)
-                #elseif os(tvOS)
-                .frame(minWidth: 1100, idealWidth: 1300, maxWidth: 1500, minHeight: 800, idealHeight: 900, maxHeight: 1000)
-                #endif
-        }
-        .confirmationDialog(
-            Text(LocalizedStringKey("nav_app_title")),
-            isPresented: $isShowingHeaderActionSheet,
-            titleVisibility: .visible
-        ) {
-            Button {
-                presentedProgressCategory = .addition
-            } label: {
-                Label(String(localized: "nav_progress"), systemImage: "book.fill")
-            }
+    // MARK: - Games Tab Content
+    @ViewBuilder
+    private var gamesTabContent: some View {
+        if displayMode == .grid {
+            GameGridView(
+                sections: viewModel.categorizedGameGroups,
+                selectedCategory: viewModel.selectedCategory,
+                expandedGameType: viewModel.expandedGameType,
+                totalGoldStars: viewModel.totalGoldStars,
+                scrollToGameType: $scrollToGameType,
+                isCategoryCollapsed: { category in
+                    viewModel.isCategoryCollapsed(category)
+                },
+                onToggleCategoryCollapse: { category in
+                    viewModel.toggleCategoryCollapse(category)
+                },
+                onToggleExpand: { gameType in
+                    viewModel.toggleGridExpand(gameType: gameType)
+                },
+                onPlay: { game in
+                    requestStartGame(game)
+                },
+                onOpenStore: {
+                    isShowingStore = true
+                },
+                onShowProgressGrid: { category in
+                    selectedProgressCategory = category
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        selectedTab = .progress
+                    }
+                },
+                header: {
+                    VStack(spacing: 0) {
+                        gamesScrollableHeader
+                        GameCategoryChipBar(
+                            selectedCategory: viewModel.selectedCategory,
+                            horizontalPadding: gamesHeaderHorizontalPadding,
+                            onSelect: { category in
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    viewModel.selectCategory(category)
+                                }
+                            }
+                        )
+                        .padding(.top, 8)
+                    }
+                }
+            )
+        } else {
+            ScrollViewReader { scrollProxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        gamesScrollableHeader
 
-            Button {
-                isShowingStreak = true
-            } label: {
-                Label(String(localized: "nav_streak"), systemImage: "calendar.badge.clock")
-            }
+                        GameCategoryChipBar(
+                            selectedCategory: viewModel.selectedCategory,
+                            horizontalPadding: gamesHeaderHorizontalPadding,
+                            onSelect: { category in
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    viewModel.selectCategory(category)
+                                }
+                            }
+                        )
+                        .padding(.top, 8)
 
-            Button {
-                isShowingProfile = true
-            } label: {
-                Label(String(localized: "nav_profile"), systemImage: "person.crop.circle.fill")
-            }
+                        levelSelectorBar
+                            .padding(.top, 2)
 
-            Button {
-                isShowingStore = true
-            } label: {
-                Label(String(localized: "nav_store"), systemImage: "cart.fill")
-            }
+                        LazyVStack(spacing: 12) {
+                            ForEach(viewModel.categorizedFilteredGames) { section in
+                                let collapsed = viewModel.isCategoryCollapsed(section.category)
 
-            Button(role: .cancel) {
-            } label: {
-                Text(LocalizedStringKey("dialog_cancel"))
+                                VStack(spacing: 12) {
+                                    GameCategorySectionHeader(
+                                        category: section.category,
+                                        itemCount: section.games.count,
+                                        earnedGoldStars: section.earnedGoldStars,
+                                        totalGoldStars: section.totalPossibleGoldStars,
+                                        isCollapsed: collapsed,
+                                        isCollapsible: viewModel.selectedCategory == nil,
+                                        onToggleCollapse: {
+                                            withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+                                                viewModel.toggleCategoryCollapse(section.category)
+                                            }
+                                        }
+                                    )
+
+                                    if !collapsed {
+                                        ForEach(section.games) { game in
+                                            GameRowView(
+                                                game: game,
+                                                isExpanded: viewModel.expandedGameId == game.id,
+                                                rawGoldStars: viewModel.totalGoldStars,
+                                                onTap: {
+                                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                                        viewModel.toggleExpand(gameId: game.id)
+                                                    }
+                                                },
+                                                onPlay: {
+                                                    requestStartGame(game)
+                                                },
+                                                onShowProgressGrid: {
+                                                    selectedProgressCategory = categoryForGameType(game.gameType)
+                                                    withAnimation(.easeInOut(duration: 0.2)) {
+                                                        selectedTab = .progress
+                                                    }
+                                                }
+                                            )
+                                            .id(game.id)
+                                        }
+                                    }
+                                }
+                                .id("list_category_section_\(section.category.rawValue)")
+                                #if os(tvOS)
+                                .focusSection()
+                                #endif
+                            }
+                        }
+                        .padding(.horizontal, gamesHeaderHorizontalPadding)
+                        .padding(.top, 8)
+                        .padding(.bottom, 24)
+                    }
+                }
+                .onScrollTargetChange(of: scrollToGameId) { targetId in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            scrollProxy.scrollTo(targetId, anchor: .center)
+                        }
+                        scrollToGameId = nil
+                    }
+                }
             }
         }
     }
 
-    // MARK: - App Navigation Header Bar
-    private var appNavigationHeaderBar: some View {
-        GeometryReader { proxy in
-            let availableWidth = proxy.size.width
-            #if os(tvOS)
-            let hasSpaceForFullBar = true
-            #else
-            let hasSpaceForFullBar = availableWidth >= 580
-            #endif
+    private var gamesHeaderHorizontalPadding: CGFloat {
+        #if os(tvOS)
+        return 36
+        #else
+        return 16
+        #endif
+    }
 
-            HStack(spacing: 8) {
-                // Left side: always settings (gear) + grid/list toggle
-                Button(action: {
-                    isShowingSettings = true
-                }) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.title3)
-                        .foregroundColor(.blue)
-                }
-                .buttonStyle(FunHeaderButtonStyle())
-                .focused($headerFocus, equals: .settings)
-
-                Button(action: {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        displayMode = (displayMode == .grid) ? .list : .grid
-                    }
-                }) {
-                    Image(systemName: displayMode == .grid ? "list.bullet" : "square.grid.2x2.fill")
-                        .font(.title3)
-                        .foregroundColor(.purple)
-                }
-                .buttonStyle(FunHeaderButtonStyle())
-                .accessibilityLabel(
-                    displayMode == .grid
-                        ? LocalizedStringKey("view_mode_list")
-                        : LocalizedStringKey("view_mode_grid")
-                )
-                .accessibilityIdentifier("btn_toggle_view_mode")
-                .focused($headerFocus, equals: .viewMode)
-
-                if hasSpaceForFullBar {
-                    Button(action: {
-                        presentedProgressCategory = .addition
-                    }) {
-                        Image(systemName: "book.fill")
-                            .font(.title3)
-                            .foregroundColor(.green)
-                    }
-                    .buttonStyle(FunHeaderButtonStyle())
-                    .accessibilityIdentifier("btn_progress")
-                    .focused($headerFocus, equals: .progress)
-                }
-
-                Spacer(minLength: 4)
-
-                // Title: Always present and prioritized
+    // MARK: - Scrollable Games Top Header
+    private var gamesScrollableHeader: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
                 Text(LocalizedStringKey("nav_app_title"))
                     .font(.title2.bold())
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .layoutPriority(1)
 
-                Spacer(minLength: 4)
-
-                // Right side: All icons if space permits, otherwise single hamburger menu
-                if hasSpaceForFullBar {
-                    HStack(spacing: 10) {
-                        Button(action: {
-                            isShowingStreak = true
-                        }) {
-                            Image(systemName: "calendar.badge.clock")
-                                .font(.title2)
-                                .foregroundColor(.orange)
-                        }
-                        .buttonStyle(FunHeaderButtonStyle())
-                        .accessibilityIdentifier("btn_streak")
-                        .focused($headerFocus, equals: .streak)
-
-                        Button(action: {
-                            isShowingProfile = true
-                        }) {
-                            Image(systemName: "person.crop.circle.fill")
-                                .font(.title2)
-                                .foregroundColor(.red)
-                        }
-                        .buttonStyle(FunHeaderButtonStyle())
-                        .focused($headerFocus, equals: .profile)
-
-                        Button(action: {
-                            isShowingStore = true
-                        }) {
-                            Image(systemName: "cart.fill")
-                                .font(.title3)
-                                .foregroundColor(FunColors.chalkboardGreen)
-                        }
-                        .buttonStyle(FunHeaderButtonStyle())
-                        .focused($headerFocus, equals: .store)
-                    }
-                } else {
-                    #if os(iOS) || os(macOS)
-                    Menu {
-                        Button {
-                            presentedProgressCategory = .addition
-                        } label: {
-                            Label(String(localized: "nav_progress"), systemImage: "book.fill")
-                        }
-
-                        Button {
-                            isShowingStreak = true
-                        } label: {
-                            Label(String(localized: "nav_streak"), systemImage: "calendar.badge.clock")
-                        }
-
-                        Button {
-                            isShowingProfile = true
-                        } label: {
-                            Label(String(localized: "nav_profile"), systemImage: "person.crop.circle.fill")
-                        }
-
-                        Button {
-                            isShowingStore = true
-                        } label: {
-                            Label(String(localized: "nav_store"), systemImage: "cart.fill")
-                        }
-                    } label: {
-                        Image(systemName: "line.3.horizontal")
-                            .font(.title2.bold())
-                            .foregroundColor(.primary)
-                            .padding(6)
-                    }
-                    .accessibilityIdentifier("btn_hamburger_menu")
-                    #else
-                    Button(action: {
-                        isShowingHeaderActionSheet = true
-                    }) {
-                        Image(systemName: "line.3.horizontal")
-                            .font(.title2.bold())
-                            .foregroundColor(.primary)
-                    }
-                    .buttonStyle(FunHeaderButtonStyle())
-                    .accessibilityIdentifier("btn_hamburger_menu")
-                    #endif
-                }
+                Spacer(minLength: 8)
             }
-            .padding(.horizontal, 20)
-            .frame(width: availableWidth, height: proxy.size.height)
+
+            starsSummaryCardContent
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(FunColors.bgColor2)
+                .cornerRadius(14)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                )
         }
-        .frame(height: 52)
+        .padding(.horizontal, gamesHeaderHorizontalPadding)
+        .padding(.top, 12)
     }
 
     // MARK: - Level Selector Horizontal Bar
@@ -456,45 +598,35 @@ struct ContentView: View {
                     )
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, gamesHeaderHorizontalPadding)
             .padding(.vertical, 8)
         }
+        #if os(tvOS)
+        .focusSection()
+        #endif
     }
 
-    // MARK: - Global Footer Bar
-    private var globalFooterBar: some View {
-        footerBarContent
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(.ultraThinMaterial)
-            .overlay(
-                Rectangle()
-                    .frame(height: 1)
-                    .foregroundColor(Color.gray.opacity(0.2)),
-                alignment: .top
-            )
-    }
-
+    // MARK: - Stars & Score Summary Card Content
     @ViewBuilder
-    private var footerBarContent: some View {
+    private var starsSummaryCardContent: some View {
         if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
             ViewThatFits(in: .horizontal) {
-                // 1. Full Footer (with text labels) when enough horizontal space exists
-                footerContent(showLabels: true)
+                // 1. Full Summary (with text labels) when enough horizontal space exists
+                starsSummaryContent(showLabels: true)
 
-                // 2. Compact Footer (stars + number, total points only) when space is constrained
-                footerContent(showLabels: false)
+                // 2. Compact Summary (stars + number, total points only) when space is constrained
+                starsSummaryContent(showLabels: false)
             }
         } else {
             HorizontalFitFallback(
-                full: footerContent(showLabels: true),
-                compact: footerContent(showLabels: false)
+                full: starsSummaryContent(showLabels: true),
+                compact: starsSummaryContent(showLabels: false)
             )
         }
     }
 
     @ViewBuilder
-    private func footerContent(showLabels: Bool) -> some View {
+    private func starsSummaryContent(showLabels: Bool) -> some View {
         HStack(spacing: showLabels ? 16 : 12) {
             // Total Gold Stars
             HStack(spacing: 6) {
@@ -724,14 +856,14 @@ fileprivate extension View {
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
         Group {
-            // Compact Phone preview (Hamburger menu & compact footer)
+            // Compact Phone preview (Bottom tab bar & compact stars summary)
             ContentView()
-                .previewDisplayName("Compact iPhone (Hamburger & Compact Footer)")
+                .previewDisplayName("Compact iPhone (Bottom Tab Bar)")
                 .previewLayout(.fixed(width: 393, height: 852))
 
-            // Wide iPad/Mac preview (Full bar & labeled footer)
+            // Wide iPad/Mac preview (Bottom tab bar & labeled stars summary)
             ContentView()
-                .previewDisplayName("Wide Screen (Full Bar & Labeled Footer)")
+                .previewDisplayName("Wide Screen (Bottom Tab Bar)")
                 .previewLayout(.fixed(width: 820, height: 1180))
         }
     }

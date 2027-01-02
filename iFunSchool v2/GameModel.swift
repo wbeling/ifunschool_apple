@@ -1,6 +1,89 @@
 import Foundation
 import SwiftUI
 
+enum TrafficSignRegion: String, CaseIterable, Identifiable, Codable {
+    case european = "eu"
+    case polish = "pl"
+    case us = "us"
+
+    var id: String { rawValue }
+
+    private static let defaultsKey = "selectedTrafficSignRegion"
+
+    var odrTag: String {
+        switch self {
+        case .european: return "traffic_signs_eu"
+        case .polish: return "traffic_signs_pl"
+        case .us: return "traffic_signs_us"
+        }
+    }
+
+    var assetFolderName: String {
+        switch self {
+        case .european: return "TrafficSigns"
+        case .polish: return "TrafficSignsPL"
+        case .us: return "TrafficSignsUS"
+        }
+    }
+
+    var flagEmoji: String {
+        switch self {
+        case .european: return "🇪🇺"
+        case .polish: return "🇵🇱"
+        case .us: return "🇺🇸"
+        }
+    }
+
+    var titleKey: String {
+        switch self {
+        case .european: return "traffic_signs_region_eu"
+        case .polish: return "traffic_signs_region_pl"
+        case .us: return "traffic_signs_region_us"
+        }
+    }
+
+    var subtitleKey: String {
+        switch self {
+        case .european: return "traffic_signs_region_eu_desc"
+        case .polish: return "traffic_signs_region_pl_desc"
+        case .us: return "traffic_signs_region_us_desc"
+        }
+    }
+
+    var title: String {
+        NSLocalizedString(titleKey, comment: "")
+    }
+
+    var subtitle: String {
+        NSLocalizedString(subtitleKey, comment: "")
+    }
+
+    static var defaultRegion: TrafficSignRegion {
+        let preferred = Locale.preferredLanguages.first?.lowercased() ?? ""
+        if preferred.hasPrefix("pl") {
+            return .polish
+        }
+        let regionCode = Locale.current.regionCode?.uppercased() ?? ""
+        if regionCode == "US" {
+            return .us
+        }
+        return .european
+    }
+
+    static var selectedRegion: TrafficSignRegion {
+        get {
+            if let raw = UserDefaults.standard.string(forKey: defaultsKey),
+               let region = TrafficSignRegion(rawValue: raw) {
+                return region
+            }
+            return defaultRegion
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey)
+        }
+    }
+}
+
 enum ProgressCategory: String, CaseIterable, Identifiable {
     case addition = "Dodawanie"
     case subtraction = "Odejmowanie"
@@ -25,6 +108,18 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
     case musicNotation = "Muzyka"
     case trafficSigns = "Znaki drogowe"
     case countrySilhouettes = "Kontury"
+    case countryBorders = "Granice"
+    case primeSieve = "Sito liczbowe"
+    case elementFamilies = "Rodziny pierwiastków"
+    case colorMatching = "Dopasowanie kolorów"
+    case sortNumbers = "Sortowanie liczb"
+    case scienceSequences = "Sekwencje naukowe"
+    case historicalTimelines = "Osie czasu"
+    case earTraining = "Trening słuchu"
+    case audioMorse = "Alfabet Morse'a"
+    case irregularVerbs = "Czasowniki nieregularne"
+    case worldRivers = "Rzeki świata"
+    case riverShapes = "Kształty rzek"
 
     var id: String { rawValue }
 
@@ -34,7 +129,7 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
 
     var isAvailableOnCurrentOS: Bool {
         if requiresIOS16 {
-            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
                 return true
             }
             return false
@@ -71,7 +166,201 @@ enum ProgressCategory: String, CaseIterable, Identifiable {
         case .musicNotation: return NSLocalizedString("progress_cat_music_notation", comment: "Music Notation")
         case .trafficSigns: return NSLocalizedString("progress_cat_traffic_signs", comment: "Traffic Signs")
         case .countrySilhouettes: return NSLocalizedString("progress_cat_country_silhouettes", comment: "Country Silhouettes")
+        case .countryBorders: return NSLocalizedString("progress_cat_country_borders", comment: "Country Borders")
+        case .primeSieve: return NSLocalizedString("progress_cat_prime_sieve", comment: "Prime & Factor Sieve")
+        case .elementFamilies: return NSLocalizedString("progress_cat_element_families", comment: "Element Families")
+        case .colorMatching: return NSLocalizedString("progress_cat_color_matching", comment: "Color Matching")
+        case .sortNumbers: return NSLocalizedString("progress_cat_sort_numbers", comment: "Sort Values")
+        case .scienceSequences: return NSLocalizedString("progress_cat_science_sequences", comment: "Science Sequences")
+        case .historicalTimelines: return NSLocalizedString("progress_cat_historical_timelines", comment: "Historical Timelines")
+        case .earTraining: return NSLocalizedString("progress_cat_ear_training", comment: "Ear Training")
+        case .audioMorse: return NSLocalizedString("progress_cat_audio_morse", comment: "Audio Morse Code")
+        case .irregularVerbs: return NSLocalizedString("progress_cat_irregular_verbs", comment: "Irregular Verbs")
+        case .worldRivers: return NSLocalizedString("progress_cat_world_rivers", comment: "World Rivers")
+        case .riverShapes: return NSLocalizedString("progress_cat_river_shapes", comment: "River Shapes")
         }
+    }
+}
+
+enum CategoryMasteryTier: Int, Comparable {
+    case none = 0
+    case bronze = 1
+    case silver = 2
+    case gold = 3
+    case master = 4
+
+    static func < (lhs: CategoryMasteryTier, rhs: CategoryMasteryTier) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
+
+    static func tier(earned: Int, total: Int) -> CategoryMasteryTier {
+        guard total > 0, earned > 0 else { return .none }
+        let ratio = Double(earned) / Double(total)
+        if earned >= total || ratio >= 1.0 { return .master }
+        if ratio >= 0.75 { return .gold }
+        if ratio >= 0.50 { return .silver }
+        if ratio >= 0.25 { return .bronze }
+        return .none
+    }
+
+    var titleKey: String? {
+        switch self {
+        case .none: return nil
+        case .bronze: return "mastery_tier_bronze"
+        case .silver: return "mastery_tier_silver"
+        case .gold: return "mastery_tier_gold"
+        case .master: return "mastery_tier_master"
+        }
+    }
+
+    var title: String? {
+        titleKey.map { NSLocalizedString($0, comment: "") }
+    }
+
+    var iconName: String? {
+        switch self {
+        case .none: return nil
+        case .bronze, .silver, .gold: return "rosette"
+        case .master: return "crown.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .none: return .clear
+        case .bronze: return .brown
+        case .silver: return .gray
+        case .gold: return .orange
+        case .master: return .yellow
+        }
+    }
+}
+
+enum GameCategory: String, CaseIterable, Identifiable, Hashable {
+    case math = "math"
+    case memory = "memory"
+    case geography = "geography"
+    case science = "science"
+    case computing = "computing"
+    case musicArts = "music_arts"
+    case languagesHistory = "languages_history"
+    case everydaySkills = "everyday_skills"
+
+    var id: String { rawValue }
+
+    var titleKey: String {
+        "category_\(rawValue)"
+    }
+
+    var title: String {
+        NSLocalizedString(titleKey, comment: "")
+    }
+
+    var systemIcon: String {
+        switch self {
+        case .math: return "function"
+        case .memory: return "brain.head.profile"
+        case .geography: return "globe"
+        case .science: return "atom"
+        case .computing: return "cpu.fill"
+        case .musicArts: return "music.note"
+        case .languagesHistory: return "text.book.closed.fill"
+        case .everydaySkills: return "signpost.right.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .math: return .blue
+        case .memory: return .purple
+        case .geography: return .orange
+        case .science: return .green
+        case .computing: return .indigo
+        case .musicArts: return .pink
+        case .languagesHistory: return .brown
+        case .everydaySkills: return .teal
+        }
+    }
+
+    var availableGames: [GameType] {
+        GameType.availableCases.filter { $0.category == self }
+    }
+
+    static let minimumStreakDays: Int = 30
+
+    static var maxCategoryGameCount: Int {
+        max(1, allCases.map { $0.availableGames.count }.max() ?? 1)
+    }
+
+    static var totalStreakDays: Int {
+        max(minimumStreakDays, maxCategoryGameCount)
+    }
+
+    static func requiredDayForMedium(gameIndexInCategory idx: Int, categoryCount count: Int, maxDays: Int) -> Int {
+        let safeCount = max(1, count)
+        let safeMax = max(1, maxDays)
+        let ordinal = min(max(1, idx + 1), safeCount)
+        return (ordinal * safeMax + safeCount - 1) / safeCount
+    }
+
+    static func unlockedMediumCount(forDay day: Int, categoryCount count: Int, maxDays: Int) -> Int {
+        guard count > 0, maxDays > 0, day > 0 else { return 0 }
+        return min(count, (day * count) / maxDays)
+    }
+
+    func requiredDayForMedium(gameIndexInCategory idx: Int, maxDays: Int = GameCategory.totalStreakDays) -> Int {
+        Self.requiredDayForMedium(gameIndexInCategory: idx, categoryCount: availableGames.count, maxDays: maxDays)
+    }
+
+    func requiredDayForMedium(gameType: GameType, maxDays: Int = GameCategory.totalStreakDays) -> Int {
+        let games = availableGames
+        let idx = games.firstIndex(of: gameType) ?? 0
+        return Self.requiredDayForMedium(gameIndexInCategory: idx, categoryCount: games.count, maxDays: maxDays)
+    }
+
+    func unlockedMediumCount(forDay day: Int, maxDays: Int = GameCategory.totalStreakDays) -> Int {
+        Self.unlockedMediumCount(forDay: day, categoryCount: availableGames.count, maxDays: maxDays)
+    }
+
+    func mediumSchedule(maxDays: Int = GameCategory.totalStreakDays) -> [(game: GameType, requiredDay: Int)] {
+        let games = availableGames
+        let count = games.count
+        return games.enumerated().map { idx, game in
+            (game: game, requiredDay: Self.requiredDayForMedium(gameIndexInCategory: idx, categoryCount: count, maxDays: maxDays))
+        }
+    }
+
+    func nextMediumUnlock(afterDay day: Int, maxDays: Int = GameCategory.totalStreakDays) -> (game: GameType, day: Int)? {
+        guard let item = mediumSchedule(maxDays: maxDays).first(where: { $0.requiredDay > day }) else {
+            return nil
+        }
+        return (game: item.game, day: item.requiredDay)
+    }
+
+    static func allMediumUnlocks(onDay day: Int, maxDays: Int = GameCategory.totalStreakDays) -> [GameType] {
+        guard day > 0 else { return [] }
+        return allCases.flatMap { category in
+            category.mediumSchedule(maxDays: maxDays)
+                .filter { $0.requiredDay == day }
+                .map(\.game)
+        }
+    }
+
+    static func totalUnlockedMediumCount(forDay day: Int, maxDays: Int = GameCategory.totalStreakDays) -> Int {
+        allCases.reduce(0) { sum, category in
+            sum + category.unlockedMediumCount(forDay: day, maxDays: maxDays)
+        }
+    }
+
+    static func nextUpcomingMediumUnlock(afterDay day: Int, maxDays: Int = GameCategory.totalStreakDays) -> (day: Int, games: [GameType])? {
+        let upcoming = allCases.flatMap { category in
+            category.mediumSchedule(maxDays: maxDays).filter { $0.requiredDay > day }
+        }
+        guard let nextDay = upcoming.map(\.requiredDay).min() else {
+            return nil
+        }
+        let games = upcoming.filter { $0.requiredDay == nextDay }.map(\.game)
+        return (day: nextDay, games: games)
     }
 }
 
@@ -109,6 +398,21 @@ enum GameType: Int, CaseIterable, Identifiable {
     case musicNotation = 31
     case trafficSigns = 32
     case countrySilhouettes = 33
+    case countryBorders = 34
+    case primeSieve = 35
+    case elementFamilies = 36
+    case reverseFlags = 37
+    case trueFalseBlitz = 38
+    case colorMatching = 39
+    case sortNumbers = 40
+    case scienceSequences = 41
+    case historicalTimelines = 42
+    case earTraining = 43
+    case audioMorse = 44
+    case spokenMath = 45
+    case irregularVerbs = 46
+    case worldRivers = 47
+    case riverShapes = 48
 
     var id: Int { rawValue }
 
@@ -116,14 +420,30 @@ enum GameType: Int, CaseIterable, Identifiable {
         self == .astronomy
     }
 
+    var suppressesBackgroundMusic: Bool {
+        switch self {
+        case .earTraining, .audioMorse, .spokenMath:
+            return true
+        default:
+            return false
+        }
+    }
+
     var isAvailableOnCurrentOS: Bool {
         if requiresIOS16 {
-            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+            if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
                 return true
             }
             return false
         }
         return true
+    }
+
+    static let watchOSMathGames: [GameType] = [.addition, .subtraction, .multiplication, .division]
+    static let watchOSFlagGames: [GameType] = [.flags]
+    static let watchOSMemoryGames: [GameType] = [.memoryAdd, .memoryAddSub, .memoryAddSubMult]
+    static var watchOSCases: [GameType] {
+        watchOSMathGames + watchOSFlagGames + watchOSMemoryGames
     }
 
     static var availableCases: [GameType] {
@@ -170,6 +490,21 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .musicNotation: return NSLocalizedString("game_music_notation", comment: "Music Notation")
         case .trafficSigns: return NSLocalizedString("game_traffic_signs", comment: "Traffic Signs")
         case .countrySilhouettes: return NSLocalizedString("game_country_silhouettes", comment: "Country Silhouettes")
+        case .countryBorders: return NSLocalizedString("game_country_borders", comment: "Country Borders")
+        case .primeSieve: return NSLocalizedString("game_prime_sieve", comment: "Prime & Factor Sieve")
+        case .elementFamilies: return NSLocalizedString("game_element_families", comment: "Element Families")
+        case .reverseFlags: return NSLocalizedString("game_reverse_flags", comment: "Reverse Flags")
+        case .trueFalseBlitz: return NSLocalizedString("game_true_false_blitz", comment: "True / False Blitz")
+        case .colorMatching: return NSLocalizedString("game_color_matching", comment: "Color Matching")
+        case .sortNumbers: return NSLocalizedString("game_sort_numbers", comment: "Sort Values")
+        case .scienceSequences: return NSLocalizedString("game_science_sequences", comment: "Science Sequences")
+        case .historicalTimelines: return NSLocalizedString("game_historical_timelines", comment: "Historical Timelines")
+        case .earTraining: return NSLocalizedString("game_ear_training", comment: "Ear Training")
+        case .audioMorse: return NSLocalizedString("game_audio_morse", comment: "Audio Morse Code")
+        case .spokenMath: return NSLocalizedString("game_spoken_math", comment: "Spoken Mental Math")
+        case .irregularVerbs: return NSLocalizedString("game_irregular_verbs", comment: "Irregular Verbs")
+        case .worldRivers: return NSLocalizedString("game_world_rivers", comment: "World Rivers")
+        case .riverShapes: return NSLocalizedString("game_river_shapes", comment: "River Shapes")
         }
     }
 
@@ -208,28 +543,51 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .musicNotation: return "music.note"
         case .trafficSigns: return "signpost.right.fill"
         case .countrySilhouettes: return "map.fill"
+        case .countryBorders: return "globe"
+        case .primeSieve: return "circle.grid.3x3.fill"
+        case .elementFamilies: return "circle.hexagongrid.fill"
+        case .reverseFlags: return "flag.2.crossed.fill"
+        case .trueFalseBlitz: return "checkmark.seal.fill"
+        case .colorMatching: return "eyedropper.halffull"
+        case .sortNumbers: return "arrow.up.arrow.down.circle.fill"
+        case .scienceSequences: return "sun.max.fill"
+        case .historicalTimelines: return "scroll.fill"
+        case .earTraining: return "ear.fill"
+        case .audioMorse: return "dot.radiowaves.left.and.right"
+        case .spokenMath: return "waveform.circle.fill"
+        case .irregularVerbs: return "text.book.closed.fill"
+        case .worldRivers: return "drop.fill"
+        case .riverShapes: return "point.topleft.down.curvedto.point.bottomright.up"
+        }
+    }
+
+    var category: GameCategory {
+        switch self {
+        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry, .primeSieve, .sortNumbers:
+            return .math
+        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence, .spokenMath, .trueFalseBlitz:
+            return .memory
+        case .flags, .reverseFlags, .capitals, .worldCurrencies, .countrySilhouettes, .countryBorders, .worldRivers, .riverShapes:
+            return .geography
+        case .chemSymbols, .chemNames, .chemCompounds, .elementFamilies, .unitConversions, .physicsFormulas, .astronomy, .scienceSequences:
+            return .science
+        case .binaryNumbers, .greekAlphabet, .audioMorse:
+            return .computing
+        case .musicNotation, .earTraining, .colorMatching:
+            return .musicArts
+        case .irregularVerbs, .historicalTimelines:
+            return .languagesHistory
+        case .analogClock, .trafficSigns:
+            return .everydaySkills
         }
     }
 
     var categoryColor: Color {
-        switch self {
-        case .addition, .subtraction, .multiplication, .division, .order, .sequences, .equations, .romanNumerals, .powersRoots, .fractions, .primesDivisibility, .geometry:
-            return .blue
-        case .memoryAdd, .memoryAddSub, .memoryAddSubMult, .memoryShapes, .memoryColors, .memorySequence:
-            return .purple
-        case .unitConversions, .physicsFormulas, .analogClock:
-            return .teal
-        case .chemSymbols, .chemNames, .chemCompounds:
-            return .green
-        case .flags, .capitals, .worldCurrencies, .countrySilhouettes:
-            return .orange
-        case .binaryNumbers, .greekAlphabet, .astronomy:
-            return .indigo
-        case .musicNotation:
-            return .pink
-        case .trafficSigns:
-            return .red
-        }
+        category.color
+    }
+
+    var usesTrafficSigns: Bool {
+        self == .trafficSigns
     }
 
     var progressCategory: ProgressCategory? {
@@ -257,6 +615,19 @@ enum GameType: Int, CaseIterable, Identifiable {
         case .musicNotation: return .musicNotation
         case .trafficSigns: return .trafficSigns
         case .countrySilhouettes: return .countrySilhouettes
+        case .countryBorders: return .countryBorders
+        case .primeSieve: return .primeSieve
+        case .elementFamilies: return .elementFamilies
+        case .reverseFlags: return .flags
+        case .colorMatching: return .colorMatching
+        case .sortNumbers: return .sortNumbers
+        case .scienceSequences: return .scienceSequences
+        case .historicalTimelines: return .historicalTimelines
+        case .earTraining: return .earTraining
+        case .audioMorse: return .audioMorse
+        case .irregularVerbs: return .irregularVerbs
+        case .worldRivers: return .worldRivers
+        case .riverShapes: return .riverShapes
         default: return nil
         }
     }
@@ -297,6 +668,8 @@ enum GameLevel: Int, CaseIterable, Identifiable, Comparable {
     static func < (lhs: GameLevel, rhs: GameLevel) -> Bool {
         lhs.rawValue < rhs.rawValue
     }
+
+    static let watchOSLevels: [GameLevel] = [.beginner, .easy, .medium]
 }
 
 enum GameStatus {
@@ -317,6 +690,7 @@ enum GameStatus {
 
 enum LockReason {
     case notEnoughStars
+    case requiresStreakDay
     case starLimitCapped
     case godlikeLocked
     case requiresSubscription
@@ -329,6 +703,9 @@ struct GameItem: Identifiable {
     let level: GameLevel
     let requiredGoldStars: Int
     let requiredSilverStars: Int
+    var requiredStreakDay: Int = 0
+    var categoryGoldStars: Int = 0
+    var currentStreakDay: Int = 0
     var status: GameStatus = .unplayed
     var lockReason: LockReason? = nil
     var topScore: Double = 0.0
@@ -348,7 +725,7 @@ struct GameItem: Identifiable {
     var isPurchaseGated: Bool {
         !isUnlocked &&
         (level >= .medium || level == .godlike) &&
-        (lockReason == .requiresPurchase || lockReason == .requiresSubscription || lockReason == .godlikeLocked)
+        (lockReason == .requiresPurchase || lockReason == .requiresSubscription || lockReason == .godlikeLocked || lockReason == .requiresStreakDay)
     }
 
     var highScore: Int {
@@ -386,11 +763,80 @@ struct GameGroup: Identifiable {
         levels.first(where: { $0.level == .godlike })?.isUnlocked ?? false
     }
 
+    /// Highest difficulty where a gold star (5 stars / `.perfect`) has been earned.
+    var highestGoldStarLevel: GameLevel? {
+        levels
+            .filter { $0.gameStatus == .perfect }
+            .map { $0.level }
+            .max()
+    }
+
     /// Highest unlocked difficulty overall.
     var highestUnlockedLevel: GameLevel {
         levels
             .filter { $0.isUnlocked }
             .map { $0.level }
             .max() ?? .beginner
+    }
+}
+
+struct GameCategorySection: Identifiable {
+    let category: GameCategory
+    let groups: [GameGroup]
+
+    var id: GameCategory { category }
+
+    var earnedGoldStars: Int {
+        groups.reduce(0) { sum, group in
+            sum + group.levels.filter { $0.gameStatus == .perfect }.count
+        }
+    }
+
+    var totalPossibleGoldStars: Int {
+        groups.reduce(0) { $0 + $1.levels.count }
+    }
+
+    var masteryTier: CategoryMasteryTier {
+        CategoryMasteryTier.tier(earned: earnedGoldStars, total: totalPossibleGoldStars)
+    }
+
+    var masteryFraction: Double {
+        totalPossibleGoldStars > 0 ? Double(earnedGoldStars) / Double(totalPossibleGoldStars) : 0
+    }
+}
+
+struct GameListCategorySection: Identifiable {
+    let category: GameCategory
+    let games: [GameItem]
+    let earnedGoldStars: Int
+    let totalPossibleGoldStars: Int
+
+    var id: GameCategory { category }
+
+    var masteryTier: CategoryMasteryTier {
+        CategoryMasteryTier.tier(earned: earnedGoldStars, total: totalPossibleGoldStars)
+    }
+
+    var masteryFraction: Double {
+        totalPossibleGoldStars > 0 ? Double(earnedGoldStars) / Double(totalPossibleGoldStars) : 0
+    }
+}
+
+extension Text {
+    /// Formats `lock_category_stars_req_msg` replacing the `🟡` placeholder with the app's inline gold star SF Symbol.
+    static func categoryGoldStarRequirement(requiredStars: Int, categoryTitle: String) -> Text {
+        let formatStr = NSLocalizedString("lock_category_stars_req_msg", comment: "Requires %d stars in %@")
+        let formatted = String(format: formatStr, requiredStars, categoryTitle)
+        let parts = formatted.components(separatedBy: "🟡")
+        guard parts.count > 1 else {
+            return Text(formatted)
+        }
+        let goldStar = Text(Image(systemName: "star.circle.fill")).foregroundColor(.yellow)
+        return parts.enumerated().reduce(Text("")) { result, entry in
+            if entry.offset == 0 {
+                return Text(entry.element)
+            }
+            return result + goldStar + Text(entry.element)
+        }
     }
 }

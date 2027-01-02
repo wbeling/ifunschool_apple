@@ -234,28 +234,40 @@ struct GameRowView: View {
                     } else {
                         // Locked Info Section
                         HStack(spacing: 12) {
-                            Image(systemName: "lock.circle.fill")
+                            Image(systemName: game.lockReason == .requiresStreakDay ? "calendar" : "lock.circle.fill")
                                 .font(.title)
-                                .foregroundColor(.red)
+                                .foregroundColor(game.lockReason == .requiresStreakDay ? .orange : .red)
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(lockReasonTitle)
                                     .font(.headline)
                                     .foregroundColor(.primary)
 
-                                if game.level != .godlike {
-                                    HStack(spacing: 4) {
-                                        Text(LocalizedStringKey("req_stars_prefix"))
-                                        
-                                        if game.requiredGoldStars > 0 {
+                                if game.lockReason == .requiresStreakDay {
+                                    Text(String(format: NSLocalizedString("lock_day_progress_format", comment: "Day %d / %d"), game.currentStreakDay, game.requiredStreakDay))
+                                        .font(.caption.bold())
+                                        .foregroundColor(.orange)
+                                } else if game.lockReason == .notEnoughStars && game.level != .godlike && game.requiredGoldStars > 0 {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text.categoryGoldStarRequirement(requiredStars: game.requiredGoldStars, categoryTitle: game.gameType.category.title)
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+
+                                        HStack(spacing: 6) {
                                             Image(systemName: "star.circle.fill")
                                                 .foregroundColor(.yellow)
                                                 .font(.caption)
-                                            Text("\(game.requiredGoldStars)")
+                                            Text("\(game.categoryGoldStars) / \(game.requiredGoldStars)")
+                                                .font(.caption.bold())
+                                                .foregroundColor(.orange)
+
+                                            if game.level == .medium && game.requiredStreakDay > game.currentStreakDay {
+                                                Text("• " + String(format: NSLocalizedString("lock_day_progress_format", comment: "Day %d / %d"), game.currentStreakDay, game.requiredStreakDay))
+                                                    .font(.caption.bold())
+                                                    .foregroundColor(.orange)
+                                            }
                                         }
                                     }
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
                                 }
                             }
 
@@ -263,7 +275,7 @@ struct GameRowView: View {
 
                             if game.isPurchaseGated {
                                 Button(action: onPlay) {
-                                    Text(LocalizedStringKey("btn_buy"))
+                                    Text(LocalizedStringKey("btn_subscribe"))
                                         .font(.subheadline.bold())
                                         .foregroundColor(.white)
                                         .padding(.horizontal, 16)
@@ -337,25 +349,14 @@ struct GameRowView: View {
     }
 
     private var lockReasonTitle: String {
+        if game.lockReason == .requiresStreakDay {
+            let fmt = NSLocalizedString("lock_requires_day_title", comment: "Unlocks on Day %d")
+            return String(format: fmt, game.requiredStreakDay)
+        }
         if game.lockReason == .requiresPurchase || game.lockReason == .requiresSubscription || game.lockReason == .godlikeLocked {
             return NSLocalizedString("lock_reason_godlike_title", comment: "Purchase Required")
         }
         return NSLocalizedString("lock_stars_req_title", comment: "Stars Required")
-    }
-
-    private var lockReasonMessage: String {
-        if game.level == .godlike && (game.lockReason == .requiresPurchase || game.lockReason == .godlikeLocked) {
-            return NSLocalizedString("lock_reason_godlike", comment: "Unlock Master level in Shop")
-        } else if game.lockReason == .requiresPurchase || game.lockReason == .requiresSubscription {
-            return NSLocalizedString("lock_reason_requires_purchase_msg", comment: "Unlock in Shop to play this level")
-        }
-        
-        if game.requiredGoldStars > 0 {
-            let formatStr = NSLocalizedString("lock_stars_req_msg", comment: "Collect stars to unlock")
-            return String(format: formatStr, game.requiredGoldStars)
-        } else {
-            return ""
-        }
     }
 }
 // MARK: - Previews

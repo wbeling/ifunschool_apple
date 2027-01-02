@@ -1,0 +1,26 @@
+- 15 new games added (48 total!), 13 with visual progress tracking:
+ * Country Borders
+ * Prime & Factor Sieve
+ * Element Families
+ * Reverse Flags
+ * True / False Blitz
+ * Color Matching
+ * Sort Values
+ * Science Sequences
+ * Historical Timelines
+ * Ear Training
+ * Audio Morse Code
+ * Spoken Mental Math
+ * Irregular Verbs
+ * World Rivers
+ * River Shapes
+- 4 new gameplay mechanics: Multi-Select (pick all matching answers), Tap-to-Order sequencing, visual tile / 2-to-6-option challenges, and native audio & spoken prompts
+- new Apple Watch app (watchOS): play 8 quick untimed Math, Flags, and Memory games from your wrist across Beginner, Easy, and Medium levels
+- new Apple Vision Pro app (visionOS): spatial game board and immersive arena experience
+- selectable regional Traffic Sign packs: choose between European, Polish, and United States road signs (96 signs each) with on-demand downloads and quick switching in Settings or Progress Tracker
+- redesigned Game Library with 8 categories, category filter chips, collapsible category sections, and Bronze / Silver / Gold / Master category mastery badges
+- revamped progression & subscription: earn Gold Stars per category to unlock Easy and Medium levels, follow the new 30-day proportional streak schedule across every category, or unlock all 48 games and all 6 difficulty levels immediately with a subscription (no star or streak requirements!)
+- interactive Progress Tracker detail view: tap any item to inspect it up close—including graphics, color swatches, and audio replay
+- subtle question history badges during gameplay so you can spot new vs. repeated questions at a glance
+- improved World Currencies questions (removed country-name hints from answer options while keeping full names in the Progress Tracker)
+- Apple TV & macOS Back button confirmation dialog during gameplay that pauses the timer

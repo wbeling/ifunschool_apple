@@ -15,11 +15,19 @@ struct ItemProgressRecord: Codable {
 class ItemProgressTracker {
     static let shared = ItemProgressTracker()
 
+    private static var defaultPlayerID: String {
+        #if os(watchOS)
+        return "watch_local"
+        #else
+        return ScoreStorage.shared.activePlayerID
+        #endif
+    }
+
     private func storageKey(for playerID: String) -> String {
         return "ifunschool_v2_item_progress_\(playerID)"
     }
 
-    func getProgressDict(for playerID: String = ScoreStorage.shared.activePlayerID) -> [String: ItemProgressRecord] {
+    func getProgressDict(for playerID: String = ItemProgressTracker.defaultPlayerID) -> [String: ItemProgressRecord] {
         let key = storageKey(for: playerID)
         if let data = UserDefaults.standard.data(forKey: key),
            let decoded = try? JSONDecoder().decode([String: ItemProgressRecord].self, from: data) {
@@ -28,12 +36,12 @@ class ItemProgressTracker {
         return [:]
     }
 
-    func getStatus(for itemKey: String, playerID: String = ScoreStorage.shared.activePlayerID) -> ItemStatus {
+    func getStatus(for itemKey: String, playerID: String = ItemProgressTracker.defaultPlayerID) -> ItemStatus {
         let dict = getProgressDict(for: playerID)
         return dict[itemKey]?.status ?? .notAsked
     }
 
-    func updateStatus(itemKey: String, isCorrect: Bool, playerID: String = ScoreStorage.shared.activePlayerID) {
+    func updateStatus(itemKey: String, isCorrect: Bool, playerID: String = ItemProgressTracker.defaultPlayerID) {
         guard !itemKey.isEmpty else { return }
         var dict = getProgressDict(for: playerID)
         let newStatus: ItemStatus = isCorrect ? .correct : .incorrect

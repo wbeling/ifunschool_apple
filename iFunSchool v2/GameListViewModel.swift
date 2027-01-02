@@ -7,6 +7,8 @@ class GameListViewModel: ObservableObject {
     @Published var expandedGameId: String? = nil
     @Published var expandedGameType: GameType? = nil
     @Published var selectedLevel: GameLevel? = nil
+    @Published var selectedCategory: GameCategory? = nil
+    @Published var collapsedCategories: Set<GameCategory> = []
     
     @Published var rawGoldStars: Int = 0
     @Published var totalGoldStars: Int = 0
@@ -46,12 +48,36 @@ class GameListViewModel: ObservableObject {
     func populateGameList() {
         var items: [GameItem] = []
         let levels: [GameLevel] = [.beginner, .easy, .medium, .hard, .ultimate, .godlike]
+        let maxDays = GameCategory.totalStreakDays
+
+        var categoryGamesMap: [GameCategory: [GameType]] = [:]
+        for category in GameCategory.allCases {
+            categoryGamesMap[category] = category.availableGames
+        }
 
         for level in levels {
-            for (idx, gameType) in GameType.availableCases.enumerated() {
-                let zl = max(0, idx + ((level.rawValue - 1) * gamesPerPage))
-                let reqGold = (level == .godlike) ? 0 : zl
-                let reqSilver = 0
+            for gameType in GameType.availableCases {
+                let catGames = categoryGamesMap[gameType.category] ?? [gameType]
+                let catIdx = catGames.firstIndex(of: gameType) ?? 0
+                let catCount = max(1, catGames.count)
+
+                let reqGold: Int
+                switch level {
+                case .beginner, .godlike:
+                    reqGold = 0
+                case .easy:
+                    reqGold = catIdx
+                case .medium:
+                    reqGold = catCount + catIdx
+                case .hard:
+                    reqGold = (2 * catCount) + catIdx
+                case .ultimate:
+                    reqGold = (3 * catCount) + catIdx
+                }
+
+                let reqDay = (level == .medium)
+                    ? GameCategory.requiredDayForMedium(gameIndexInCategory: catIdx, categoryCount: catCount, maxDays: maxDays)
+                    : 0
 
                 let id = "\(gameType.rawValue)_\(level.rawValue)"
                 let item = GameItem(
@@ -59,7 +85,8 @@ class GameListViewModel: ObservableObject {
                     gameType: gameType,
                     level: level,
                     requiredGoldStars: reqGold,
-                    requiredSilverStars: reqSilver
+                    requiredSilverStars: 0,
+                    requiredStreakDay: reqDay
                 )
                 items.append(item)
             }
@@ -75,20 +102,19 @@ class GameListViewModel: ObservableObject {
         let silverCount = ScoreStorage.shared.totalSilverStars
         let scoreSum = ScoreStorage.shared.totalScore
 
+        let isSubscriptionActive = StoreKitService.shared.isSubscriptionActive
         let isGodlikeUnlocked = StoreKitService.shared.isGodlikeUnlocked
         let isStarLimitUnlocked = StoreKitService.shared.isStarLimitUnlocked
         let streakCount = StreakTracker.shared.streakCount
-        let maxFreeStars = (gamesPerPage - 1) + min(streakCount, gamesPerPage)
 
-        self.rawGoldStars = rawGoldCount
-        if isStarLimitUnlocked {
-            self.totalGoldStars = rawGoldCount
-            self.isStarLimitReached = false
-        } else {
-            self.totalGoldStars = min(rawGoldCount, maxFreeStars)
-            self.isStarLimitReached = (rawGoldCount >= maxFreeStars)
+        var categoryGoldCounts: [GameCategory: Int] = [:]
+        for category in GameCategory.allCases {
+            categoryGoldCounts[category] = ScoreStorage.shared.goldStars(for: category)
         }
 
+        self.rawGoldStars = rawGoldCount
+        self.totalGoldStars = rawGoldCount
+        self.isStarLimitReached = false
         self.totalSilverStars = silverCount
         self.totalScore = scoreSum
 
@@ -96,23 +122,69 @@ class GameListViewModel: ObservableObject {
         for i in 0..<games.count {
             let keyStr = "\(games[i].gameType.rawValue)_\(games[i].level.rawValue)"
             let level = games[i].level
-            let typeIndex = games[i].gameType.availableOrdinal
             let reqGold = games[i].requiredGoldStars
+            let reqDay = games[i].requiredStreakDay
+            let catGold = categoryGoldCounts[games[i].gameType.category] ?? 0
+            let hasSavedProgress = (scoresDict[keyStr] != nil)
 
-            let isTierAllowed: Bool
-            switch level {
-            case .beginner, .easy:
-                isTierAllowed = true
-            case .medium:
-                isTierAllowed = isStarLimitUnlocked || (streakCount >= typeIndex)
-            case .hard, .ultimate:
-                isTierAllowed = isStarLimitUnlocked
-            case .godlike:
-                isTierAllowed = isGodlikeUnlocked
+            games[i].categoryGoldStars = catGold
+            games[i].currentStreakDay = streakCount
+
+            let isUnlockedForUser: Bool
+            let lockReasonForUser: LockReason?
+
+            if isSubscriptionActive {
+                isUnlockedForUser = true
+                lockReasonForUser = nil
+            } else {
+                switch level {
+                case .beginner:
+                    isUnlockedForUser = true
+                    lockReasonForUser = nil
+                case .easy:
+                    if hasSavedProgress || catGold >= reqGold {
+                        isUnlockedForUser = true
+                        lockReasonForUser = nil
+                    } else {
+                        isUnlockedForUser = false
+                        lockReasonForUser = .notEnoughStars
+                    }
+                case .medium:
+                    let dayAllowed = isStarLimitUnlocked || (streakCount >= reqDay)
+                    let starsAllowed = (catGold >= reqGold)
+                    if hasSavedProgress || (dayAllowed && starsAllowed) {
+                        isUnlockedForUser = true
+                        lockReasonForUser = nil
+                    } else if !starsAllowed {
+                        isUnlockedForUser = false
+                        lockReasonForUser = .notEnoughStars
+                    } else {
+                        isUnlockedForUser = false
+                        lockReasonForUser = .requiresStreakDay
+                    }
+                case .hard, .ultimate:
+                    if isStarLimitUnlocked {
+                        if catGold >= reqGold {
+                            isUnlockedForUser = true
+                            lockReasonForUser = nil
+                        } else {
+                            isUnlockedForUser = false
+                            lockReasonForUser = .notEnoughStars
+                        }
+                    } else {
+                        isUnlockedForUser = false
+                        lockReasonForUser = .requiresSubscription
+                    }
+                case .godlike:
+                    if isGodlikeUnlocked {
+                        isUnlockedForUser = true
+                        lockReasonForUser = nil
+                    } else {
+                        isUnlockedForUser = false
+                        lockReasonForUser = .requiresSubscription
+                    }
+                }
             }
-
-            let hasEnoughStars = (level == .godlike) || (rawGoldCount >= reqGold)
-            let isUnlockedForUser = isTierAllowed && hasEnoughStars
 
             if isUnlockedForUser {
                 games[i].lockReason = nil
@@ -136,7 +208,7 @@ class GameListViewModel: ObservableObject {
                 }
             } else {
                 games[i].gameStatus = .locked
-                games[i].lockReason = hasEnoughStars ? .requiresPurchase : .notEnoughStars
+                games[i].lockReason = lockReasonForUser
                 games[i].highScore = 0
                 games[i].perfectTime = 0
                 games[i].levelStars = 0
@@ -162,6 +234,48 @@ class GameListViewModel: ObservableObject {
         }
     }
 
+    func selectCategory(_ category: GameCategory?) {
+        selectedCategory = category
+        if let category = category {
+            collapsedCategories.remove(category)
+            if let expandedType = expandedGameType, expandedType.category != category {
+                expandedGameType = nil
+            }
+            if let expandedId = expandedGameId,
+               let expandedGame = games.first(where: { $0.id == expandedId }),
+               expandedGame.gameType.category != category {
+                expandedGameId = nil
+            }
+        }
+    }
+
+    func toggleCategoryCollapse(_ category: GameCategory) {
+        if collapsedCategories.contains(category) {
+            collapsedCategories.remove(category)
+        } else {
+            collapsedCategories.insert(category)
+            if expandedGameType?.category == category {
+                expandedGameType = nil
+            }
+            if let expandedId = expandedGameId,
+               let expandedGame = games.first(where: { $0.id == expandedId }),
+               expandedGame.gameType.category == category {
+                expandedGameId = nil
+            }
+        }
+    }
+
+    func isCategoryCollapsed(_ category: GameCategory) -> Bool {
+        selectedCategory == nil && collapsedCategories.contains(category)
+    }
+
+    func revealGame(gameType: GameType) {
+        collapsedCategories.remove(gameType.category)
+        if let current = selectedCategory, current != gameType.category {
+            selectedCategory = nil
+        }
+    }
+
     var filteredGames: [GameItem] {
         if let level = selectedLevel {
             return games.filter { $0.level == level }
@@ -175,6 +289,38 @@ class GameListViewModel: ObservableObject {
             guard let items = grouped[gameType], !items.isEmpty else { return nil }
             let sortedLevels = items.sorted { $0.level < $1.level }
             return GameGroup(gameType: gameType, levels: sortedLevels)
+        }
+    }
+
+    var categorizedGameGroups: [GameCategorySection] {
+        let groupedByCategory = Dictionary(grouping: gameGroups, by: \.gameType.category)
+        let categoriesToShow = selectedCategory.map { [$0] } ?? GameCategory.allCases
+        return categoriesToShow.compactMap { category in
+            guard let items = groupedByCategory[category], !items.isEmpty else { return nil }
+            return GameCategorySection(category: category, groups: items)
+        }
+    }
+
+    var categorizedFilteredGames: [GameListCategorySection] {
+        let source = selectedCategory.map { cat in
+            filteredGames.filter { $0.gameType.category == cat }
+        } ?? filteredGames
+        let groupedByCategory = Dictionary(grouping: source, by: \.gameType.category)
+        let allByCategory = Dictionary(grouping: gameGroups, by: \.gameType.category)
+        let categoriesToShow = selectedCategory.map { [$0] } ?? GameCategory.allCases
+        return categoriesToShow.compactMap { category in
+            guard let items = groupedByCategory[category], !items.isEmpty else { return nil }
+            let categoryGroups = allByCategory[category] ?? []
+            let earned = categoryGroups.reduce(0) { sum, group in
+                sum + group.levels.filter { $0.gameStatus == .perfect }.count
+            }
+            let total = categoryGroups.reduce(0) { $0 + $1.levels.count }
+            return GameListCategorySection(
+                category: category,
+                games: items,
+                earnedGoldStars: earned,
+                totalPossibleGoldStars: total
+            )
         }
     }
 }

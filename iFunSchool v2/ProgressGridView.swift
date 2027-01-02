@@ -16,6 +16,40 @@ enum ProgressFilter: String, CaseIterable, Identifiable {
         case .notAsked: return NSLocalizedString("progress_filter_not_asked", comment: "Not asked")
         }
     }
+
+    var systemIcon: String {
+        switch self {
+        case .all: return "square.grid.2x2.fill"
+        case .correct: return "checkmark.circle.fill"
+        case .incorrect: return "xmark.circle.fill"
+        case .notAsked: return "questionmark.circle.fill"
+        }
+    }
+
+    var accentColor: Color {
+        switch self {
+        case .all: return .blue
+        case .correct: return .green
+        case .incorrect: return .red
+        case .notAsked: return .gray
+        }
+    }
+}
+
+private struct ProgressStatusCounts {
+    let total: Int
+    let correct: Int
+    let wrong: Int
+    let notAsked: Int
+
+    func count(for filter: ProgressFilter) -> Int {
+        switch filter {
+        case .all: return total
+        case .correct: return correct
+        case .incorrect: return wrong
+        case .notAsked: return notAsked
+        }
+    }
 }
 
 // MARK: - Focusable Grid Cell Button Style (tvOS Focus & Navigation Support)
@@ -61,11 +95,29 @@ struct ProgressGridCellButtonStyle: ButtonStyle {
 }
 #endif
 
+struct ProgressDetailItem: Identifiable {
+    let id: String
+    let categoryTitle: String
+    let status: ItemStatus
+    let primaryText: String
+    let secondaryText: String
+    let badgeText: String?
+    let imageAssetName: String?
+    let imageIsTemplate: Bool
+    let symbolName: String?
+    let symbolColor: Color?
+    let swatchHex: String?
+    let audioPrompt: AudioPrompt?
+    var detailItems: [String]? = nil
+    var isTrafficSign: Bool = false
+}
+
 struct ProgressGridView: View {
-    @Environment(\.presentationMode) private var presentationMode
-    @State private var selectedCategory: ProgressCategory
-    @State private var selectedFilter: ProgressFilter = .all
+    @Binding var selectedCategory: ProgressCategory
+    @Binding var selectedFilter: ProgressFilter
+    @ObservedObject private var signPackManager = TrafficSignPackManager.shared
     @State private var refreshTrigger: Bool = false
+    @State private var selectedDetailItem: ProgressDetailItem? = nil
 
     private let generator = QuestionGenerator.shared
 
@@ -75,93 +127,114 @@ struct ProgressGridView: View {
     private let columns = [GridItem(.adaptive(minimum: 120, maximum: 160), spacing: 14)]
     #endif
 
-    init(initialCategory: ProgressCategory = .addition) {
-        let safeCategory = initialCategory.isAvailableOnCurrentOS ? initialCategory : .addition
-        _selectedCategory = State(initialValue: safeCategory)
+    init(
+        selectedCategory: Binding<ProgressCategory>,
+        selectedFilter: Binding<ProgressFilter> = .constant(.all)
+    ) {
+        self._selectedCategory = selectedCategory
+        self._selectedFilter = selectedFilter
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Header Bar
-            HStack {
-                Text(LocalizedStringKey("nav_progress"))
-                    .font(.title2.bold())
-                Spacer()
-                Button(action: {
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    Text(LocalizedStringKey("nav_done"))
-                        .font(.headline)
-                        #if os(tvOS)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        #endif
-                }
-                .buttonStyle(FunActionButtonStyle())
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
-
-            Divider()
-
-            // Category & Filter Selectors
-            VStack(spacing: 12) {
-                categoryChipsBar
-
-                Picker("Filtr", selection: $selectedFilter) {
-                    ForEach(ProgressFilter.allCases) { filter in
-                        Text(filter.title).tag(filter)
-                    }
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 24)
-            }
-            .padding(.vertical, 12)
-
-            // Summary Card
-            summaryHeaderCard
-                .padding(.horizontal, 24)
-
-            // Main Content Grid
+        let counts = currentCounts
+        return Group {
+            #if os(tvOS)
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 14) {
-                    if selectedCategory == .flags {
-                        ForEach(filteredFlagsItems, id: \.country) { item in
-                            flagGridCell(item: item)
-                        }
-                    } else if selectedCategory == .capitals {
-                        ForEach(filteredCapitalsItems, id: \.country) { item in
-                            capitalGridCell(item: item)
-                        }
-                    } else if selectedCategory == .elements {
-                        ForEach(filteredElementsItems, id: \.element.symbol) { item in
-                            elementGridCell(item: item)
-                        }
-                    } else if selectedCategory == .compounds {
-                        ForEach(filteredCompoundsItems, id: \.compound.formula) { item in
-                            compoundGridCell(item: item)
-                        }
-                    } else {
-                        ForEach(filteredMathItems, id: \.key) { item in
-                            mathGridCell(item: item)
+                VStack(spacing: 0) {
+                    VStack(spacing: 12) {
+                        categoryChipsBar
+                            .focusSection()
+
+                        filterButtonsBar(counts: counts)
+                            .focusSection()
+
+                        if selectedCategory == .trafficSigns {
+                            trafficSignRegionBar
+                                .focusSection()
                         }
                     }
+                    .padding(.top, 14)
+                    .padding(.bottom, 12)
+
+                    VStack(spacing: 16) {
+                        summaryHeaderCard(counts: counts)
+
+                        progressItemsGrid
+                            .id("\(selectedCategory.id)_\(selectedFilter.id)_\(signPackManager.selectedRegion.rawValue)")
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 32)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
-                .padding(.bottom, 32)
             }
-            .id("\(selectedCategory.id)_\(selectedFilter.id)")
+            #else
+            VStack(spacing: 0) {
+                // Category & Filter Selectors
+                VStack(spacing: 12) {
+                    categoryChipsBar
+
+                    filterButtonsBar(counts: counts)
+
+                    if selectedCategory == .trafficSigns {
+                        trafficSignRegionBar
+                    }
+                }
+                .padding(.top, 14)
+                .padding(.bottom, 12)
+
+                // Main Content Grid
+                ScrollView {
+                    VStack(spacing: 16) {
+                        summaryHeaderCard(counts: counts)
+
+                        progressItemsGrid
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 32)
+                }
+                .id("\(selectedCategory.id)_\(selectedFilter.id)_\(signPackManager.selectedRegion.rawValue)")
+            }
+            #endif
         }
         .background(FunColors.bgColor.ignoresSafeArea())
+        .onAppear {
+            if !selectedCategory.isAvailableOnCurrentOS {
+                selectedCategory = .addition
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("iFunSchoolItemProgressUpdated"))) { _ in
             refreshTrigger.toggle()
         }
-        #if os(macOS)
-        .frame(minWidth: 800, idealWidth: 950, minHeight: 650, idealHeight: 750)
-        #elseif os(tvOS)
-        .frame(minWidth: 1200, idealWidth: 1400, minHeight: 800, idealHeight: 900)
-        #endif
+        .sheet(item: $selectedDetailItem) { detail in
+            ProgressDetailSheetView(item: detail)
+        }
+    }
+
+    private var progressItemsGrid: some View {
+        LazyVGrid(columns: columns, spacing: 14) {
+            if selectedCategory == .flags {
+                ForEach(filteredFlagsItems, id: \.country) { item in
+                    flagGridCell(item: item)
+                }
+            } else if selectedCategory == .capitals {
+                ForEach(filteredCapitalsItems, id: \.country) { item in
+                    capitalGridCell(item: item)
+                }
+            } else if selectedCategory == .elements {
+                ForEach(filteredElementsItems, id: \.element.symbol) { item in
+                    elementGridCell(item: item)
+                }
+            } else if selectedCategory == .compounds {
+                ForEach(filteredCompoundsItems, id: \.compound.formula) { item in
+                    compoundGridCell(item: item)
+                }
+            } else {
+                ForEach(filteredMathItems, id: \.key) { item in
+                    mathGridCell(item: item)
+                }
+            }
+        }
     }
 
     // MARK: - Category Chips Bar
@@ -201,6 +274,11 @@ struct ProgressGridView: View {
                     scrollProxy.scrollTo(selectedCategory, anchor: .center)
                 }
             }
+            .onChange(of: selectedCategory) { newCategory in
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    scrollProxy.scrollTo(newCategory, anchor: .center)
+                }
+            }
         }
     }
 
@@ -229,6 +307,18 @@ struct ProgressGridView: View {
         case .musicNotation: return "music.note"
         case .trafficSigns: return "signpost.right.fill"
         case .countrySilhouettes: return "map.fill"
+        case .countryBorders: return "globe"
+        case .primeSieve: return "circle.grid.3x3.fill"
+        case .elementFamilies: return "circle.hexagongrid.fill"
+        case .colorMatching: return "eyedropper.halffull"
+        case .sortNumbers: return "arrow.up.arrow.down.circle.fill"
+        case .scienceSequences: return "sun.max.fill"
+        case .historicalTimelines: return "scroll.fill"
+        case .earTraining: return "ear.fill"
+        case .audioMorse: return "dot.radiowaves.left.and.right"
+        case .irregularVerbs: return "text.book.closed.fill"
+        case .worldRivers: return "drop.fill"
+        case .riverShapes: return "point.topleft.down.curvedto.point.bottomright.up"
         }
     }
 
@@ -270,6 +360,12 @@ struct ProgressGridView: View {
         var symbolColor: Color? = nil
         var imageAssetName: String? = nil
         var imageIsTemplate: Bool = false
+        var swatchHex: String? = nil
+        var hideEqualsPrefix: Bool = false
+        var audioPrompt: AudioPrompt? = nil
+        var detailItems: [String]? = nil
+        var detailImageAssetName: String? = nil
+        var detailSubtitle: String? = nil
     }
 
     private var allFlagsItems: [FlagProgressItem] {
@@ -458,7 +554,7 @@ struct ProgressGridView: View {
                 )
             }
         } else if selectedCategory == .trafficSigns {
-            return generator.allTrafficSignItems.map { item in
+            return generator.trafficSignItems(for: signPackManager.selectedRegion).map { item in
                 let status = dict[item.key]?.status ?? .notAsked
                 return MathProgressItem(
                     key: item.key,
@@ -478,6 +574,193 @@ struct ProgressGridView: View {
                     status: status,
                     imageAssetName: item.assetName,
                     imageIsTemplate: true
+                )
+            }
+        } else if selectedCategory == .countryBorders {
+            return generator.allCountryBorderItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let localizedNeighbors = item.neighbors.map { generator.localizedCountryName(for: $0) }
+                let preview = localizedNeighbors.prefix(2).joined(separator: ", ")
+                let borderSummary = localizedNeighbors.count > 2
+                    ? "\(preview) +\(localizedNeighbors.count - 2)"
+                    : preview
+                return MathProgressItem(
+                    key: item.key,
+                    expression: generator.localizedCountryName(for: item.country),
+                    resultStr: borderSummary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: localizedNeighbors
+                )
+            }
+        } else if selectedCategory == .primeSieve {
+            return generator.allPrimeSieveItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: item.summaryAnswer,
+                    status: status
+                )
+            }
+        } else if selectedCategory == .elementFamilies {
+            return generator.allElementFamilyItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let sample = Array(item.matchingSymbols.sorted().prefix(3)).joined(separator: ", ")
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: sample,
+                    status: status
+                )
+            }
+        } else if selectedCategory == .colorMatching {
+            return generator.allColorMatchingItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.hex,
+                    resultStr: generator.localizedColorShortName(for: item),
+                    status: status,
+                    swatchHex: item.hex
+                )
+            }
+        } else if selectedCategory == .sortNumbers {
+            return generator.allSortNumberItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: item.summaryAnswer,
+                    status: status
+                )
+            }
+        } else if selectedCategory == .scienceSequences {
+            let lang = generator.currentPreferredLanguageCode()
+            return generator.allScienceSequenceItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let title = item.titles[lang] ?? item.titles["en"] ?? item.expression
+                let localizedSteps = item.steps.map { $0[lang] ?? $0["en"] ?? "" }
+                let summary = localizedSteps.count >= 2 ? "\(localizedSteps.first!) → \(localizedSteps.last!)" : item.summaryAnswer
+                let numberedSteps = localizedSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }
+                return MathProgressItem(
+                    key: item.key,
+                    expression: title,
+                    resultStr: summary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: numberedSteps
+                )
+            }
+        } else if selectedCategory == .historicalTimelines {
+            let lang = generator.currentPreferredLanguageCode()
+            return generator.allHistoricalTimelineItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                let title = item.titles[lang] ?? item.titles["en"] ?? item.expression
+                let summary: String
+                if let firstEvent = item.events.first, let lastEvent = item.events.last {
+                    summary = "\(formatEraYear(firstEvent.year, lang: lang)) → \(formatEraYear(lastEvent.year, lang: lang))"
+                } else {
+                    summary = item.summaryAnswer
+                }
+                let numberedEvents = item.events.enumerated().map { idx, ev in
+                    "\(idx + 1). \(formatEraYear(ev.year, lang: lang)) — \(ev.titles[lang] ?? ev.titles["en"] ?? "")"
+                }
+                return MathProgressItem(
+                    key: item.key,
+                    expression: title,
+                    resultStr: summary,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    detailItems: numberedEvents
+                )
+            }
+        } else if selectedCategory == .earTraining {
+            return generator.allEarTrainingItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.expression,
+                    resultStr: generator.localizedEarAnswer(for: item),
+                    status: status,
+                    hideEqualsPrefix: true,
+                    audioPrompt: .toneSequence(events: item.events, visualHint: nil)
+                )
+            }
+        } else if selectedCategory == .audioMorse {
+            return generator.allAudioMorseItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.decoded,
+                    resultStr: item.morseCode,
+                    status: status,
+                    hideEqualsPrefix: true,
+                    audioPrompt: .morse(code: item.morseCode, unitDuration: item.unitDuration, frequency: 700.0)
+                )
+            }
+        } else if selectedCategory == .irregularVerbs {
+            return generator.allIrregularVerbItems.map { item in
+                let status = dict[item.key]?.status ?? .notAsked
+                return MathProgressItem(
+                    key: item.key,
+                    expression: item.v1,
+                    resultStr: item.displayForms,
+                    status: status,
+                    hideEqualsPrefix: true
+                )
+            }
+        } else if selectedCategory == .worldRivers || selectedCategory == .riverShapes {
+            let isShapes = (selectedCategory == .riverShapes)
+            return generator.allRiverItems.map { river in
+                let itemKey = isShapes ? river.shapeKey : river.key
+                let status = dict[itemKey]?.status ?? .notAsked
+                let riverName = generator.localizedRiverName(for: river)
+                let mouthName = generator.localizedRiverMouth(for: river)
+                let regionName = generator.localizedRiverRegion(for: river.region)
+                let lengthText = String(format: NSLocalizedString("river_length_format", comment: "~%d km"), river.lengthKm)
+                let localizedCountries = river.countries.map { generator.localizedCountryName(for: $0) }
+                let tributaries = generator.localizedTributaryNames(for: river)
+
+                var details: [String] = []
+                if river.isSourceUnambiguous {
+                    details.append(String(
+                        format: NSLocalizedString("river_detail_source", comment: "Starts in: %@"),
+                        generator.localizedCountryName(for: river.sourceCountry)
+                    ))
+                } else {
+                    details.append(String(
+                        format: NSLocalizedString("river_detail_source_approx", comment: "Headwaters: %@"),
+                        generator.localizedCountryName(for: river.sourceCountry)
+                    ))
+                }
+                details.append(String(
+                    format: NSLocalizedString("river_detail_mouth", comment: "Flows into: %@"),
+                    mouthName
+                ))
+                details.append(String(
+                    format: NSLocalizedString("river_detail_countries", comment: "Countries (%d): %@"),
+                    river.countries.count,
+                    localizedCountries.joined(separator: ", ")
+                ))
+                if !tributaries.isEmpty {
+                    details.append(String(
+                        format: NSLocalizedString("river_detail_tributaries", comment: "Major tributaries: %@"),
+                        tributaries.joined(separator: ", ")
+                    ))
+                }
+
+                return MathProgressItem(
+                    key: itemKey,
+                    expression: riverName,
+                    resultStr: isShapes ? riverName : mouthName,
+                    status: status,
+                    imageAssetName: isShapes ? river.shapeAssetName : nil,
+                    imageIsTemplate: false,
+                    hideEqualsPrefix: true,
+                    detailItems: details,
+                    detailImageAssetName: river.shapeAssetName,
+                    detailSubtitle: "\(regionName) · \(lengthText)"
                 )
             }
         }
@@ -535,48 +818,126 @@ struct ProgressGridView: View {
         }
     }
 
-    // MARK: - Summary Card
-    private var summaryHeaderCard: some View {
-        let total: Int
-        let correctCount: Int
-        let wrongCount: Int
-        let notAskedCount: Int
-
+    // MARK: - Counts & Filter Bar
+    private var currentCounts: ProgressStatusCounts {
         if selectedCategory == .flags {
-            total = allFlagsItems.count
-            correctCount = allFlagsItems.filter { $0.status == .correct }.count
-            wrongCount = allFlagsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allFlagsItems.filter { $0.status == .notAsked }.count
+            let items = allFlagsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else if selectedCategory == .capitals {
-            total = allCapitalsItems.count
-            correctCount = allCapitalsItems.filter { $0.status == .correct }.count
-            wrongCount = allCapitalsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allCapitalsItems.filter { $0.status == .notAsked }.count
+            let items = allCapitalsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else if selectedCategory == .elements {
-            total = allElementsItems.count
-            correctCount = allElementsItems.filter { $0.status == .correct }.count
-            wrongCount = allElementsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allElementsItems.filter { $0.status == .notAsked }.count
+            let items = allElementsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else if selectedCategory == .compounds {
-            total = allCompoundsItems.count
-            correctCount = allCompoundsItems.filter { $0.status == .correct }.count
-            wrongCount = allCompoundsItems.filter { $0.status == .incorrect }.count
-            notAskedCount = allCompoundsItems.filter { $0.status == .notAsked }.count
+            let items = allCompoundsItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         } else {
-            total = currentMathItems.count
-            correctCount = currentMathItems.filter { $0.status == .correct }.count
-            wrongCount = currentMathItems.filter { $0.status == .incorrect }.count
-            notAskedCount = currentMathItems.filter { $0.status == .notAsked }.count
+            let items = currentMathItems
+            return ProgressStatusCounts(
+                total: items.count,
+                correct: items.filter { $0.status == .correct }.count,
+                wrong: items.filter { $0.status == .incorrect }.count,
+                notAsked: items.filter { $0.status == .notAsked }.count
+            )
         }
+    }
 
+    private func filterButtonsBar(counts: ProgressStatusCounts) -> some View {
+        #if os(tvOS)
+        let spacing: CGFloat = 14
+        let cornerRadius: CGFloat = 14
+        let verticalPadding: CGFloat = 10
+        let horizontalPadding: CGFloat = 10
+        let iconFont: Font = .callout
+        let countFont: Font = .callout.bold()
+        let titleFont: Font = .caption.weight(.semibold)
+        #else
+        let spacing: CGFloat = 8
+        let cornerRadius: CGFloat = 12
+        let verticalPadding: CGFloat = 8
+        let horizontalPadding: CGFloat = 4
+        let iconFont: Font = .subheadline
+        let countFont: Font = .subheadline.bold()
+        let titleFont: Font = .caption2.weight(.semibold)
+        #endif
+
+        return HStack(spacing: spacing) {
+            ForEach(ProgressFilter.allCases) { filter in
+                let isSelected = (selectedFilter == filter)
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        selectedFilter = filter
+                    }
+                }) {
+                    VStack(spacing: 3) {
+                        HStack(spacing: 4) {
+                            Image(systemName: filter.systemIcon)
+                                .font(iconFont)
+                                .foregroundColor(isSelected ? .white : filter.accentColor)
+                            Text("\(counts.count(for: filter))")
+                                .font(countFont)
+                                .monospacedDigit()
+                                .foregroundColor(isSelected ? .white : .primary)
+                        }
+
+                        Text(filter.title)
+                            .font(titleFont)
+                            .foregroundColor(isSelected ? .white.opacity(0.92) : .secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                    }
+                    .padding(.vertical, verticalPadding)
+                    .padding(.horizontal, horizontalPadding)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(isSelected ? filter.accentColor : filter.accentColor.opacity(0.12))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .stroke(isSelected ? filter.accentColor : filter.accentColor.opacity(0.28), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(FunActionButtonStyle(cornerRadius: cornerRadius))
+                .accessibilityIdentifier("progress_filter_\(filter.rawValue)")
+            }
+        }
+        .padding(.horizontal, 24)
+    }
+
+    // MARK: - Summary Card
+    private func summaryHeaderCard(counts: ProgressStatusCounts) -> some View {
+        let total = counts.total
+        let correctCount = counts.correct
         let percent = total > 0 ? Int((Double(correctCount) / Double(total)) * 100.0) : 0
 
-        return VStack {
+        return VStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(NSLocalizedString("progress_summary_total", comment: "Mastered")): \(correctCount) / \(total) (\(percent)%)")
                     .font(.headline.bold())
                     .foregroundColor(.primary)
-                
+
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.secondary.opacity(0.2))
@@ -587,34 +948,37 @@ struct ProgressGridView: View {
                 .frame(height: 8)
             }
 
-            HStack(spacing: 12) {
-                statusBadgePill(count: correctCount, color: .green, iconName: "checkmark.circle.fill")
-                statusBadgePill(count: wrongCount, color: .red, iconName: "xmark.circle.fill")
-                statusBadgePill(count: notAskedCount, color: .gray, iconName: "questionmark.circle.fill")
+            HStack(spacing: 4) {
+                Image(systemName: "magnifyingglass")
+                    .font(.caption2)
+                Text(NSLocalizedString("progress_tap_to_zoom", comment: "Tap any item to inspect"))
+                    .font(.caption2)
             }
+            .foregroundColor(.secondary)
         }
         .padding(14)
         .background(Color.secondary.opacity(0.12))
         .cornerRadius(12)
     }
 
-    private func statusBadgePill(count: Int, color: Color, iconName: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: iconName)
-                .foregroundColor(color)
-            Text("\(count)")
-                .font(.subheadline.bold())
-                .foregroundColor(.primary)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(color.opacity(0.15))
-        .cornerRadius(8)
-    }
-
     // MARK: - Flag Grid Cell
     private func flagGridCell(item: FlagProgressItem) -> some View {
-        Button(action: {}) {
+        Button(action: {
+            selectedDetailItem = ProgressDetailItem(
+                id: "flag_\(item.country)",
+                categoryTitle: ProgressCategory.flags.title,
+                status: item.status,
+                primaryText: item.localizedName,
+                secondaryText: "",
+                badgeText: nil,
+                imageAssetName: item.flagAssetName,
+                imageIsTemplate: false,
+                symbolName: nil,
+                symbolColor: nil,
+                swatchHex: nil,
+                audioPrompt: nil
+            )
+        }) {
             VStack(spacing: 6) {
                 ZStack(alignment: .topTrailing) {
                     Image(item.flagAssetName)
@@ -644,7 +1008,22 @@ struct ProgressGridView: View {
 
     // MARK: - Capital Grid Cell
     private func capitalGridCell(item: CapitalProgressItem) -> some View {
-        Button(action: {}) {
+        Button(action: {
+            selectedDetailItem = ProgressDetailItem(
+                id: "cap_\(item.country)",
+                categoryTitle: ProgressCategory.capitals.title,
+                status: item.status,
+                primaryText: item.localizedCapitalName,
+                secondaryText: item.localizedCountryName,
+                badgeText: nil,
+                imageAssetName: nil,
+                imageIsTemplate: false,
+                symbolName: "building.2.fill",
+                symbolColor: .orange,
+                swatchHex: nil,
+                audioPrompt: nil
+            )
+        }) {
             VStack(spacing: 4) {
                 HStack {
                     Image(systemName: "building.2.fill")
@@ -676,7 +1055,22 @@ struct ProgressGridView: View {
 
     // MARK: - Element Grid Cell
     private func elementGridCell(item: ElementProgressItem) -> some View {
-        Button(action: {}) {
+        Button(action: {
+            selectedDetailItem = ProgressDetailItem(
+                id: "elem_\(item.element.symbol)",
+                categoryTitle: ProgressCategory.elements.title,
+                status: item.status,
+                primaryText: "\(item.element.symbol) — \(item.localizedName)",
+                secondaryText: item.element.name,
+                badgeText: "#\(item.atomicNumber)",
+                imageAssetName: nil,
+                imageIsTemplate: false,
+                symbolName: nil,
+                symbolColor: nil,
+                swatchHex: nil,
+                audioPrompt: nil
+            )
+        }) {
             VStack(spacing: 4) {
                 HStack {
                     Text("\(item.atomicNumber)")
@@ -704,7 +1098,22 @@ struct ProgressGridView: View {
 
     // MARK: - Compound Grid Cell
     private func compoundGridCell(item: CompoundProgressItem) -> some View {
-        Button(action: {}) {
+        Button(action: {
+            selectedDetailItem = ProgressDetailItem(
+                id: "comp_\(item.compound.formula)",
+                categoryTitle: ProgressCategory.compounds.title,
+                status: item.status,
+                primaryText: item.compound.formula,
+                secondaryText: item.localizedName,
+                badgeText: "#\(item.indexNumber)",
+                imageAssetName: nil,
+                imageIsTemplate: false,
+                symbolName: nil,
+                symbolColor: nil,
+                swatchHex: nil,
+                audioPrompt: nil
+            )
+        }) {
             VStack(spacing: 4) {
                 HStack {
                     Text("\(item.indexNumber)")
@@ -737,27 +1146,46 @@ struct ProgressGridView: View {
 
     // MARK: - Math Grid Cell
     private func mathGridCell(item: MathProgressItem) -> some View {
-        Button(action: {}) {
+        Button(action: {
+            let cleanResult = (item.imageAssetName != nil || item.swatchHex != nil || item.hideEqualsPrefix)
+                ? item.resultStr
+                : "= \(item.resultStr)"
+            let hasDetailItems = !(item.detailItems?.isEmpty ?? true)
+            let isRiverCategory = (selectedCategory == .worldRivers || selectedCategory == .riverShapes)
+            let isVisualAssetOnly = (item.imageAssetName != nil && selectedCategory != .analogClock && selectedCategory != .countrySilhouettes && !isRiverCategory)
+            selectedDetailItem = ProgressDetailItem(
+                id: item.key,
+                categoryTitle: selectedCategory.title,
+                status: item.status,
+                primaryText: isVisualAssetOnly ? item.resultStr : item.expression,
+                secondaryText: item.detailSubtitle ?? ((isVisualAssetOnly || hasDetailItems) ? "" : cleanResult),
+                badgeText: item.swatchHex,
+                imageAssetName: item.detailImageAssetName ?? item.imageAssetName,
+                imageIsTemplate: item.imageIsTemplate,
+                symbolName: item.symbolName,
+                symbolColor: item.symbolColor,
+                swatchHex: item.swatchHex,
+                audioPrompt: item.audioPrompt,
+                detailItems: item.detailItems,
+                isTrafficSign: selectedCategory == .trafficSigns
+            )
+        }) {
             VStack(spacing: 4) {
                 HStack {
                     Spacer()
                     statusIndicator(status: item.status)
                 }
 
-                if let imageAssetName = item.imageAssetName {
-                    if item.imageIsTemplate {
-                        Image(imageAssetName)
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxHeight: 42)
-                            .foregroundColor(.primary)
-                    } else {
-                        Image(imageAssetName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxHeight: 42)
-                    }
+                if let swatchHex = item.swatchHex {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(progressColorFromHex(swatchHex))
+                        .frame(height: 30)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+                        )
+                } else if let imageAssetName = item.imageAssetName {
+                    progressAssetImage(name: imageAssetName, isTemplate: item.imageIsTemplate, maxHeight: 42, isTrafficSign: selectedCategory == .trafficSigns)
                 } else if let symbolName = item.symbolName {
                     if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
                         GeometryShapeView(shape: geometryShape, color: item.symbolColor ?? .primary, size: 28)
@@ -775,7 +1203,7 @@ struct ProgressGridView: View {
                         .foregroundColor(.primary)
                 }
 
-                Text(item.imageAssetName != nil ? item.resultStr : "= \(item.resultStr)")
+                Text((item.imageAssetName != nil || item.swatchHex != nil || item.hideEqualsPrefix) ? item.resultStr : "= \(item.resultStr)")
                     .font(.caption.bold())
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
@@ -787,6 +1215,31 @@ struct ProgressGridView: View {
             .cornerRadius(12)
         }
         .buttonStyle(ProgressGridCellButtonStyle(status: item.status))
+    }
+
+    private func formatEraYear(_ year: Int, lang: String) -> String {
+        guard year < 0 else { return "\(year)" }
+        let absYear = -year
+        switch lang {
+        case "pl": return "\(absYear) p.n.e."
+        case "de": return "\(absYear) v. Chr."
+        case "es": return "\(absYear) a. C."
+        case "fr": return "\(absYear) av. J.-C."
+        case "he": return "\(absYear) לפנה״ס"
+        default: return "\(absYear) BCE"
+        }
+    }
+
+    private func progressColorFromHex(_ hex: String) -> Color {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        guard Scanner(string: cleaned).scanHexInt64(&int), cleaned.count == 6 else {
+            return .gray
+        }
+        let r = Double((int >> 16) & 0xFF) / 255.0
+        let g = Double((int >> 8) & 0xFF) / 255.0
+        let b = Double(int & 0xFF) / 255.0
+        return Color(red: r, green: g, blue: b)
     }
 
     private func progressSymbolColor(from name: String) -> Color {
@@ -838,5 +1291,321 @@ struct ProgressGridView: View {
         case .incorrect: return Color.red.opacity(0.4)
         case .notAsked: return Color.gray.opacity(0.2)
         }
+    }
+
+    private var trafficSignRegionBar: some View {
+        VStack(spacing: 8) {
+            Picker("", selection: $signPackManager.selectedRegion) {
+                ForEach(TrafficSignRegion.allCases) { region in
+                    Text("\(region.flagEmoji) \(region.title)").tag(region)
+                }
+            }
+            .pickerStyle(SegmentedPickerStyle())
+            .padding(.horizontal, 24)
+
+            if signPackManager.supportsOnDemandDownloads {
+                let region = signPackManager.selectedRegion
+                let status = signPackManager.status(for: region)
+                switch status {
+                case .downloaded:
+                    EmptyView()
+                case .downloading(let progress):
+                    HStack(spacing: 10) {
+                        ProgressView(value: progress)
+                        Text("\(Int(progress * 100))%")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundColor(.secondary)
+                        Button(action: {
+                            signPackManager.cancelDownload(region: region)
+                        }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 24)
+                case .notDownloaded:
+                    HStack(spacing: 10) {
+                        Image(systemName: "icloud.and.arrow.down")
+                            .foregroundColor(.blue)
+                        Text(String(format: NSLocalizedString("traffic_signs_progress_banner", comment: "Pack not downloaded"), region.title))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Button(action: {
+                            Task {
+                                _ = await signPackManager.download(region: region)
+                            }
+                        }) {
+                            Text(LocalizedStringKey("traffic_signs_download_action"))
+                                .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.blue)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color.blue.opacity(0.08))
+                    )
+                    .padding(.horizontal, 24)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func progressAssetImage(
+        name: String,
+        isTemplate: Bool,
+        maxHeight: CGFloat,
+        isTrafficSign: Bool,
+        roundedShadow: Bool = false
+    ) -> some View {
+        let missingTrafficPack = isTrafficSign && signPackManager.supportsOnDemandDownloads && !signPackManager.isAvailable(signPackManager.selectedRegion)
+        if missingTrafficPack {
+            Image(systemName: "signpost.right.fill")
+                .font(.system(size: min(maxHeight * 0.65, 84)))
+                .foregroundColor(.red.opacity(0.6))
+                .frame(maxHeight: maxHeight)
+        } else if isTemplate {
+            Image(name)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: roundedShadow ? maxHeight : nil, maxHeight: maxHeight)
+                .foregroundColor(.primary)
+        } else if roundedShadow {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: maxHeight, maxHeight: maxHeight)
+                .cornerRadius(12)
+                .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+        } else {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: maxHeight)
+        }
+    }
+}
+
+// MARK: - Zoomed Progress Item Detail Sheet
+
+private struct ProgressDetailSheetView: View {
+    let item: ProgressDetailItem
+    @Environment(\.presentationMode) private var presentationMode
+    @ObservedObject private var audioService = AudioService.shared
+    @ObservedObject private var signPackManager = TrafficSignPackManager.shared
+
+    var body: some View {
+        VStack(spacing: 20) {
+            HStack {
+                Text(item.categoryTitle)
+                    .font(.headline)
+                    .foregroundColor(.secondary)
+
+                Spacer()
+
+                if let badge = item.badgeText, !badge.isEmpty {
+                    Text(badge)
+                        .font(.caption.bold())
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color.secondary.opacity(0.15))
+                        .cornerRadius(8)
+                }
+
+                statusBadge
+            }
+
+            Spacer(minLength: 4)
+
+            if let swatchHex = item.swatchHex {
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(detailColorFromHex(swatchHex))
+                    .frame(maxWidth: 260)
+                    .frame(height: 150)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20)
+                            .stroke(Color.primary.opacity(0.2), lineWidth: 2)
+                    )
+                    .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: 4)
+            } else if let imageAssetName = item.imageAssetName {
+                #if os(tvOS)
+                let maxImg: CGFloat = 280
+                #else
+                let maxImg: CGFloat = 220
+                #endif
+                let missingTrafficPack = item.isTrafficSign && signPackManager.supportsOnDemandDownloads && !signPackManager.isAvailable(signPackManager.selectedRegion)
+                if missingTrafficPack {
+                    Image(systemName: "signpost.right.fill")
+                        .font(.system(size: min(maxImg * 0.65, 84)))
+                        .foregroundColor(.red.opacity(0.6))
+                        .frame(maxHeight: maxImg)
+                } else if item.imageIsTemplate {
+                    Image(imageAssetName)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: maxImg, maxHeight: maxImg)
+                        .foregroundColor(.primary)
+                } else {
+                    Image(imageAssetName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: maxImg, maxHeight: maxImg)
+                        .cornerRadius(12)
+                        .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+                }
+            } else if let symbolName = item.symbolName {
+                if let geometryShape = GeometryShapeKind(symbolName: symbolName) {
+                    GeometryShapeView(shape: geometryShape, color: item.symbolColor ?? .primary, size: 110)
+                        .frame(height: 120)
+                } else {
+                    Image(systemName: symbolName)
+                        .font(.system(size: 88, weight: .semibold))
+                        .foregroundColor(item.symbolColor ?? .primary)
+                }
+            }
+
+            if !item.primaryText.isEmpty {
+                Text(item.primaryText)
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.55)
+                    .foregroundColor(.primary)
+                    .padding(.horizontal, 12)
+            }
+
+            if !item.secondaryText.isEmpty {
+                Text(item.secondaryText)
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.65)
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 12)
+            }
+
+            if let detailItems = item.detailItems, !detailItems.isEmpty {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(detailItems.enumerated()), id: \.offset) { _, entry in
+                            let rowLabel = Text(entry)
+                                .font(.body.weight(.medium))
+                                .foregroundColor(.primary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Color.secondary.opacity(0.08))
+                                .cornerRadius(10)
+
+                            #if os(tvOS)
+                            Button(action: {}) {
+                                rowLabel
+                            }
+                            .buttonStyle(FunActionButtonStyle(cornerRadius: 10, scaleOnFocus: false))
+                            #else
+                            rowLabel
+                            #endif
+                        }
+                    }
+                    .padding(.horizontal, 4)
+                }
+                .frame(maxHeight: 280)
+            }
+
+            if let prompt = item.audioPrompt {
+                Button(action: {
+                    if !audioService.isSoundEnabled {
+                        audioService.isSoundEnabled = true
+                    }
+                    audioService.playAudioPrompt(prompt)
+                }) {
+                    HStack(spacing: 10) {
+                        Image(systemName: audioService.isPromptAudioPlaying ? "waveform" : "play.circle.fill")
+                            .font(.title3.bold())
+                        Text(NSLocalizedString("audio_replay", comment: "Replay Audio"))
+                            .font(.headline.bold())
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 12)
+                    .background(Color.indigo)
+                    .cornerRadius(14)
+                }
+                .buttonStyle(FunActionButtonStyle(cornerRadius: 14, scaleOnFocus: true))
+            }
+
+            Spacer(minLength: 4)
+
+            Button(action: {
+                presentationMode.wrappedValue.dismiss()
+            }) {
+                Text(LocalizedStringKey("nav_done"))
+                    .font(.headline.bold())
+                    .foregroundColor(.white)
+                    .frame(maxWidth: 260)
+                    .padding(.vertical, 12)
+                    .background(FunColors.chalkboardGreen)
+                    .cornerRadius(14)
+            }
+            .buttonStyle(FunActionButtonStyle(cornerRadius: 14, scaleOnFocus: true))
+        }
+        .padding(28)
+        #if os(macOS)
+        .frame(minWidth: 440, idealWidth: 500, minHeight: 380)
+        #elseif os(tvOS)
+        .frame(minWidth: 720, minHeight: 540)
+        #endif
+        .background(FunColors.bgColor.ignoresSafeArea())
+        .onDisappear {
+            audioService.stopAudioPrompt()
+        }
+        #if os(tvOS) || os(macOS)
+        .onExitCommand {
+            presentationMode.wrappedValue.dismiss()
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var statusBadge: some View {
+        let info: (key: String, icon: String, color: Color) = {
+            switch item.status {
+            case .correct: return ("progress_filter_correct", "checkmark.circle.fill", .green)
+            case .incorrect: return ("progress_filter_incorrect", "xmark.circle.fill", .red)
+            case .notAsked: return ("progress_filter_not_asked", "questionmark.circle.fill", .gray)
+            }
+        }()
+        HStack(spacing: 5) {
+            Image(systemName: info.icon)
+                .foregroundColor(info.color)
+            Text(NSLocalizedString(info.key, comment: "Status"))
+                .font(.caption.bold())
+                .foregroundColor(info.color)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(info.color.opacity(0.14))
+        .cornerRadius(10)
+    }
+
+    private func detailColorFromHex(_ hex: String) -> Color {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        guard Scanner(string: cleaned).scanHexInt64(&int), cleaned.count == 6 else {
+            return .gray
+        }
+        return Color(
+            red: Double((int >> 16) & 0xFF) / 255.0,
+            green: Double((int >> 8) & 0xFF) / 255.0,
+            blue: Double(int & 0xFF) / 255.0
+        )
     }
 }

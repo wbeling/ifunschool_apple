@@ -110,10 +110,14 @@ class StreakTracker: ObservableObject {
         }
     }
 
-    var maxStreakDays: Int { GameType.availableCases.count }
-    var baseFreeGoldStarLimit: Int { max(0, maxStreakDays - 1) }
-    var currentFreeGoldStarLimit: Int { baseFreeGoldStarLimit + min(streakCount, maxStreakDays) }
-    var maxFreeGoldStarLimit: Int { baseFreeGoldStarLimit + maxStreakDays }
+    var maxStreakDays: Int { GameCategory.totalStreakDays }
+    var unlockedMediumCount: Int {
+        GameCategory.totalUnlockedMediumCount(forDay: min(streakCount, maxStreakDays), maxDays: maxStreakDays)
+    }
+    var totalMediumCount: Int { GameType.availableCases.count }
+    var baseFreeGoldStarLimit: Int { 0 }
+    var currentFreeGoldStarLimit: Int { unlockedMediumCount }
+    var maxFreeGoldStarLimit: Int { totalMediumCount }
 
     var currentTrustedDate: Date {
         if let refDate = trustedReferenceDate {

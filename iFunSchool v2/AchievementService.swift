@@ -74,7 +74,7 @@ class AchievementService: ObservableObject {
                        let contentVC = window.contentViewController {
                         contentVC.presentAsSheet(vc)
                     }
-                    #elseif os(iOS) || os(tvOS)
+                    #elseif os(iOS) || os(tvOS) || os(visionOS)
                     print("[GameCenter][tvOS/iOS] Presenting auth view controller...")
                     self?.presentAuthViewController(vc)
                     #endif
@@ -87,7 +87,7 @@ class AchievementService: ObservableObject {
                     authVC.dismiss(nil)
                     self?.currentAuthViewController = nil
                 }
-                #elseif os(iOS) || os(tvOS)
+                #elseif os(iOS) || os(tvOS) || os(visionOS)
                 if let authVC = self?.currentAuthViewController {
                     print("[GameCenter][tvOS/iOS] Dismissing currentAuthViewController: \(authVC)")
                     authVC.dismiss(animated: true) {
@@ -119,7 +119,7 @@ class AchievementService: ObservableObject {
         }
     }
 
-    #if os(iOS) || os(tvOS)
+    #if os(iOS) || os(tvOS) || os(visionOS)
     private func presentAuthViewController(_ vc: UIViewController, retryCount: Int = 0) {
         guard !isRunningForPreviews else { return }
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -415,7 +415,7 @@ final class GameCenterPresenter: NSObject, ObservableObject, GKGameCenterControl
             triggerAction()
         }
 
-        #elseif os(iOS)
+        #elseif os(iOS) || os(visionOS)
         let windowScene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }

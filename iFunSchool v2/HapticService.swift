@@ -1,5 +1,7 @@
-#if(!os(macOS))
+#if canImport(UIKit) && !os(watchOS)
 import UIKit
+#elseif os(watchOS)
+import WatchKit
 #endif
 
 class HapticService {
@@ -26,12 +28,16 @@ class HapticService {
     func playSuccess() {
         #if(os(iOS))
         notificationGenerator.notificationOccurred(.success)
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.success)
         #endif
     }
 
     func playError() {
         #if(os(iOS))
         notificationGenerator.notificationOccurred(.error)
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.failure)
         #endif
     }
 
@@ -39,12 +45,16 @@ class HapticService {
         #if(os(iOS))
         lightImpactGenerator.impactOccurred()
         lightImpactGenerator.prepare()
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.click)
         #endif
     }
 
     func playImpact() {
         #if(os(iOS))
         impactGenerator.impactOccurred()
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.click)
         #endif
     }
 
@@ -52,12 +62,16 @@ class HapticService {
         #if(os(iOS))
         heavyImpactGenerator.impactOccurred(intensity: 1.0)
         heavyImpactGenerator.prepare()
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.click)
         #endif
     }
 
     func playSelection() {
         #if(os(iOS))
         selectionGenerator.selectionChanged()
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.click)
         #endif
     }
 }

@@ -6,6 +6,83 @@ struct MemoryGridItem: Identifiable, Equatable {
     let colorName: String
 }
 
+enum QuestionInteractionMode: Equatable {
+    case singleChoice
+    case multiSelect(correctIndices: Set<Int>)
+    case tapToOrder(correctOrder: [Int])
+}
+
+enum OptionVisual: Equatable {
+    case text
+    case image(name: String, isTemplate: Bool)
+    case symbol(name: String, colorName: String?)
+    case colorSwatch(hex: String, label: String?)
+}
+
+enum SynthWaveform: Equatable {
+    case sine
+    case piano
+    case triangle
+    case square
+}
+
+struct AudioToneEvent: Equatable {
+    let frequencies: [Double]
+    let startTime: Double
+    let duration: Double
+    let waveform: SynthWaveform
+    let gain: Float
+
+    init(
+        frequencies: [Double],
+        startTime: Double,
+        duration: Double,
+        waveform: SynthWaveform = .piano,
+        gain: Float = 0.65
+    ) {
+        self.frequencies = frequencies
+        self.startTime = startTime
+        self.duration = duration
+        self.waveform = waveform
+        self.gain = gain
+    }
+}
+
+enum AudioPrompt: Equatable {
+    case toneSequence(events: [AudioToneEvent], visualHint: String?)
+    case morse(code: String, unitDuration: Double, frequency: Double)
+    case speech(text: String, languageCode: String, rate: Float)
+
+    var estimatedDuration: Double {
+        switch self {
+        case .toneSequence(let events, _):
+            let maxEnd = events.map { $0.startTime + $0.duration }.max() ?? 0.6
+            return max(0.4, maxEnd)
+        case .morse(let code, let unitDuration, _):
+            var units = 0.0
+            let chars = Array(code)
+            for (idx, ch) in chars.enumerated() {
+                switch ch {
+                case ".":
+                    units += 1.0
+                    if idx + 1 < chars.count && chars[idx + 1] != " " { units += 1.0 }
+                case "-":
+                    units += 3.0
+                    if idx + 1 < chars.count && chars[idx + 1] != " " { units += 1.0 }
+                case " ":
+                    units += 3.0
+                default:
+                    units += 1.0
+                }
+            }
+            return max(0.35, units * unitDuration)
+        case .speech(let text, _, let rate):
+            let charFactor = rate < 0.48 ? 0.095 : 0.08
+            return min(5.0, max(0.9, Double(text.count) * charFactor))
+        }
+    }
+}
+
 struct Question {
     let id = UUID()
     let itemKey: String
@@ -22,6 +99,9 @@ struct Question {
     let promptSymbolColorName: String?
     let promptImageIsTemplate: Bool
     let promptImageCaption: String?
+    let interactionMode: QuestionInteractionMode
+    let optionVisuals: [OptionVisual]?
+    let audioPrompt: AudioPrompt?
 
     init(
         itemKey: String = "",
@@ -37,7 +117,10 @@ struct Question {
         promptSymbolName: String? = nil,
         promptSymbolColorName: String? = nil,
         promptImageIsTemplate: Bool = false,
-        promptImageCaption: String? = nil
+        promptImageCaption: String? = nil,
+        interactionMode: QuestionInteractionMode = .singleChoice,
+        optionVisuals: [OptionVisual]? = nil,
+        audioPrompt: AudioPrompt? = nil
     ) {
         self.itemKey = itemKey
         self.text = text
@@ -53,6 +136,9 @@ struct Question {
         self.promptSymbolColorName = promptSymbolColorName
         self.promptImageIsTemplate = promptImageIsTemplate
         self.promptImageCaption = promptImageCaption
+        self.interactionMode = interactionMode
+        self.optionVisuals = optionVisuals
+        self.audioPrompt = audioPrompt
     }
 }
 
@@ -220,7 +306,7 @@ class QuestionGenerator {
     func currentPreferredLanguageCode() -> String {
         if let bundleLang = Bundle.main.preferredLocalizations.first?.split(separator: "-").first.map(String.init)?.lowercased() {
             return bundleLang
-        } else if #available(iOS 16.0, macOS 13.0, tvOS 16.0, *) {
+        } else if #available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, visionOS 1.0, *) {
             return Locale.current.language.languageCode?.identifier.lowercased() ?? "en"
         } else {
             return Locale.current.languageCode?.lowercased() ?? "en"
@@ -652,6 +738,36 @@ class QuestionGenerator {
             return generateTrafficSigns(level: level, maxTime: time)
         case .countrySilhouettes:
             return generateCountrySilhouettes(level: level, maxTime: time)
+        case .countryBorders:
+            return generateCountryBorders(level: level, maxTime: time)
+        case .primeSieve:
+            return generatePrimeSieve(level: level, maxTime: time)
+        case .elementFamilies:
+            return generateElementFamilies(level: level, maxTime: time)
+        case .reverseFlags:
+            return generateReverseFlags(level: level, maxTime: time)
+        case .trueFalseBlitz:
+            return generateTrueFalseBlitz(level: level, maxTime: time)
+        case .colorMatching:
+            return generateColorMatching(level: level, maxTime: time)
+        case .sortNumbers:
+            return generateSortNumbers(level: level, maxTime: time)
+        case .scienceSequences:
+            return generateScienceSequences(level: level, maxTime: time)
+        case .historicalTimelines:
+            return generateHistoricalTimelines(level: level, maxTime: time)
+        case .earTraining:
+            return generateEarTraining(level: level, maxTime: time)
+        case .audioMorse:
+            return generateAudioMorse(level: level, maxTime: time)
+        case .spokenMath:
+            return generateSpokenMath(level: level, maxTime: time)
+        case .irregularVerbs:
+            return generateIrregularVerbs(level: level, maxTime: time)
+        case .worldRivers:
+            return generateWorldRivers(level: level, maxTime: time)
+        case .riverShapes:
+            return generateRiverShapes(level: level, maxTime: time)
         }
     }
 
@@ -2018,6 +2134,9 @@ class QuestionGenerator {
         }
 
         let countryIndex: Int
+        #if os(watchOS)
+        countryIndex = Int.random(in: 0..<min(25, totalCount))
+        #else
         switch level {
         case .beginner:
             countryIndex = Int.random(in: 0..<min(25, totalCount))
@@ -2032,6 +2151,7 @@ class QuestionGenerator {
         case .godlike:
             countryIndex = Int.random(in: min(100, totalCount - 1)..<totalCount)
         }
+        #endif
 
         let rawTargetCountry = allCountries[countryIndex]
         let flagAssetName = rawTargetCountry.replacingOccurrences(of: " ", with: "_")
@@ -3438,7 +3558,7 @@ class QuestionGenerator {
     // MARK: - Pre-generate 15 Unique Questions for Game Session
     // MARK: - Item Keys for a Level (used for per-level progress display)
     func itemKeysForLevel(gameType: GameType, level: GameLevel) -> [String] {
-        if gameType == .flags {
+        if gameType == .flags || gameType == .reverseFlags {
             let totalCount = allCountries.count
             guard totalCount > 0 else { return [] }
             let range: Range<Int>
@@ -3571,11 +3691,39 @@ class QuestionGenerator {
         } else if gameType == .musicNotation {
             return musicNotationPool(for: level).map { $0.key }
         } else if gameType == .trafficSigns {
-            return trafficSignPool(for: level).map { $0.key }
+            return trafficSignPool(for: level, region: TrafficSignRegion.selectedRegion).map { $0.key }
         } else if gameType == .countrySilhouettes {
             return countrySilhouettePool(for: level).map { $0.key }
+        } else if gameType == .countryBorders {
+            return countryBordersPool(for: level).map { $0.key }
+        } else if gameType == .primeSieve {
+            return primeSievePool(for: level).map { $0.key }
+        } else if gameType == .elementFamilies {
+            return elementFamilyPool(for: level).map { $0.key }
+        } else if gameType == .colorMatching {
+            return colorMatchingPool(for: level).map { $0.key }
+        } else if gameType == .sortNumbers {
+            return sortNumbersPool(for: level).map { $0.key }
+        } else if gameType == .scienceSequences {
+            return scienceSequencesPool(for: level).map { $0.key }
+        } else if gameType == .historicalTimelines {
+            return historicalTimelinesPool(for: level).map { $0.key }
+        } else if gameType == .earTraining {
+            return earTrainingPool(for: level).map { $0.key }
+        } else if gameType == .audioMorse {
+            return audioMorsePool(for: level).map { $0.key }
+        } else if gameType == .irregularVerbs {
+            return irregularVerbsPool(for: level).map { $0.key }
+        } else if gameType == .worldRivers {
+            return worldRiversPool(for: level).map { $0.key }
+        } else if gameType == .riverShapes {
+            return riverShapesPool(for: level).map { $0.shapeKey }
         }
         return []
+    }
+
+    func hasTrackedQuestionPool(gameType: GameType, level: GameLevel) -> Bool {
+        !itemKeysForLevel(gameType: gameType, level: level).isEmpty
     }
 
     func generateGameQuestions(gameType: GameType, level: GameLevel, playerID: String, count: Int = 15) -> [Question] {
@@ -3648,11 +3796,50 @@ class QuestionGenerator {
             let selected = selectPrioritizedItems(musicNotationPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeMusicNotationQuestion(from: $0, maxTime: maxTime) }
         case .trafficSigns:
-            let selected = selectPrioritizedItems(trafficSignPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
-            return selected.map { makeTrafficSignQuestion(from: $0, maxTime: maxTime) }
+            let region = TrafficSignRegion.selectedRegion
+            let selected = selectPrioritizedItems(trafficSignPool(for: level, region: region), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeTrafficSignQuestion(from: $0, maxTime: maxTime, region: region) }
         case .countrySilhouettes:
             let selected = selectPrioritizedItems(countrySilhouettePool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
             return selected.map { makeCountrySilhouetteQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .countryBorders:
+            let selected = selectPrioritizedItems(countryBordersPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeCountryBorderQuestion(from: $0, maxTime: maxTime) }
+        case .primeSieve:
+            let selected = selectPrioritizedItems(primeSievePool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makePrimeSieveQuestion(from: $0, maxTime: maxTime) }
+        case .elementFamilies:
+            let selected = selectPrioritizedItems(elementFamilyPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeElementFamilyQuestion(from: $0, maxTime: maxTime) }
+        case .reverseFlags:
+            return generateReverseFlagsQuestions(level: level, playerID: playerID, count: count, maxTime: maxTime)
+        case .colorMatching:
+            let selected = selectPrioritizedItems(colorMatchingPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeColorMatchingQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .sortNumbers:
+            let selected = selectPrioritizedItems(sortNumbersPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeSortNumberQuestion(from: $0, maxTime: maxTime) }
+        case .scienceSequences:
+            let selected = selectPrioritizedItems(scienceSequencesPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeScienceSequenceQuestion(from: $0, maxTime: maxTime) }
+        case .historicalTimelines:
+            let selected = selectPrioritizedItems(historicalTimelinesPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeHistoricalTimelineQuestion(from: $0, maxTime: maxTime) }
+        case .earTraining:
+            let selected = selectPrioritizedItems(earTrainingPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeEarTrainingQuestion(from: $0, maxTime: maxTime) }
+        case .audioMorse:
+            let selected = selectPrioritizedItems(audioMorsePool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeAudioMorseQuestion(from: $0, maxTime: maxTime) }
+        case .irregularVerbs:
+            let selected = selectPrioritizedItems(irregularVerbsPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeIrregularVerbQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .worldRivers:
+            let selected = selectPrioritizedItems(worldRiversPool(for: level), keyForItem: { $0.key }, playerID: playerID, count: count)
+            return selected.map { makeWorldRiverQuestion(from: $0, level: level, maxTime: maxTime) }
+        case .riverShapes:
+            let selected = selectPrioritizedItems(riverShapesPool(for: level), keyForItem: { $0.shapeKey }, playerID: playerID, count: count)
+            return selected.map { makeRiverShapeQuestion(from: $0, level: level, maxTime: maxTime) }
         case .addition, .subtraction, .multiplication, .division:
             if level == .beginner || level == .easy {
                 return generateMathProgressQuestions(gameType: gameType, level: level, playerID: playerID, count: count, maxTime: maxTime)
@@ -3748,6 +3935,9 @@ class QuestionGenerator {
         guard totalCount > 0 else { return [] }
 
         let availableIndices: [Int]
+        #if os(watchOS)
+        availableIndices = Array(0..<min(25, totalCount))
+        #else
         switch level {
         case .beginner: availableIndices = Array(0..<min(25, totalCount))
         case .easy: availableIndices = Array(0..<min(55, totalCount))
@@ -3756,6 +3946,7 @@ class QuestionGenerator {
         case .ultimate: availableIndices = Array(min(80, totalCount - 1)..<min(160, totalCount))
         case .godlike: availableIndices = Array(min(100, totalCount - 1)..<totalCount)
         }
+        #endif
 
         var priority1: [Int] = []
         var priority2: [Int] = []
@@ -3963,6 +4154,8 @@ class QuestionGenerator {
             } else if let grid = q.memoryGridItems {
                 let gridSig = grid.map { "\($0.shapeSymbol)_\($0.colorName)" }.joined(separator: ",")
                 signature = "\(q.text)_\(gridSig)"
+            } else if q.audioPrompt != nil, let caption = q.promptImageCaption {
+                signature = "\(q.text)_\(caption)"
             } else {
                 signature = q.text
             }
@@ -3984,7 +4177,10 @@ class QuestionGenerator {
                     promptSymbolName: q.promptSymbolName,
                     promptSymbolColorName: q.promptSymbolColorName,
                     promptImageIsTemplate: q.promptImageIsTemplate,
-                    promptImageCaption: q.promptImageCaption
+                    promptImageCaption: q.promptImageCaption,
+                    interactionMode: q.interactionMode,
+                    optionVisuals: q.optionVisuals,
+                    audioPrompt: q.audioPrompt
                 )
                 questions.append(questionWithKey)
             }
@@ -4008,7 +4204,10 @@ class QuestionGenerator {
                 promptSymbolName: q.promptSymbolName,
                 promptSymbolColorName: q.promptSymbolColorName,
                 promptImageIsTemplate: q.promptImageIsTemplate,
-                promptImageCaption: q.promptImageCaption
+                promptImageCaption: q.promptImageCaption,
+                interactionMode: q.interactionMode,
+                optionVisuals: q.optionVisuals,
+                audioPrompt: q.audioPrompt
             )
             questions.append(questionWithKey)
         }

@@ -19,7 +19,7 @@ private extension Color {
         }))
     }
 }
-#elseif os(iOS) || os(tvOS)
+#elseif os(iOS) || os(tvOS) || os(visionOS)
 import UIKit
 
 private extension Color {
@@ -27,6 +27,12 @@ private extension Color {
         self.init(uiColor: UIColor { traitCollection in
             return traitCollection.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
         })
+    }
+}
+#elseif os(watchOS)
+private extension Color {
+    init(light: Color, dark: Color) {
+        self = dark
     }
 }
 #endif

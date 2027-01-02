@@ -5,6 +5,7 @@ import GameKit
 
 struct GameView: View {
     @StateObject private var viewModel: GameViewModel
+    @ObservedObject private var audioService = AudioService.shared
     @Environment(\.presentationMode) private var presentationMode
     @State private var showAbortAlert: Bool = false
     var onDismiss: (() -> Void)? = nil
@@ -28,7 +29,7 @@ struct GameView: View {
             }
         }
         .background(FunColors.bgColor.ignoresSafeArea())
-        #if os(iOS) || os(tvOS)
+        #if os(iOS) || os(tvOS) || os(visionOS)
         .navigationBarHidden(true)
         #endif
         .onAppear {
@@ -47,6 +48,18 @@ struct GameView: View {
             #endif
             viewModel.abortGame()
         }
+        .onChange(of: showAbortAlert) { isPresented in
+            viewModel.isPaused = isPresented
+        }
+        #if os(tvOS) || os(macOS)
+        .onExitCommand {
+            if viewModel.isGameOver {
+                dismissView()
+            } else if !showAbortAlert {
+                showAbortAlert = true
+            }
+        }
+        #endif
         .alert(
             NSLocalizedString("alert_quit_title", comment: "Quit Title"),
             isPresented: $showAbortAlert
@@ -91,16 +104,13 @@ struct GameView: View {
 
     private var standardGamePlayContent: some View {
         VStack(spacing: 0) {
-            // Header Bar (Quit, Game Title, Round Info)
+            // Header Bar (Quit, Progress & Score, Game Title)
             headerBar
-
-            // Question Progress & Score Bar
-            questionProgressBar
-                .padding(.vertical, 12)
 
             // Question Countdown Timer Bar
             timerProgressBar
                 .padding(.horizontal, 16)
+                .padding(.top, 4)
                 .padding(.bottom, 16)
 
             // Main Question Card
@@ -194,16 +204,6 @@ struct GameView: View {
                 .minimumScaleFactor(0.75)
                 .foregroundColor(.primary)
 
-            Text(viewModel.level.title)
-                .font(.caption2.bold())
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(viewModel.level == .godlike ? Color.black : Color.secondary.opacity(0.15))
-                .foregroundColor(viewModel.level == .godlike ? Color.white : Color.secondary)
-                .cornerRadius(6)
-
             Spacer(minLength: 8)
 
             HStack(spacing: 4) {
@@ -239,55 +239,34 @@ struct GameView: View {
     }
 
     private var compactLandscapeTimerBar: some View {
-        HStack(spacing: 10) {
-            if viewModel.isMemoryPhase {
-                Text(NSLocalizedString("game_memorize_phase", comment: "Memorize Phase"))
-                    .font(.caption2.bold())
-                    .foregroundColor(.purple)
-                    .lineLimit(1)
-            }
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.gray.opacity(0.2))
 
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
+                if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
+                    let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.gray.opacity(0.2))
-
-                    if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                        let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(Color.purple)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                            .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
-                    } else {
-                        let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(timerColor)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                            .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
-                    }
+                        .fill(Color.purple)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
+                } else {
+                    let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(timerColor)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
                 }
             }
-            .frame(height: 8)
-
-            if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                Text(String(format: "%.1fs", viewModel.memoryPreviewCountdown))
-                    .font(.caption2.bold().monospacedDigit())
-                    .foregroundColor(.purple)
-                    .fixedSize()
-            } else {
-                Text(String(format: "%.1fs", viewModel.timeRemaining))
-                    .font(.caption2.bold().monospacedDigit())
-                    .foregroundColor(timerColor)
-                    .fixedSize()
-            }
         }
+        .frame(height: 8)
         .padding(.bottom, 10)
     }
 
     // MARK: - Header Bar
     private var headerBar: some View {
         VStack(spacing: 4) {
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 8) {
                 Button(action: {
                     showAbortAlert = true
                 }) {
@@ -296,22 +275,44 @@ struct GameView: View {
                             .font(.headline)
                         Text(LocalizedStringKey("btn_quit"))
                             .font(.body)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .foregroundColor(.red)
                 }
                 .buttonStyle(FunHeaderButtonStyle())
 
-                Spacer()
+                Spacer(minLength: 8)
 
-                Text(viewModel.level.title)
-                    .font(headerLevelFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                HStack(spacing: 8) {
+                    // Question Counter
+                    HStack(spacing: 5) {
+                        Image(systemName: "number.circle.fill")
+                            .foregroundColor(.blue)
+                        Text("\(viewModel.currentQuestionIndex) / \(viewModel.totalQuestions)")
+                            .font(progressCounterFont.monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(viewModel.level == .godlike ? Color.black : Color.secondary.opacity(0.15))
-                    .foregroundColor(viewModel.level == .godlike ? Color.white : Color.secondary)
-                    .cornerRadius(8)
+                    .padding(.vertical, 5)
+                    .background(Color.blue.opacity(0.1))
+                    .cornerRadius(12)
+
+                    // Total Score
+                    HStack(spacing: 5) {
+                        Image(systemName: "star.fill")
+                            .foregroundColor(.orange)
+                        Text("\(Int(viewModel.gameScore)) pts")
+                            .font(progressCounterFont.weight(.bold).monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.orange.opacity(0.1))
+                    .cornerRadius(12)
+                }
             }
 
             Text(viewModel.gameType.title)
@@ -325,88 +326,31 @@ struct GameView: View {
         .padding(.vertical, 8)
     }
 
-    // MARK: - Question Progress & Score Bar
-    private var questionProgressBar: some View {
-        HStack {
-            // Question Counter
-            HStack(spacing: 6) {
-                Image(systemName: "number.circle.fill")
-                    .foregroundColor(.blue)
-                Text("\(viewModel.currentQuestionIndex) / \(viewModel.totalQuestions)")
-                    .font(progressCounterFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Color.blue.opacity(0.1))
-            .cornerRadius(12)
-
-            Spacer()
-
-            // Total Score
-            HStack(spacing: 6) {
-                Image(systemName: "star.fill")
-                    .foregroundColor(.orange)
-                Text("\(Int(viewModel.gameScore)) pts")
-                    .font(progressCounterFont.weight(.bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Color.orange.opacity(0.1))
-            .cornerRadius(12)
-        }
-        .padding(.horizontal, 16)
-    }
-
     // MARK: - Timer Bar
     private var timerProgressBar: some View {
-        VStack(spacing: 4) {
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.gray.opacity(0.2))
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.gray.opacity(0.2))
 
-                    if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                        // Memory Grid Preview Countdown
-                        let ratio = viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0)
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(Color.purple)
-                            .frame(width: geometry.size.width * CGFloat(ratio))
-                            .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
-                    } else {
-                        // Question Timer Countdown
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(timerColor)
-                            .frame(width: geometry.size.width * CGFloat(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime)))
-                            .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
-                    }
-                }
-            }
-            .frame(height: 10)
-
-            HStack {
-                Text(viewModel.isMemoryPhase ? NSLocalizedString("game_memorize_phase", comment: "Memorize Phase") : NSLocalizedString("game_time_left", comment: "Time Left"))
-                    .font(timerLabelFont)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundColor(.secondary)
-                Spacer()
                 if viewModel.isMemoryPhase && viewModel.currentQuestion?.memoryGridItems != nil {
-                    Text(String(format: "%.1fs", viewModel.memoryPreviewCountdown))
-                        .font(timerLabelFont.bold())
-                        .lineLimit(1)
-                        .foregroundColor(.purple)
+                    // Memory Grid Preview Countdown
+                    let ratio = min(max(viewModel.memoryPreviewCountdown / max(1.0, viewModel.currentQuestion?.memoryPreviewSeconds ?? 1.0), 0), 1)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color.purple)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.1), value: viewModel.memoryPreviewCountdown)
                 } else {
-                    Text(String(format: "%.1fs", viewModel.timeRemaining))
-                        .font(timerLabelFont.bold())
-                        .lineLimit(1)
-                        .foregroundColor(timerColor)
+                    // Question Timer Countdown
+                    let ratio = min(max(viewModel.timeRemaining / max(1.0, viewModel.maxQuestionTime), 0), 1)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(timerColor)
+                        .frame(width: geometry.size.width * CGFloat(ratio))
+                        .animation(.linear(duration: 0.05), value: viewModel.timeRemaining)
                 }
             }
         }
+        .frame(height: 10)
     }
 
     private var timerColor: Color {
@@ -582,9 +526,9 @@ struct GameView: View {
                                     .fill(Color.blue.opacity(0.1))
                                     .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
 
-                                Image(systemName: "flag.fill")
+                                Image(systemName: viewModel.gameType.usesTrafficSigns ? "signpost.right.fill" : "flag.fill")
                                     .font(.system(size: effectiveFlagMaxHeight * 0.35))
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(viewModel.gameType.usesTrafficSigns ? .red : .blue)
                             }
                         }
                         #elseif canImport(AppKit)
@@ -614,9 +558,9 @@ struct GameView: View {
                                     .fill(Color.blue.opacity(0.1))
                                     .frame(width: effectiveFlagMaxWidth * 0.75, height: effectiveFlagMaxHeight * 0.75)
 
-                                Image(systemName: "flag.fill")
+                                Image(systemName: viewModel.gameType.usesTrafficSigns ? "signpost.right.fill" : "flag.fill")
                                     .font(.system(size: effectiveFlagMaxHeight * 0.35))
-                                    .foregroundColor(.blue)
+                                    .foregroundColor(viewModel.gameType.usesTrafficSigns ? .red : .blue)
                             }
                         }
                         #endif
@@ -671,11 +615,17 @@ struct GameView: View {
                         }
                     }
                     .padding(.vertical, 6)
+                } else if let audioPrompt = question.audioPrompt {
+                    audioPromptView(
+                        question: question,
+                        audioPrompt: audioPrompt,
+                        isCompactLandscape: isCompactLandscape
+                    )
                 } else {
                     // Formula or Question Prompt
                     Text(question.text)
                         .font(.system(size: questionTextMaxSize, weight: .bold, design: .rounded))
-                        .lineLimit(isCompactLandscape ? 3 : 2)
+                        .lineLimit((isCompactLandscape || question.text.count > 26) ? 3 : 2)
                         .minimumScaleFactor(0.35)
                         .foregroundColor(.primary)
                         .multilineTextAlignment(.center)
@@ -690,7 +640,125 @@ struct GameView: View {
         .padding(.horizontal, isCompactLandscape ? 16 : 20)
         .background(FunColors.bgColor2)
         .cornerRadius(16)
+        .overlay(
+            Group {
+                if !viewModel.isMemoryPhase, let priorStatus = viewModel.currentQuestionPriorStatus {
+                    QuestionHistoryBadge(
+                        status: priorStatus,
+                        size: questionHistoryBadgeSize(isCompactLandscape: isCompactLandscape)
+                    )
+                    .padding(questionHistoryBadgeInset(isCompactLandscape: isCompactLandscape))
+                }
+            },
+            alignment: .topTrailing
+        )
         .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
+    }
+
+    private func questionHistoryBadgeSize(isCompactLandscape: Bool) -> QuestionHistoryBadge.Size {
+        #if os(tvOS)
+        return .large
+        #else
+        return isCompactLandscape ? .compact : .regular
+        #endif
+    }
+
+    private func questionHistoryBadgeInset(isCompactLandscape: Bool) -> CGFloat {
+        #if os(tvOS)
+        return 16
+        #else
+        return isCompactLandscape ? 8 : 10
+        #endif
+    }
+
+    @ViewBuilder
+    private func audioPromptView(
+        question: Question,
+        audioPrompt: AudioPrompt,
+        isCompactLandscape: Bool
+    ) -> some View {
+        let isMuted = !audioService.isSoundEnabled
+        let isPlaying = audioService.isPromptAudioPlaying
+        let iconName: String = {
+            if isMuted { return "speaker.slash.fill" }
+            if isPlaying { return "waveform" }
+            return "play.circle.fill"
+        }()
+        let accentColor: Color = isMuted ? .orange : (isPlaying ? .indigo : .blue)
+        let statusText: String = {
+            if isMuted { return NSLocalizedString("audio_muted_tap_enable", comment: "Sound muted - tap to unmute & play") }
+            if isPlaying { return NSLocalizedString("audio_listening", comment: "Listening...") }
+            return NSLocalizedString("audio_replay", comment: "Play / Replay Audio")
+        }()
+
+        VStack(spacing: isCompactLandscape ? 8 : 12) {
+            if !question.text.isEmpty {
+                Text(question.text)
+                    .font(.system(size: isCompactLandscape ? 20 : 24, weight: .bold, design: .rounded))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 8)
+            }
+
+            Button(action: {
+                viewModel.replayAudioPrompt()
+            }) {
+                HStack(spacing: 12) {
+                    Image(systemName: iconName)
+                        .font(.system(size: isCompactLandscape ? 24 : 30, weight: .bold))
+                        .foregroundColor(accentColor)
+                        .scaleEffect(isPlaying ? 1.08 : 1.0)
+                        .animation(
+                            isPlaying ? .easeInOut(duration: 0.45).repeatForever(autoreverses: true) : .default,
+                            value: isPlaying
+                        )
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(statusText)
+                            .font(isCompactLandscape ? .subheadline.bold() : .headline.bold())
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.75)
+                            .foregroundColor(.primary)
+
+                        if viewModel.audioReplayCount > 0 && !isMuted {
+                            Text(String(format: NSLocalizedString("audio_replays_count", comment: "Replays: %d"), viewModel.audioReplayCount))
+                                .font(.caption2.weight(.medium))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, isCompactLandscape ? 10 : 12)
+                .frame(maxWidth: 360)
+                .background(accentColor.opacity(0.12))
+                .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(accentColor.opacity(isPlaying ? 0.8 : 0.35), lineWidth: 2)
+                )
+            }
+            .buttonStyle(FunActionButtonStyle(cornerRadius: 16, scaleOnFocus: true))
+            .accessibilityIdentifier("btn_replay_audio")
+            .disabled(viewModel.isFeedbackShowing)
+
+            if viewModel.isFeedbackShowing, let reveal = question.promptImageCaption, !reveal.isEmpty {
+                Text(reveal)
+                    .font(.system(size: isCompactLandscape ? 18 : 22, weight: .bold, design: .rounded))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .background(Color.secondary.opacity(0.14))
+                    .cornerRadius(8)
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     private func colorFromName(_ name: String) -> Color {
@@ -711,12 +779,23 @@ struct GameView: View {
         }
     }
 
-    // MARK: - Answer Grid (2x2 Grid)
+    private func colorFromHex(_ hex: String) -> Color {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        guard Scanner(string: cleaned).scanHexInt64(&int), cleaned.count == 6 else {
+            return .gray
+        }
+        let r = Double((int >> 16) & 0xFF) / 255.0
+        let g = Double((int >> 8) & 0xFF) / 255.0
+        let b = Double(int & 0xFF) / 255.0
+        return Color(red: r, green: g, blue: b)
+    }
+
+    // MARK: - Answer Grid (Variable 2 / 4 / 6 Grid)
     private func answerGrid(question: Question, isCompactLandscape: Bool = false) -> some View {
-        let columns = [
-            GridItem(.flexible(), spacing: 12),
-            GridItem(.flexible(), spacing: 12)
-        ]
+        let optionCount = question.options.count
+        let columnsPerRow = optionCount > 4 ? 3 : 2
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: columnsPerRow)
 
         return Group {
             if viewModel.isMemoryPhase {
@@ -738,71 +817,453 @@ struct GameView: View {
                 .background(FunColors.bgColor2.opacity(0.6))
                 .cornerRadius(16)
                 .padding(.horizontal, isCompactLandscape ? 0 : 8)
-            } else if isCompactLandscape {
-                let rowStarts = Array(stride(from: 0, to: question.options.count, by: 2))
-                VStack(spacing: 10) {
-                    ForEach(rowStarts, id: \.self) { rowStart in
-                        HStack(spacing: 10) {
-                            ForEach(rowStart..<min(rowStart + 2, question.options.count), id: \.self) { idx in
-                                answerOptionButton(
-                                    index: idx,
-                                    question: question,
-                                    isCompactLandscape: true
-                                )
+            } else {
+                VStack(spacing: isCompactLandscape ? 8 : 12) {
+                    if isCompactLandscape {
+                        let rowStarts = Array(stride(from: 0, to: optionCount, by: columnsPerRow))
+                        VStack(spacing: 10) {
+                            ForEach(rowStarts, id: \.self) { rowStart in
+                                HStack(spacing: 10) {
+                                    ForEach(rowStart..<min(rowStart + columnsPerRow, optionCount), id: \.self) { idx in
+                                        answerOptionButton(
+                                            index: idx,
+                                            question: question,
+                                            isCompactLandscape: true
+                                        )
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(0..<optionCount, id: \.self) { idx in
+                                answerOptionButton(
+                                    index: idx,
+                                    question: question,
+                                    isCompactLandscape: false
+                                )
+                            }
+                        }
                     }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(0..<question.options.count, id: \.self) { idx in
-                        answerOptionButton(
-                            index: idx,
-                            question: question,
-                            isCompactLandscape: false
-                        )
+
+                    if case .multiSelect = question.interactionMode {
+                        multiSelectConfirmButton(isCompactLandscape: isCompactLandscape)
+                    } else if case .tapToOrder(let correctOrder) = question.interactionMode {
+                        tapToOrderControls(expectedCount: correctOrder.count, isCompactLandscape: isCompactLandscape)
                     }
                 }
             }
         }
     }
 
+    private func multiSelectConfirmButton(isCompactLandscape: Bool) -> some View {
+        let isEnabled = !viewModel.selectedMultiIndices.isEmpty && !viewModel.isFeedbackShowing
+        return Button(action: {
+            viewModel.submitMultiSelectAnswer()
+        }) {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(isCompactLandscape ? .body.bold() : .title3.bold())
+                Text(NSLocalizedString("game_confirm_selection", comment: "Confirm"))
+                    .font(isCompactLandscape ? .callout.bold() : .headline.bold())
+            }
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: isCompactLandscape ? 38 : confirmButtonHeight)
+            .background(isEnabled ? Color.blue : Color.gray.opacity(0.45))
+            .cornerRadius(14)
+        }
+        .buttonStyle(FunActionButtonStyle(cornerRadius: 14, scaleOnFocus: true))
+        .accessibilityIdentifier("btn_confirm_answer")
+        .disabled(!isEnabled)
+    }
+
+    private func tapToOrderControls(expectedCount: Int, isCompactLandscape: Bool) -> some View {
+        let canReset = !viewModel.selectedOrderIndices.isEmpty && !viewModel.isFeedbackShowing
+        let canConfirm = viewModel.selectedOrderIndices.count == expectedCount && !viewModel.isFeedbackShowing
+        let buttonHeight = isCompactLandscape ? 38 : confirmButtonHeight
+
+        return HStack(spacing: 10) {
+            Button(action: {
+                viewModel.resetOrderSelection()
+            }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(isCompactLandscape ? .body.bold() : .headline.bold())
+                    Text(NSLocalizedString("game_reset_order", comment: "Reset"))
+                        .font(isCompactLandscape ? .callout.bold() : .headline.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .foregroundColor(canReset ? .primary : .secondary)
+                .padding(.horizontal, 14)
+                .frame(height: buttonHeight)
+                .background(FunColors.bgColor2)
+                .cornerRadius(14)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(canReset ? Color.blue.opacity(0.4) : Color.gray.opacity(0.25), lineWidth: 1.5)
+                )
+            }
+            .buttonStyle(FunActionButtonStyle(cornerRadius: 14, scaleOnFocus: true))
+            .accessibilityIdentifier("btn_reset_order")
+            .disabled(!canReset)
+
+            Button(action: {
+                viewModel.submitTapToOrderAnswer()
+            }) {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(isCompactLandscape ? .body.bold() : .title3.bold())
+                    Text(NSLocalizedString("game_confirm_selection", comment: "Confirm"))
+                        .font(isCompactLandscape ? .callout.bold() : .headline.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: buttonHeight)
+                .background(canConfirm ? Color.blue : Color.gray.opacity(0.45))
+                .cornerRadius(14)
+            }
+            .buttonStyle(FunActionButtonStyle(cornerRadius: 14, scaleOnFocus: true))
+            .accessibilityIdentifier("btn_confirm_order")
+            .disabled(!canConfirm)
+        }
+    }
+
+    private var confirmButtonHeight: CGFloat {
+        #if os(tvOS)
+        return 64
+        #elseif os(macOS)
+        return 46
+        #else
+        return isIPad ? 52 : 46
+        #endif
+    }
+
+    private func optionTileMinHeight(for optionCount: Int, hasVisual: Bool) -> CGFloat {
+        if optionCount == 2 {
+            return answerButtonMinHeight * 1.15
+        }
+        if optionCount > 4 {
+            return hasVisual ? max(64, answerButtonMinHeight * 0.92) : max(54, answerButtonMinHeight * 0.80)
+        }
+        return hasVisual ? max(78, answerButtonMinHeight * 1.12) : answerButtonMinHeight
+    }
+
     private func answerOptionButton(index idx: Int, question: Question, isCompactLandscape: Bool) -> some View {
         let optionText = question.options[idx]
-        let optionFontSize = isCompactLandscape ? compactLandscapeAnswerOptionMaxSize : answerOptionMaxSize
+        let optionCount = question.options.count
+        let baseFontSize = isCompactLandscape ? compactLandscapeAnswerOptionMaxSize : answerOptionMaxSize
+        let optionFontSize = optionCount > 4 ? baseFontSize * 0.85 : baseFontSize
+        let visual: OptionVisual? = {
+            guard let visuals = question.optionVisuals, idx < visuals.count else { return nil }
+            return visuals[idx]
+        }()
+        let hasNonTextVisual: Bool = {
+            guard let visual = visual else { return false }
+            if case .text = visual { return false }
+            return true
+        }()
 
         return Button(action: {
             viewModel.selectAnswer(index: idx)
         }) {
-            Text(optionText)
-                .font(.system(size: optionFontSize, weight: .bold, design: .rounded))
-                .lineLimit(2)
-                .minimumScaleFactor(0.25)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .foregroundColor(buttonTextColor(for: idx, question: question))
+            ZStack(alignment: .topTrailing) {
+                optionContentView(
+                    optionText: optionText,
+                    visual: visual,
+                    index: idx,
+                    question: question,
+                    optionFontSize: optionFontSize,
+                    isCompactLandscape: isCompactLandscape
+                )
                 .frame(
                     maxWidth: .infinity,
-                    minHeight: isCompactLandscape ? nil : answerButtonMinHeight,
+                    minHeight: isCompactLandscape ? nil : optionTileMinHeight(for: optionCount, hasVisual: hasNonTextVisual),
                     maxHeight: isCompactLandscape ? .infinity : nil
                 )
-                .background(buttonBackgroundColor(for: idx, question: question))
-                .cornerRadius(14)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(buttonBorderColor(for: idx, question: question), lineWidth: 2)
-                )
-                .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
+
+                if case .multiSelect(let correctIndices) = question.interactionMode {
+                    multiSelectBadge(index: idx, correctIndices: correctIndices)
+                        .padding(6)
+                } else if case .tapToOrder(let correctOrder) = question.interactionMode {
+                    tapToOrderBadge(index: idx, correctOrder: correctOrder)
+                        .padding(6)
+                } else if hasNonTextVisual && viewModel.isFeedbackShowing {
+                    if idx == question.correctIndex {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption.bold())
+                            .foregroundColor(.green)
+                            .background(Circle().fill(FunColors.bgColor2))
+                            .padding(6)
+                    } else if idx == viewModel.selectedAnswerIndex {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.caption.bold())
+                            .foregroundColor(.red)
+                            .background(Circle().fill(FunColors.bgColor2))
+                            .padding(6)
+                    }
+                }
+            }
+            .background(buttonBackgroundColor(for: idx, question: question))
+            .cornerRadius(14)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(buttonBorderColor(for: idx, question: question), lineWidth: hasNonTextVisual && viewModel.isFeedbackShowing ? 3 : 2)
+            )
+            .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
         }
         .buttonStyle(FunAnswerButtonStyle())
         .accessibilityIdentifier("btn_answer_\(idx)")
         .disabled(viewModel.isFeedbackShowing)
     }
 
+    @ViewBuilder
+    private func optionContentView(
+        optionText: String,
+        visual: OptionVisual?,
+        index idx: Int,
+        question: Question,
+        optionFontSize: CGFloat,
+        isCompactLandscape: Bool
+    ) -> some View {
+        switch visual {
+        case .image(let imageName, let isTemplate):
+            optionImageTile(
+                imageName: imageName,
+                isTemplate: isTemplate,
+                fallbackText: optionText,
+                index: idx,
+                question: question,
+                isCompactLandscape: isCompactLandscape,
+                isDenseGrid: question.options.count > 4
+            )
+        case .symbol(let symbolName, let colorName):
+            VStack(spacing: 4) {
+                Image(systemName: symbolName)
+                    .font(.system(size: isCompactLandscape ? 26 : 32, weight: .semibold))
+                    .foregroundColor(colorName.map { colorFromName($0) } ?? buttonTextColor(for: idx, question: question))
+                if !optionText.isEmpty {
+                    Text(optionText)
+                        .font(.system(size: max(12, optionFontSize * 0.48), weight: .semibold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .foregroundColor(buttonTextColor(for: idx, question: question))
+                }
+            }
+            .padding(8)
+        case .colorSwatch(let hex, let label):
+            let isDense = question.options.count > 4
+            VStack(spacing: isDense ? 4 : 6) {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(colorFromHex(hex))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: isCompactLandscape ? (isDense ? 34 : 42) : (isDense ? 44 : 54))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.primary.opacity(0.18), lineWidth: 1)
+                    )
+                if let label = label, !label.isEmpty {
+                    Text(label)
+                        .font(.system(size: isCompactLandscape ? 11 : 12, weight: .semibold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .foregroundColor(buttonTextColor(for: idx, question: question))
+                }
+            }
+            .padding(isDense ? 6 : 8)
+        case .text, .none:
+            Text(optionText)
+                .font(.system(size: optionFontSize, weight: .bold, design: .rounded))
+                .lineLimit(2)
+                .minimumScaleFactor(0.25)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
+                .foregroundColor(buttonTextColor(for: idx, question: question))
+        }
+    }
+
+    @ViewBuilder
+    private func optionImageTile(
+        imageName: String,
+        isTemplate: Bool,
+        fallbackText: String,
+        index idx: Int,
+        question: Question,
+        isCompactLandscape: Bool,
+        isDenseGrid: Bool
+    ) -> some View {
+        let maxHeight: CGFloat = {
+            #if os(tvOS)
+            return isDenseGrid ? 74 : 90
+            #else
+            if isCompactLandscape {
+                return isDenseGrid ? 44 : 58
+            }
+            return isDenseGrid ? 52 : 66
+            #endif
+        }()
+        #if canImport(UIKit)
+        if let uiImage = UIImage(named: imageName) ?? UIImage(named: "\(imageName).png") {
+            if isTemplate {
+                Image(uiImage: uiImage)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundColor(buttonTextColor(for: idx, question: question))
+                    .frame(maxHeight: maxHeight)
+                    .padding(6)
+            } else {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: maxHeight)
+                    .cornerRadius(6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(Color.gray.opacity(0.28), lineWidth: 1)
+                    )
+                    .padding(6)
+            }
+        } else {
+            Text(fallbackText)
+                .font(.headline.bold())
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .padding(8)
+        }
+        #elseif canImport(AppKit)
+        if let nsImage = NSImage(named: imageName) ?? NSImage(named: "\(imageName).png") {
+            if isTemplate {
+                Image(nsImage: nsImage)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundColor(buttonTextColor(for: idx, question: question))
+                    .frame(maxHeight: maxHeight)
+                    .padding(6)
+            } else {
+                Image(nsImage: nsImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: maxHeight)
+                    .cornerRadius(6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(Color.gray.opacity(0.28), lineWidth: 1)
+                    )
+                    .padding(6)
+            }
+        } else {
+            Text(fallbackText)
+                .font(.headline.bold())
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .padding(8)
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private func multiSelectBadge(index: Int, correctIndices: Set<Int>) -> some View {
+        let isSelected = viewModel.selectedMultiIndices.contains(index)
+        if viewModel.isFeedbackShowing {
+            let isCorrectOption = correctIndices.contains(index)
+            if isCorrectOption && isSelected {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.caption.bold())
+                    .foregroundColor(.green)
+            } else if isCorrectOption && !isSelected {
+                Image(systemName: "checkmark.circle")
+                    .font(.caption.bold())
+                    .foregroundColor(.orange)
+            } else if !isCorrectOption && isSelected {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.caption.bold())
+                    .foregroundColor(.red)
+            }
+        } else {
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .font(.caption.bold())
+                .foregroundColor(isSelected ? .blue : .secondary.opacity(0.5))
+        }
+    }
+
+    @ViewBuilder
+    private func tapToOrderBadge(index: Int, correctOrder: [Int]) -> some View {
+        let userPos = viewModel.selectedOrderIndices.firstIndex(of: index)
+        if viewModel.isFeedbackShowing {
+            let correctPos = correctOrder.firstIndex(of: index)
+            if let correctPos = correctPos {
+                let correctRank = correctPos + 1
+                if userPos == correctPos {
+                    Image(systemName: "\(correctRank).circle.fill")
+                        .font(.callout.bold())
+                        .foregroundColor(.green)
+                } else if userPos != nil {
+                    HStack(spacing: 2) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.caption.bold())
+                            .foregroundColor(.red)
+                        Image(systemName: "\(correctRank).circle.fill")
+                            .font(.callout.bold())
+                            .foregroundColor(.green)
+                    }
+                } else {
+                    Image(systemName: "\(correctRank).circle.fill")
+                        .font(.callout.bold())
+                        .foregroundColor(.orange)
+                }
+            }
+        } else if let userPos = userPos {
+            Image(systemName: "\(userPos + 1).circle.fill")
+                .font(.callout.bold())
+                .foregroundColor(.blue)
+        } else {
+            Image(systemName: "circle")
+                .font(.caption.bold())
+                .foregroundColor(.secondary.opacity(0.45))
+        }
+    }
+
     private func buttonBackgroundColor(for index: Int, question: Question) -> Color {
+        if case .multiSelect(let correctIndices) = question.interactionMode {
+            let isSelected = viewModel.selectedMultiIndices.contains(index)
+            guard viewModel.isFeedbackShowing else {
+                return isSelected ? Color.blue.opacity(0.18) : FunColors.bgColor2
+            }
+            let isCorrectOption = correctIndices.contains(index)
+            if isCorrectOption && isSelected {
+                return Color.green.opacity(0.22)
+            } else if isCorrectOption && !isSelected {
+                return Color.green.opacity(0.14)
+            } else if !isCorrectOption && isSelected {
+                return Color.red.opacity(0.20)
+            } else {
+                return FunColors.bgColor2.opacity(0.5)
+            }
+        }
+
+        if case .tapToOrder(let correctOrder) = question.interactionMode {
+            let userPos = viewModel.selectedOrderIndices.firstIndex(of: index)
+            guard viewModel.isFeedbackShowing else {
+                return userPos != nil ? Color.blue.opacity(0.18) : FunColors.bgColor2
+            }
+            let correctPos = correctOrder.firstIndex(of: index)
+            if let userPos = userPos, userPos == correctPos {
+                return Color.green.opacity(0.22)
+            } else if userPos != nil {
+                return Color.red.opacity(0.20)
+            } else {
+                return FunColors.bgColor2.opacity(0.5)
+            }
+        }
+
         guard viewModel.isFeedbackShowing else {
             return FunColors.bgColor2
         }
@@ -817,6 +1278,38 @@ struct GameView: View {
     }
 
     private func buttonBorderColor(for index: Int, question: Question) -> Color {
+        if case .multiSelect(let correctIndices) = question.interactionMode {
+            let isSelected = viewModel.selectedMultiIndices.contains(index)
+            guard viewModel.isFeedbackShowing else {
+                return isSelected ? Color.blue : Color.blue.opacity(0.2)
+            }
+            let isCorrectOption = correctIndices.contains(index)
+            if isCorrectOption && isSelected {
+                return Color.green
+            } else if isCorrectOption && !isSelected {
+                return Color.orange
+            } else if !isCorrectOption && isSelected {
+                return Color.red
+            } else {
+                return Color.clear
+            }
+        }
+
+        if case .tapToOrder(let correctOrder) = question.interactionMode {
+            let userPos = viewModel.selectedOrderIndices.firstIndex(of: index)
+            guard viewModel.isFeedbackShowing else {
+                return userPos != nil ? Color.blue : Color.blue.opacity(0.2)
+            }
+            let correctPos = correctOrder.firstIndex(of: index)
+            if let userPos = userPos, userPos == correctPos {
+                return Color.green
+            } else if userPos != nil {
+                return Color.red
+            } else {
+                return Color.orange
+            }
+        }
+
         guard viewModel.isFeedbackShowing else {
             return Color.blue.opacity(0.2)
         }
@@ -831,6 +1324,38 @@ struct GameView: View {
     }
 
     private func buttonTextColor(for index: Int, question: Question) -> Color {
+        if case .multiSelect(let correctIndices) = question.interactionMode {
+            let isSelected = viewModel.selectedMultiIndices.contains(index)
+            guard viewModel.isFeedbackShowing else {
+                return isSelected ? .blue : .primary
+            }
+            let isCorrectOption = correctIndices.contains(index)
+            if isCorrectOption && isSelected {
+                return .green
+            } else if isCorrectOption && !isSelected {
+                return .orange
+            } else if !isCorrectOption && isSelected {
+                return .red
+            } else {
+                return .secondary
+            }
+        }
+
+        if case .tapToOrder(let correctOrder) = question.interactionMode {
+            let userPos = viewModel.selectedOrderIndices.firstIndex(of: index)
+            guard viewModel.isFeedbackShowing else {
+                return userPos != nil ? .blue : .primary
+            }
+            let correctPos = correctOrder.firstIndex(of: index)
+            if let userPos = userPos, userPos == correctPos {
+                return .green
+            } else if userPos != nil {
+                return .red
+            } else {
+                return .orange
+            }
+        }
+
         guard viewModel.isFeedbackShowing else {
             return .primary
         }
@@ -918,38 +1443,8 @@ struct GameView: View {
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
 
-            // Score Details Card
-            VStack(spacing: 16) {
-                HStack {
-                    Text(NSLocalizedString("gameover_final_score", comment: "Final Score"))
-                    Spacer()
-                    Text("\(Int(viewModel.gameScore)) pts")
-                        .font(.title3.bold())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-
-                Divider()
-
-                HStack {
-                    Text(NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"))
-                    Spacer()
-                    Text("\(viewModel.correctCount) / \(viewModel.totalQuestions)")
-                        .font(.body.bold())
-                        .foregroundColor(.green)
-                }
-
-                HStack {
-                    Text(NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"))
-                    Spacer()
-                    Text("\(viewModel.wrongCount)")
-                        .font(.body.bold())
-                        .foregroundColor(.red)
-                }
-            }
-            .padding(20)
-            .background(FunColors.bgColor2)
-            .cornerRadius(16)
+            // Score Details Boxes
+            gameOverStatBoxes(compact: false)
 
             Spacer()
 
@@ -1069,40 +1564,7 @@ struct GameView: View {
 
             // Right: Score Details & Action Buttons
             VStack(spacing: 12) {
-                VStack(spacing: 10) {
-                    HStack {
-                        Text(NSLocalizedString("gameover_final_score", comment: "Final Score"))
-                            .font(.subheadline)
-                        Spacer()
-                        Text("\(Int(viewModel.gameScore)) pts")
-                            .font(.headline.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-
-                    Divider()
-
-                    HStack {
-                        Text(NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"))
-                            .font(.subheadline)
-                        Spacer()
-                        Text("\(viewModel.correctCount) / \(viewModel.totalQuestions)")
-                            .font(.subheadline.bold())
-                            .foregroundColor(.green)
-                    }
-
-                    HStack {
-                        Text(NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"))
-                            .font(.subheadline)
-                        Spacer()
-                        Text("\(viewModel.wrongCount)")
-                            .font(.subheadline.bold())
-                            .foregroundColor(.red)
-                    }
-                }
-                .padding(14)
-                .background(FunColors.bgColor2)
-                .cornerRadius(14)
+                gameOverStatBoxes(compact: true)
 
                 HStack(spacing: 10) {
                     Button(action: {
@@ -1143,6 +1605,98 @@ struct GameView: View {
         .frame(width: size.width, height: size.height, alignment: .center)
     }
 
+    private func gameOverStatBoxes(compact: Bool) -> some View {
+        #if os(tvOS)
+        let spacing: CGFloat = 24
+        #else
+        let spacing: CGFloat = compact ? 8 : 12
+        #endif
+
+        return HStack(spacing: spacing) {
+            gameOverStatBox(
+                icon: "trophy.fill",
+                value: "\(Int(viewModel.gameScore)) pts",
+                title: NSLocalizedString("gameover_final_score", comment: "Final Score"),
+                color: .blue,
+                compact: compact
+            )
+
+            gameOverStatBox(
+                icon: "checkmark.circle.fill",
+                value: "\(viewModel.correctCount) / \(viewModel.totalQuestions)",
+                title: NSLocalizedString("gameover_correct_answers", comment: "Correct Answers"),
+                color: .green,
+                compact: compact
+            )
+
+            gameOverStatBox(
+                icon: "xmark.circle.fill",
+                value: "\(viewModel.wrongCount)",
+                title: NSLocalizedString("gameover_wrong_missed", comment: "Wrong / Missed"),
+                color: .red,
+                compact: compact
+            )
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func gameOverStatBox(
+        icon: String,
+        value: String,
+        title: String,
+        color: Color,
+        compact: Bool
+    ) -> some View {
+        #if os(tvOS)
+        let cornerRadius: CGFloat = 20
+        let iconFont: Font = .title2
+        let valueFont: Font = .title2.bold()
+        let titleFont: Font = .callout.weight(.medium)
+        let verticalPadding: CGFloat = 20
+        let horizontalPadding: CGFloat = 14
+        let stackSpacing: CGFloat = 10
+        #else
+        let cornerRadius: CGFloat = compact ? 14 : 16
+        let iconFont: Font = compact ? .body : .title3
+        let valueFont: Font = compact ? .headline.bold() : .title3.bold()
+        let titleFont: Font = compact ? .caption2.weight(.medium) : .caption.weight(.medium)
+        let verticalPadding: CGFloat = compact ? 10 : 14
+        let horizontalPadding: CGFloat = compact ? 6 : 8
+        let stackSpacing: CGFloat = compact ? 4 : 8
+        #endif
+
+        return VStack(spacing: stackSpacing) {
+            Image(systemName: icon)
+                .font(iconFont)
+                .foregroundColor(color)
+
+            Text(value)
+                .font(valueFont)
+                .monospacedDigit()
+                .foregroundColor(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            Text(title)
+                .font(titleFont)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+        }
+        .padding(.vertical, verticalPadding)
+        .padding(.horizontal, horizontalPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(color.opacity(0.14))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .stroke(color.opacity(0.32), lineWidth: 1.25)
+        )
+    }
+
     private var gameOverTitle: String {
         switch viewModel.earnedStars {
         case 5: return NSLocalizedString("gameover_perfect", comment: "PERFECT!")
@@ -1157,6 +1711,8 @@ struct GameView: View {
     private var isIPad: Bool {
         #if os(iOS)
         return UIDevice.current.userInterfaceIdiom == .pad
+        #elseif os(visionOS)
+        return true
         #else
         return false
         #endif
@@ -1298,14 +1854,6 @@ struct GameView: View {
         #endif
     }
 
-    private var headerLevelFont: Font {
-        #if os(tvOS)
-        return .body.bold()
-        #else
-        return .caption.bold()
-        #endif
-    }
-
     private var progressCounterFont: Font {
         #if os(tvOS)
         return .title3.weight(.semibold)
@@ -1315,19 +1863,11 @@ struct GameView: View {
         return isIPad ? .body.weight(.semibold) : .subheadline.weight(.semibold)
         #endif
     }
-
-    private var timerLabelFont: Font {
-        #if os(tvOS)
-        return .subheadline
-        #else
-        return .caption2
-        #endif
-    }
 }
 
 // MARK: - Animated Game Over Stars View
 
-private struct GameOverStarsView: View {
+struct GameOverStarsView: View {
     let earnedStars: Int
     let starSize: CGFloat
     let goldStarSize: CGFloat
@@ -1716,6 +2256,7 @@ private struct GameOverStarsView: View {
                 maxTime: 20.0,
                 flagImageName: "Poland"
             ),
+            currentQuestionPriorStatus: .incorrect,
             totalQuestions: 15,
             currentQuestionIndex: 5,
             timeRemaining: 18.0,
